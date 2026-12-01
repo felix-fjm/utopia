@@ -7,6 +7,9 @@ import { Progress, freshSave } from './progress';
 import type { RunState } from './hkFinale';
 import { patchMaterial } from '../world/shared';
 
+const START_BTNS = `<div class="gbest" id="gbest"></div>
+        <div class="gbtns gstartrow"><button id="gstartbtn">Start</button><button id="gfresh" class="sec" style="display:none">Welt von vorn</button></div>`;
+
 type GateState = 'idle' | 'next' | 'active' | 'passed';
 
 interface Gate extends GateDef {
@@ -305,13 +308,13 @@ export class Challenge {
       <div id="gtoast"></div>
       <div id="gflash"></div>
       <div id="gcount"></div>
-      <div id="gstart" class="goverlay"><div class="gcard glass">
-        <div class="gtitle">UTOPIA <b>CHALLENGE${this.plus ? '+' : ''}</b></div>
+      <div id="gstart" class="goverlay scroll-ok"><div class="gcard glass">
+        <div class="gtitle">UTOPIA <b>${this.plus && this.plus.worlds.length > 10 ? 'CITY-TOUR' : `CHALLENGE${this.plus ? '+' : ''}`}</b></div>
         ${this.plus && this.plus.worlds.length > 10 ? `<p><b>City-Tour</b>: 14 echte Städte um die Welt, je <b>${GATE_COUNT} Tore</b> über Wahrzeichen – von Sydney bis zum <b>Finale in Frankfurt</b>. Dazwischen Schifffahrt über die Ozeane und am Ende ICE. Gefahren steigern sich von Stadt zu Stadt; jeder Treffer kostet eines von <b>${this.plus.lives} Leben</b>, sind alle weg, gibt es eine <b class="pen">Strafminute</b>.</p>
         <p class="dim">Knüppel links = Richtung und Tempo · rechts wischen = Blick · rechts tippen = Plasma schießen · Einstellungen: Stadt wechseln, Spielstand bleibt</p>
-        <div id="gworlds"></div><p id="gworldinfo" class="dim"></p><div id="gduel"></div>` : this.plus ? `<p><b>10 Welten</b> mit je <b>${GATE_COUNT} großen Toren</b>, jede mit eigener Stadt – und jede gefährlicher: <b class="fire">Feuerbälle</b>, Jäger, Geschütz-Drohnen, Wind, wandernde Tore, Gewitter. Finale über Hongkong. Jeder Treffer kostet eines von <b>${this.plus.lives} Leben</b>; sind alle weg, gibt es eine <b class="pen">Strafminute</b>.</p>
+        <div id="gworlds"></div><p id="gworldinfo" class="dim"></p>${START_BTNS}<div id="gduel"></div>` : this.plus ? `<p><b>10 Welten</b> mit je <b>${GATE_COUNT} großen Toren</b>, jede mit eigener Stadt – und jede gefährlicher: <b class="fire">Feuerbälle</b>, Jäger, Geschütz-Drohnen, Wind, wandernde Tore, Gewitter. Finale über Hongkong. Jeder Treffer kostet eines von <b>${this.plus.lives} Leben</b>; sind alle weg, gibt es eine <b class="pen">Strafminute</b>.</p>
         <p class="dim">Knüppel links = Richtung und Tempo · rechts wischen = Blick (du fliegst dorthin, wohin du schaust) · rechts tippen = Plasma schießen</p>
-        <div id="gworlds"></div><p id="gworldinfo" class="dim"></p><div id="gduel"></div>`
+        <div id="gworlds"></div><p id="gworldinfo" class="dim"></p>${START_BTNS}<div id="gduel"></div>`
           : `<p>Fliege durch alle <b>${GATE_COUNT} Tore</b> – in der richtigen Reihenfolge. Die Strecke führt über die Skyline, zwischen Türmen hindurch, tief in Straßenschluchten und knapp über Parks.</p>`}
         <ul>
           <li><i class="d gold"></i>Goldene Lichtsäule = aktuelles Tor, blaue = das danach</li>
@@ -319,16 +322,15 @@ export class Challenge {
           <li><i class="d white"></i>Kompass am Bildrand zeigt Richtung, Distanz und Höhe</li>
           <li><i class="d red"></i>Verflogen? ↺ bringt dich zum letzten Tor (+5 s)</li>
         </ul>
-        <div class="gbest" id="gbest"></div>
-        <div class="gbtns"><button id="gstartbtn">Start</button><button id="gfresh" class="sec" style="display:none">Welt von vorn</button></div>
+        ${this.plus ? '' : START_BTNS}
       </div></div>
-      <div id="gnext" class="goverlay"><div class="gcard glass">
+      <div id="gnext" class="goverlay scroll-ok"><div class="gcard glass">
         <div class="gtitle" id="gnexttitle"></div>
         <div class="gbig" id="gnexttime"></div>
         <p id="gnextinfo"></p>
         <div class="gbtns"><button id="gnextbtn"></button></div>
       </div></div>
-      <div id="gwin" class="goverlay"><div class="gcard glass">
+      <div id="gwin" class="goverlay scroll-ok"><div class="gcard glass">
         <div class="gtitle">GESCHAFFT</div>
         <div class="gbig" id="gwintime"></div>
         <div id="gwininfo"></div>

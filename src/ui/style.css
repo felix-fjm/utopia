@@ -267,3 +267,8 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .sim-fade { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity 0.7s; pointer-events: none; }
 .sim-fade.on { opacity: 1; }
 @media (orientation: portrait) { .sim-big { font-size: 34px; } .sim-btns { left: 12px; right: 12px; justify-content: flex-end; flex-wrap: wrap; } }
+/* start / result cards: scroll when taller than the screen (no clipped top, start always reachable) */
+.goverlay.show { display: flex; flex-direction: column; align-items: center; }
+.goverlay > .gcard { margin: auto 0; flex-shrink: 0; }
+.goverlay { overscroll-behavior: contain; }
+.gstartrow { margin: 4px 0 12px; }
