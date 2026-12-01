@@ -4,7 +4,7 @@ import { windowMaterials, stripMaterials } from './materials';
 
 export type PresetName = 'golden' | 'day' | 'blue' | 'night';
 
-interface Preset {
+export interface Preset {
   label: string;
   sunElev: number; sunAz: number;
   lightElevMin: number;
@@ -112,6 +112,8 @@ export class Environment {
   private pmrem: THREE.PMREMGenerator;
   private envRT: THREE.WebGLRenderTarget | null = null;
   current: PresetName = 'golden';
+  /** active preset values (a named preset or a custom world look) */
+  cur: Preset = PRESETS.golden;
   sunDir = new THREE.Vector3();
   private shadowExtent = 420;
 
@@ -156,8 +158,13 @@ export class Environment {
   }
 
   apply(name: PresetName, viewRadius: number) {
-    const p = PRESETS[name];
     this.current = name;
+    this.applyLook(PRESETS[name], viewRadius);
+  }
+
+  /** apply an arbitrary preset object (Challenge+ world looks) */
+  applyLook(p: Preset, viewRadius: number) {
+    this.cur = p;
     const el = THREE.MathUtils.degToRad(p.sunElev), az = THREE.MathUtils.degToRad(p.sunAz);
     this.sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize();
     sharedUniforms.uSunDir.value.copy(this.sunDir);
@@ -192,7 +199,7 @@ export class Environment {
   }
 
   setViewRadius(r: number) {
-    const p = PRESETS[this.current];
+    const p = this.cur;
     this.fog.density = (1.55 / r) * p.haze;
     this.cloudDome.scale.setScalar(r * 2.2);
   }
@@ -201,7 +208,7 @@ export class Environment {
   update(cam: THREE.Camera) {
     this.cloudDome.position.copy(cam.position);
     const lightDir = this.sunDir.clone();
-    const p = PRESETS[this.current];
+    const p = this.cur;
     const minEl = THREE.MathUtils.degToRad(Math.max(p.lightElevMin, 4));
     if (lightDir.y < Math.sin(minEl)) { lightDir.y = Math.sin(minEl); lightDir.normalize(); }
     // snap the focus to shadow texels to avoid shimmering

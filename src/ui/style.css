@@ -189,3 +189,45 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 #ui.v2 #joy::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; pointer-events: none;
   background: conic-gradient(from 0deg, #ffd27a calc(var(--thr, 0) * 360deg), rgba(255, 255, 255, 0.08) 0);
   -webkit-mask: radial-gradient(circle, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(circle, transparent calc(100% - 6px), #000 calc(100% - 5px)); }
+
+/* ================= Challenge+ worlds, hazards, duel ================= */
+.goverlay { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.gcard .dim { color: rgba(235, 242, 250, 0.6); font-size: 12.5px; }
+.gcard b.fire, #gtoast .fire { color: #ff9a4a; } .gcard .pen { color: #ff8a7a; }
+#ghud .gw { font-size: 11px; letter-spacing: 0.18em; color: #ffd27a; margin-right: 8px; }
+#glives { display: none; gap: 3px; margin-top: 4px; justify-content: center; }
+#ghud.w2 #glives { display: flex; }
+#glives i { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff2c0, #ff7a2a 55%, #b0200a); box-shadow: 0 0 6px rgba(255, 120, 40, 0.8); }
+#glives i.x { background: rgba(255, 255, 255, 0.14); box-shadow: none; }
+#ghit { position: absolute; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 120px 40px rgba(255, 60, 20, 0.75); }
+#ghit.on { animation: ghit 0.7s ease-out; }
+@keyframes ghit { 0% { opacity: 1; } 100% { opacity: 0; } }
+#gstorm { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: rgba(220, 230, 255, 0.85); mix-blend-mode: screen; }
+#gstorm.on { animation: gstorm 0.9s ease-out; }
+@keyframes gstorm { 0% { opacity: 0.9; } 8% { opacity: 0.1; } 14% { opacity: 0.75; } 100% { opacity: 0; } }
+#gwind { position: absolute; left: 50%; top: calc(var(--sat) + 120px); transform: translateX(-50%); font: 700 12px -apple-system, sans-serif; letter-spacing: 0.2em; color: #ffe2a8;
+  opacity: 0; transition: opacity 0.4s; pointer-events: none; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); display: flex; gap: 8px; align-items: center; }
+#gwind.on { opacity: 1; }
+#gwind .a { display: inline-block; font-size: 22px; }
+#gworlds { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 4px 0 6px; }
+.gcard #gworlds button { min-height: 36px; padding: 0; border-radius: 10px; font: 700 14px ui-monospace, Menlo, monospace; background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); }
+.gcard #gworlds button.sel { background: linear-gradient(180deg, #ffd27a, #ffab5c); color: #10141c; border-color: transparent; }
+.gcard #gworlds button.lock { opacity: 0.45; font-size: 11px; }
+#gworldinfo { min-height: 1.4em; }
+/* duel lobby + opponent marker */
+#gduel { margin: 4px 0 10px; }
+.dl-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.gcard .dl-row button { padding: 9px 14px; min-height: 40px; font-size: 14px; }
+#dl-key { width: 7.5em; min-height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.3); color: #fff;
+  font: 700 17px ui-monospace, Menlo, monospace; letter-spacing: 0.2em; text-align: center; text-transform: uppercase; padding: 0 8px; }
+.dl-key { font-size: 13px; color: rgba(235, 242, 250, 0.8); margin-bottom: 6px; }
+.dl-key b { font: 700 24px ui-monospace, Menlo, monospace; letter-spacing: 0.22em; color: #ff8ae6; margin-left: 8px; }
+.dl-st { margin: 6px 0 0 !important; font-size: 12.5px; }
+.gcard button.dl-wait { opacity: 0.55; }
+#gworlds.dl-lock { pointer-events: none; opacity: 0.6; }
+#gduelres { font-size: 14px; } .duel.win { color: #6dffa8; } .duel.lose { color: #ff8ae6; }
+#gopp { position: absolute; left: 0; top: 0; display: none; pointer-events: none; flex-direction: column; align-items: center; transform-origin: 0 0; }
+#gopp.on { display: flex; }
+#gopp .dot { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid #ff6ae0; box-shadow: 0 0 10px #ff3ad0; }
+#gopp span { margin-left: -6px; margin-top: 4px; translate: -50% 0; font: 600 11px -apple-system, sans-serif; color: #ffd6f6; white-space: nowrap; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
+#gopp.edge .dot { background: #ff3ad0; }

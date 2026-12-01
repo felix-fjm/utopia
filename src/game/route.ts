@@ -26,6 +26,8 @@ export const GATE_COUNT = 30;
 export class RouteBuilder {
   private obs = new Map<string, Obstacle[]>();
   private chunkCache = new Map<string, ChunkData>();
+  /** gate size multiplier for width and height (Challenge+ uses 2 = 4× the area) */
+  scale = 1;
   constructor(private gen: CityGenerator, private reg: ArchetypeRegistry, private seed: number) {}
 
   private chunk(cx: number, cz: number): ChunkData {
@@ -91,16 +93,16 @@ export class RouteBuilder {
 
   private place(type: GateType, px: number, pz: number, rng: Rng, prevY: number): GateDef | null {
     if (type === 'sky') {
-      const w = 22, h = 24;
+      const w = 22 * this.scale, h = 24 * this.scale;
       let y = Math.max(this.topAround(px, pz, 160) + h + 30 + rng.next() * 40, 170, prevY * 0.7);
       for (let k = 0; k < 12; k++, y += 40) if (this.clear(px, y, pz, w, h)) return { i: 0, x: px, y, z: pz, nx: 0, nz: 1, w, h, type };
       return null;
     }
     if (type === 'between') {
-      const w = 16, h = 18;
+      const w = 16 * this.scale, h = 18 * this.scale;
       for (let rad = 0; rad <= 240; rad += 30) for (let a = 0; a < 8; a++) {
         const x = px + Math.cos(a * 0.785 + rad) * rad, z = pz + Math.sin(a * 0.785 + rad) * rad;
-        const y = 118 + rng.next() * 60;
+        const y = 118 + (this.scale - 1) * 20 + rng.next() * 60;
         if (this.topAround(x, z, 120) < y + 30) continue; // must actually be among taller towers
         if (this.clear(x, y, z, w, h, 10)) return { i: 0, x, y, z, nx: 0, nz: 1, w, h, type };
         if (rad === 0) break;
@@ -112,7 +114,7 @@ export class RouteBuilder {
         const qx = px + (rng.next() - 0.5) * 500 * (attempt > 0 ? 1 : 0), qz = pz + (rng.next() - 0.5) * 500 * (attempt > 0 ? 1 : 0);
         const d = districtAt(qx, qz, this.seed);
         const B = BLOCK[d.type] * BLVD_EVERY[d.type];
-        const w = Math.min(13, BLVD_W[d.type] / 2 - 3), h = w * 1.15;
+        const w = Math.min(13 * this.scale, BLVD_W[d.type] / 2 - 3), h = Math.min(13, BLVD_W[d.type] / 2 - 3) * 1.15 * this.scale;
         const [lx, lz] = toLocal(qx, qz, d);
         for (const axis of [0, 1]) {
           const line = Math.round((axis ? lz : lx) / B) * B;
@@ -133,7 +135,7 @@ export class RouteBuilder {
       return null;
     }
     // park: low pass over a park
-    const w = 14, h = 15;
+    const w = 14 * this.scale, h = 15 * this.scale;
     for (let rad = 0; rad <= 600; rad += 40) for (let a = 0; a < 10; a++) {
       const x = px + Math.cos(a * 0.628) * rad, z = pz + Math.sin(a * 0.628) * rad;
       const d = districtAt(x, z, this.seed);
@@ -146,10 +148,11 @@ export class RouteBuilder {
   }
 
   /** Builds the route. Async so the loading screen stays responsive. */
-  async build(progress?: (f: number) => void): Promise<GateDef[]> {
+  async build(progress?: (f: number) => void, opts: { variant?: number; start?: { x: number; y: number; z: number; yaw: number } } = {}): Promise<GateDef[]> {
     const seed = this.seed;
-    const rng = new Rng(Math.floor(hash2(7, 7, seed + 999) * 4294967296));
-    const s = startPose(seed);
+    const variant = opts.variant ?? 0;
+    const rng = new Rng(Math.floor(hash2(7 + variant * 13, 7, seed + 999) * 4294967296));
+    const s = opts.start ?? startPose(seed);
     let px = s.x, pz = s.z, py = s.y, heading = s.yaw;
     const gates: GateDef[] = [];
     const prevTypes: GateType[] = [];
@@ -182,7 +185,7 @@ export class RouteBuilder {
         if (g) break;
       }
       // sky placement always succeeds eventually (just goes higher)
-      if (!g) g = { i: 0, x: best!.x, y: 700, z: best!.z, nx: 0, nz: 1, w: 22, h: 24, type: 'sky' };
+      if (!g) g = { i: 0, x: best!.x, y: 700, z: best!.z, nx: 0, nz: 1, w: 22 * this.scale, h: 24 * this.scale, type: 'sky' };
       g.i = n;
       gates.push(g);
       prevTypes.push(g.type);

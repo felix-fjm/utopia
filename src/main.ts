@@ -15,7 +15,10 @@ import { Flight, sliderToSpeed, speedToSlider, WorldQuery } from './controls/fli
 import { InputController } from './controls/input';
 import { UI } from './ui/ui';
 import { RouteBuilder } from './game/route';
-import { Challenge } from './game/challenge';
+import { Challenge, ChallengePlus, WorldPrep } from './game/challenge';
+import { WORLDS, worldSeed } from './game/worlds';
+import { Duel } from './net/duel';
+import { HK_WATER, hkGates, saveRun, takeRun } from './game/hkFinale';
 import { proceduralWorld } from './game/cityWorld';
 import { Morph, MorphMode, MorphWorld, MorphConfig, carMaxFromSlider, jumpHeight } from './game/morph';
 import { cityFromEnv } from './real/cities';
@@ -31,6 +34,8 @@ patchFogChunks();
 const params = new URLSearchParams(location.search);
 let seed = parseInt(params.get('seed') ?? '', 10);
 if (!Number.isFinite(seed)) seed = 1337;
+/** Challenge+: seed of world 1; worlds 2–10 derive their own city from it */
+let baseSeed = seed;
 let qualityName: QualityName = autoQuality();
 let Q: QualitySettings = QUALITY[qualityName];
 let preset: PresetName = (params.get('preset') as PresetName) || (cityFromEnv(params.get('city'))?.preset as PresetName | undefined) || 'golden';
@@ -38,9 +43,12 @@ let preset: PresetName = (params.get('preset') as PresetName) || (cityFromEnv(pa
 const CH2 = import.meta.env.VITE_GAME === 'challenge2' || params.get('mode') === 'challenge2';
 const CHALLENGE = CH2 || import.meta.env.VITE_GAME === 'challenge' || params.get('mode') === 'challenge';
 let challenge: Challenge | null = null;
+let duel: Duel | null = null;
 if (CHALLENGE) document.title = CH2 ? 'UTOPIA Challenge+ – 30 Tore' : 'UTOPIA Challenge – 30 Tore';
 /** real Google 3D city (Frankfurt, Sydney, Hong Kong) – always the morph game */
-const REAL = CHALLENGE ? null : cityFromEnv(params.get('city'));
+/** Challenge+ world 10 runs on real Hong Kong tiles (own page: ?mode=challenge2&city=hongkong) */
+const HK_FINAL = CH2 && cityFromEnv(params.get('city'))?.id === 'hongkong';
+const REAL = CHALLENGE ? (HK_FINAL ? cityFromEnv('hongkong') : null) : cityFromEnv(params.get('city'));
 const MORPH = !CHALLENGE && (!!REAL || import.meta.env.VITE_GAME === 'morph' || params.get('mode') === 'morph');
 let morph: Morph | null = null;
 if (MORPH) document.title = REAL ? `UTOPIA Verwandlung – ${REAL.name}` : 'UTOPIA Verwandlung – Auto & Frosch';
@@ -194,12 +202,14 @@ const ui = new UI({
 });
 const input = new InputController(document.getElementById('touch')!, ui.els.joy, ui.els.knob, ui.els.lookRing, flight, {
   onActivity: () => ui.activity(),
+  onTap: () => { if (CH2) challenge?.shoot(); },
   onWheel: (d) => { const cur = parseFloat((ui.els.speed as HTMLInputElement).value); setSlider(Math.min(1, Math.max(0, cur - d * 0.0006))); },
   onKey: (code) => {
     const map: Record<string, PresetName> = { Digit1: 'golden', Digit2: 'day', Digit3: 'blue', Digit4: 'night' };
     if (map[code]) applyPreset(map[code]);
     if (code === 'KeyP' && !(challenge && !challenge.running)) { flight.paused = !flight.paused; ui.setToggle('pause', flight.paused); }
     if (code === 'KeyR') { if (challenge) challenge.respawn(); else { morph?.forceFly(); resetPose(); } }
+    if (code === 'KeyF' && CH2) challenge?.shoot();
     if (code === 'KeyO' && !CHALLENGE && (!morph || morph.mode === 'fly')) { flight.autopilot ? flight.stopAutopilot() : (flight.autopilot = true); ui.setToggle('autopilot', flight.autopilot); }
     if (code === 'KeyG') { flight.collisions = !flight.collisions; ui.setToggle('collisions', flight.collisions); }
     if (code === 'KeyF' || code === 'Backquote') { devOn = !devOn; ui.setToggle('dev', devOn); }
@@ -222,6 +232,7 @@ let devOn = params.has('dev');
 
 function newCity() {
   seed = (Math.random() * 1e9) | 0;
+  baseSeed = seed;
   gen.seed = seed; traffic.setSeed(seed);
   city.reset();
   morph?.setSeed(seed);
@@ -230,21 +241,94 @@ function newCity() {
   if (CHALLENGE) void setupChallenge();
 }
 
+/** Challenge+: switch the city to world w (own layout + look) and build its course */
+async function prepareWorld(w: number, progress?: (f: number) => void, carry = false): Promise<WorldPrep> {
+  const def = WORLDS[w];
+  // real Hong Kong finale: needs a stored Cesium/Google key (or test tiles); not in duels (both phones must match)
+  const realHK = def.city === 'hongkong' && !duel?.connected && (!!storedAuth(params) || HK_FINAL);
+  if (REAL) {
+    if (realHK) return hkPrep(w);
+    switchPage(w, false, carry);
+    return new Promise(() => { /* page is being left */ });
+  }
+  if (realHK) { switchPage(w, true, carry); return new Promise(() => { /* page is being left */ }); }
+  seed = worldSeed(baseSeed, w);
+  gen.seed = seed; traffic.setSeed(seed);
+  city.reset();
+  env.applyLook(def.look, Q.viewRadius);
+  const rb = new RouteBuilder(gen, reg, seed);
+  rb.scale = def.gateScale;
+  const gates = await rb.build(progress);
+  const s = startPose(seed);
+  return { gates, start: { x: s.x, y: s.y, z: s.z, yaw: s.yaw }, route: rb };
+}
+
+/** leave for the other page (procedural ↔ real Hong Kong), carrying the campaign if asked */
+function switchPage(w: number, hk: boolean, carry: boolean) {
+  if (carry && challenge) saveRun(challenge.exportRun(baseSeed));
+  const u = new URL(location.href);
+  u.searchParams.set('mode', 'challenge2');
+  u.searchParams.set('world', String(w + 1));
+  u.searchParams.set('seed', String(baseSeed));
+  u.searchParams.delete('duel');
+  if (hk) u.searchParams.set('city', 'hongkong'); else u.searchParams.delete('city');
+  location.href = u.toString();
+}
+
+function hkPrep(w: number): WorldPrep {
+  const def = WORLDS[w];
+  applyPreset('night');
+  const t = tw!;
+  const wp = t.toLocal(HK_WATER[0], HK_WATER[1]);
+  const water = Math.min(5, t.groundAt(wp.x, wp.z, 3000) ?? 0);
+  const gates = hkGates((la, lo) => t.toLocal(la, lo), water, def.gateScale, (x, z) => t.groundAt(x, z, 3000));
+  const s = t.toLocal(REAL!.start[0], REAL!.start[1]);
+  const g1 = gates[0];
+  return { gates, start: { x: s.x, y: water + REAL!.startAlt, z: s.z, yaw: Math.atan2(-(g1.x - s.x), -(g1.z - s.z)) }, route: null };
+}
+
 async function setupChallenge(progress?: (f: number) => void) {
   challenge?.dispose();
   challenge = null;
   flight.paused = true;
-  const rb = new RouteBuilder(gen, reg, seed);
-  const defs = await rb.build(progress);
-  const s = startPose(seed);
-  challenge = new Challenge(camera, rb, defs, { x: s.x, y: s.y, z: s.z, yaw: s.yaw }, seed, {
+  let prep: WorldPrep, plus: ChallengePlus | undefined;
+  if (CH2) {
+    const want = parseInt(params.get('world') ?? '', 10);
+    const startWorld = Number.isFinite(want) ? Math.max(0, Math.min(WORLDS.length - 1, want - 1)) : 0;
+    prep = await prepareWorld(startWorld, progress);
+    plus = { worlds: WORLDS, lives: 10, startWorld, prepare: (w, carry) => prepareWorld(w, undefined, carry),
+      drift: (x, y, z) => { camera.position.x += x; camera.position.y += y; camera.position.z += z; } };
+  } else {
+    const rb = new RouteBuilder(gen, reg, seed);
+    const s = startPose(seed);
+    prep = { gates: await rb.build(progress), start: { x: s.x, y: s.y, z: s.z, yaw: s.yaw }, route: rb };
+  }
+  challenge = new Challenge(camera, prep.route, prep.gates, prep.start, CH2 ? baseSeed : seed, {
     setPaused: (p) => { flight.paused = p; if (!p) ui.setToggle('pause', false); },
-    teleport: (wx, y, wz, yaw, pitch) => { origin.x = wx; origin.z = wz; flight.setPose(0, y, 0, yaw, pitch); },
+    teleport: (wx, y, wz, yaw, pitch) => { if (REAL) { origin.x = 0; origin.z = 0; flight.setPose(wx, y, wz, yaw, pitch); lastP.set(NaN, NaN, NaN); } else { origin.x = wx; origin.z = wz; flight.setPose(0, y, 0, yaw, pitch); } },
     collisionsOn: () => flight.collisions,
     newRoute: () => newCity(),
     freeFly: () => { flight.paused = false; },
-  });
+  }, plus);
   scene.add(challenge.group);
+  duel?.dispose();
+  duel = null;
+  if (CH2) {
+    // duel layer (PeerJS); ?peer=host:port points to an own signalling server (tests)
+    const ps = params.get('peer');
+    const [ph, pp] = (ps ?? '').split(':');
+    const opts = ps ? { host: ph, port: parseInt(pp || '9000', 10), path: '/', secure: false, config: { iceServers: [] } }
+      : { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] } };
+    const ch = challenge;
+    duel = new Duel(ch, camera, {
+      myPos: () => new THREE.Vector3(camera.position.x + origin.x, camera.position.y, camera.position.z + origin.z),
+      myYaw: () => flight.yaw,
+      setBaseSeed: (s) => { baseSeed = s; },
+      baseSeed: () => baseSeed,
+    }, opts);
+    ch.onStartTap = () => { if (!duel?.role) return false; duel.startDuel(); return true; };
+    (window as unknown as { __duel: Duel }).__duel = duel;
+  }
   (window as unknown as { __challenge: Challenge }).__challenge = challenge;
 }
 
@@ -336,6 +420,7 @@ function frame(now: number) {
   if (challenge) {
     curW.set(wx, camera.position.y, wz);
     challenge.update(dt, simTime, prevW, curW, origin.x, origin.z, flight.paused);
+    duel?.update(dt, origin.x, origin.z);
   }
   env.update(camera);
   renderer.render(scene, camera);
@@ -513,9 +598,9 @@ async function bootReal() {
     if (!needsAuth) { ui.loading(0, lastErr); return; }
     forgetAuth(); auth = null;
   }
-  applyPreset(preset);
-  // street data in parallel
-  const osmP = fetchOsm(city0.lat, city0.lon, 3000, params.get('osm') ?? undefined)
+  applyPreset(CHALLENGE ? 'night' : preset);
+  // street data in parallel (not needed for the Challenge+ finale)
+  const osmP = CHALLENGE ? Promise.resolve() : fetchOsm(city0.lat, city0.lon, 3000, params.get('osm') ?? undefined)
     .then((ways) => {
       osm = new OsmIndex(ways, (la, lo) => { const v = tw!.toLocal(la, lo); return [v.x, v.z]; }, seed, city0.leftHandTraffic);
       if (plateau) { signs = new NeonSigns(tw!, () => osm, seed); scene.add(signs.mesh); }
@@ -531,6 +616,17 @@ async function bootReal() {
     await new Promise((r) => requestAnimationFrame(r));
   }
   realStart();
+  if (CHALLENGE) {
+    ui.loading(0.9, 'Finale wird aufgebaut');
+    await setupChallenge();
+    const run = takeRun();
+    if (run && challenge) { baseSeed = run.baseSeed; challenge.importRun(run); }
+    ui.loading(1, 'Finale über dem Victoria Harbour');
+    setTimeout(() => ui.loaded(), 350);
+    last = performance.now();
+    requestAnimationFrame(frame);
+    return;
+  }
   ui.loading(0.85, 'Straßen & Parks (OpenStreetMap)');
   await Promise.race([osmP, new Promise((r) => setTimeout(r, 12000))]);
   if (osmFailed) ui.els.assetnote.textContent += ' Straßendaten waren nicht erreichbar – ohne Autos, nur Frösche & Kugeln.';

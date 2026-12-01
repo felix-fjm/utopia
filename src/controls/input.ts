@@ -4,6 +4,8 @@ export interface InputHooks {
   onActivity(): void;
   onKey?(key: string): void;
   onWheel?(delta: number): void;
+  /** short tap on the look side (no drag) */
+  onTap?(): void;
 }
 
 /**
@@ -13,6 +15,7 @@ export interface InputHooks {
 export class InputController {
   private joyId: number | null = null;
   private lookId: number | null = null;
+  private tapStart = { x: 0, y: 0, t: 0, moved: 0 };
   private joyCenter = { x: 0, y: 0 };
   private lookLast = { x: 0, y: 0 };
   private radius = 60;
@@ -72,7 +75,7 @@ export class InputController {
     this.hooks.onActivity();
     const leftSide = e.clientX < window.innerWidth * 0.5;
     if (e.pointerType === 'mouse') {
-      if (this.lookId === null) { this.lookId = e.pointerId; this.lookLast = { x: e.clientX, y: e.clientY }; }
+      if (this.lookId === null) { this.lookId = e.pointerId; this.lookLast = { x: e.clientX, y: e.clientY }; this.tapStart = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: 0 }; }
       return;
     }
     this.touchActive = true;
@@ -91,6 +94,7 @@ export class InputController {
     } else if (!leftSide && this.lookId === null) {
       this.lookId = e.pointerId;
       this.lookLast = { x: e.clientX, y: e.clientY };
+      this.tapStart = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: 0 };
       this.lookRing.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
       this.lookRing.classList.add('active');
     }
@@ -102,6 +106,7 @@ export class InputController {
     else if (e.pointerId === this.lookId) {
       e.preventDefault();
       const dx = e.clientX - this.lookLast.x, dy = e.clientY - this.lookLast.y;
+      this.tapStart.moved += Math.hypot(dx, dy);
       this.lookLast = { x: e.clientX, y: e.clientY };
       const scale = e.pointerType === 'mouse' ? 0.0032 : 0.0048;
       this.flight.look(dx, dy, scale);
@@ -120,6 +125,8 @@ export class InputController {
       this.home();
     }
     if (e.pointerId === this.lookId) {
+      const ts = this.tapStart;
+      if (e.type === 'pointerup' && e.timeStamp - ts.t < 260 && ts.moved < 14) this.hooks.onTap?.();
       this.lookId = null;
       this.lookRing.classList.remove('active');
     }

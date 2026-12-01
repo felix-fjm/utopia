@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { GateDef, GATE_COUNT, GATE_LABEL, RouteBuilder } from './route';
+import { Fireballs } from './fireballs';
+import { Plasma } from './plasma';
+import { WorldDef, unlockWorld } from './worlds';
+import type { RunState } from './hkFinale';
 import { patchMaterial } from '../world/shared';
 
 type GateState = 'idle' | 'next' | 'active' | 'passed';
@@ -11,6 +15,8 @@ interface Gate extends GateDef {
   label: THREE.Sprite;
   beam: THREE.Group;
   state: GateState;
+  /** rest position (moving gates swing around it) */
+  bx: number; by: number; bz: number;
   split?: number;
 }
 
@@ -107,7 +113,26 @@ class Sfx {
   win() { [0, 4, 7, 12, 16, 19, 24].forEach((s, k) => this.tone(392 * Math.pow(2, s / 12), k * 0.11, 1.3, 0.1, 'triangle')); }
   wrong() { this.tone(180, 0, 0.25, 0.08, 'sawtooth'); }
   count(final: boolean) { this.tone(final ? 880 : 520, 0, 0.25, 0.1); }
+  shot() { this.tone(1250, 0, 0.09, 0.05, 'square'); this.tone(620, 0.02, 0.14, 0.05, 'sawtooth'); }
+  pop() { this.tone(240, 0, 0.18, 0.09, 'triangle'); this.tone(900, 0.03, 0.12, 0.05, 'sine'); }
+  thunder() { [55, 49, 41].forEach((f, k) => this.tone(f, k * 0.09, 1.4, 0.13, 'sawtooth')); }
+  hit() { this.tone(150, 0, 0.4, 0.16, 'sawtooth'); this.tone(75, 0.04, 0.55, 0.16, 'square'); this.tone(420, 0, 0.12, 0.06, 'triangle'); }
+  penaltyMin() { [0, -3, -6, -12].forEach((s, k) => this.tone(330 * Math.pow(2, s / 12), k * 0.16, 0.5, 0.11, 'sawtooth')); }
 }
+
+export interface WorldPrep { gates: GateDef[]; start: { x: number; y: number; z: number; yaw: number }; route: RouteBuilder | null }
+/** Challenge+ options: 10 worlds in a row, hazards from world 2, lives + penalty minute */
+export interface ChallengePlus {
+  worlds: WorldDef[];
+  lives: number;
+  startWorld: number;
+  /** builds city + route of a world (async: loading) */
+  prepare(w: number, carry: boolean): Promise<WorldPrep>;
+  /** wind: move the pilot (world metres) */
+  drift(x: number, y: number, z: number): void;
+}
+/** events for the duel layer */
+export type ChallengeEvent = { type: 'start' } | { type: 'gate'; k: number; world: number } | { type: 'world'; world: number } | { type: 'finish'; total: number } | { type: 'shot'; pos: THREE.Vector3; vel: THREE.Vector3; id: number } | { type: 'hit'; lives: number };
 
 export interface ChallengeHooks {
   setPaused(p: boolean): void;
@@ -139,18 +164,52 @@ export class Challenge {
   private tmp = new THREE.Vector3();
   private seedKey: string;
   private countdown = -1;
+  // ---- Challenge+ state
+  readonly plus: ChallengePlus | null;
+  world = 0;
+  lives = 10;
+  hits = 0;
+  penaltyMinutes = 0;
+  worldTimes: number[] = [];
+  fire: Fireballs | null = null;
+  private invuln = 0;
+  private seed: number;
+  startWorld = 0;
+  plasma: Plasma | null = null;
+  /** duel running: shooting always allowed, events go to the duel layer */
+  duel = false;
+  /** sideways start offset in metres (duel: the two pilots start side by side) */
+  startSide = 0;
+  /** start button override (duel lobby); return true when handled */
+  onStartTap: (() => boolean) | null = null;
+  onEvent: ((e: ChallengeEvent) => void) | null = null;
+  private busy = false;
+  private shotCd = 0;
+  private gust = new THREE.Vector3();
+  private stormT = 6;
+  private velW = new THREE.Vector3();
+  private stretchTimes: { world: number; t: number }[] = [];
+  private worldT0 = 0;
 
-  constructor(private camera: THREE.PerspectiveCamera, private route: RouteBuilder, defs: GateDef[], start: { x: number; y: number; z: number; yaw: number }, seed: number, private hooks: ChallengeHooks) {
+  constructor(private camera: THREE.PerspectiveCamera, public route: RouteBuilder | null, defs: GateDef[], start: { x: number; y: number; z: number; yaw: number }, seed: number, private hooks: ChallengeHooks, plus?: ChallengePlus) {
+    this.plus = plus ?? null;
+    this.seed = seed;
     this.startPos = start;
-    this.seedKey = 'utopia-challenge-best-' + seed;
+    this.seedKey = (this.plus ? 'utopia-challenge2-best-' : 'utopia-challenge-best-') + seed;
     this.group.name = 'challenge';
-    for (const d of defs) this.gates.push(this.buildGate(d));
+    if (this.plus) {
+      this.lives = this.plus.lives;
+      this.world = this.startWorld = this.plus.startWorld;
+      this.plasma = new Plasma();
+      this.group.add(this.plasma.group);
+    } else for (const d of defs) this.gates.push(this.buildGate(d));
     const orb = new THREE.SphereGeometry(1, 10, 8);
     this.trail = new THREE.InstancedMesh(orb, new THREE.MeshBasicMaterial({ color: '#ffe2a0', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), 120);
     this.trail.frustumCulled = false;
     this.trail.count = 0;
     this.group.add(this.trail);
     this.buildDom();
+    if (this.plus) this.loadWorld(this.world, { gates: defs, start, route });
     window.addEventListener('pointerdown', () => this.sfx.unlock(), { capture: true });
     window.addEventListener('keydown', () => this.sfx.unlock(), { capture: true });
     this.reset();
@@ -193,7 +252,7 @@ export class Challenge {
     group.rotation.y = Math.atan2(d.nx, d.nz);
     group.userData.world = new THREE.Vector3(d.x, d.y, d.z);
     this.group.add(group);
-    return { ...d, group, frame, membrane, label, beam, state: 'idle' };
+    return { ...d, group, frame, membrane, label, beam, state: 'idle', bx: d.x, by: d.y, bz: d.z };
   }
 
   private setState(g: Gate, s: GateState) {
@@ -221,15 +280,21 @@ export class Challenge {
     const ui = document.getElementById('ui')!;
     const wrap = document.createElement('div');
     wrap.innerHTML = `
-      <div id="ghud" class="glass"><div id="gnum">TOR 1 / ${GATE_COUNT}</div><div id="gtime">00:00.0</div></div>
+      <div id="ghud" class="glass"><div id="gnum">TOR 1 / ${GATE_COUNT}</div><div id="gtime">00:00.0</div><div id="glives"></div></div>
+      <div id="ghit"></div>
+      <div id="gwind"><span class="a">➜</span> BÖE</div>
+      <div id="gstorm"></div>
       <div id="gbar"><i></i></div>
       <div id="gmark"><div class="ring"><span id="gmarkn">1</span></div><div class="arrow"></div><div id="gmarkd"></div></div>
       <div id="gtoast"></div>
       <div id="gflash"></div>
       <div id="gcount"></div>
       <div id="gstart" class="goverlay"><div class="gcard glass">
-        <div class="gtitle">UTOPIA <b>CHALLENGE</b></div>
-        <p>Fliege durch alle <b>${GATE_COUNT} Tore</b> – in der richtigen Reihenfolge. Die Strecke führt über die Skyline, zwischen Türmen hindurch, tief in Straßenschluchten und knapp über Parks.</p>
+        <div class="gtitle">UTOPIA <b>CHALLENGE${this.plus ? '+' : ''}</b></div>
+        ${this.plus ? `<p><b>10 Welten</b> mit je <b>${GATE_COUNT} großen Toren</b>, jede mit eigener Stadt – und jede gefährlicher: <b class="fire">Feuerbälle</b>, Jäger, Geschütz-Drohnen, Wind, wandernde Tore, Gewitter. Finale über Hongkong. Jeder Treffer kostet eines von <b>${this.plus.lives} Leben</b>; sind alle weg, gibt es eine <b class="pen">Strafminute</b>.</p>
+        <p class="dim">Knüppel links = Richtung und Tempo · rechts wischen = Blick (du fliegst dorthin, wohin du schaust) · rechts tippen = Plasma schießen</p>
+        <div id="gworlds"></div><p id="gworldinfo" class="dim"></p><div id="gduel"></div>`
+          : `<p>Fliege durch alle <b>${GATE_COUNT} Tore</b> – in der richtigen Reihenfolge. Die Strecke führt über die Skyline, zwischen Türmen hindurch, tief in Straßenschluchten und knapp über Parks.</p>`}
         <ul>
           <li><i class="d gold"></i>Goldene Lichtsäule = aktuelles Tor, blaue = das danach</li>
           <li><i class="d cyan"></i>Leuchtspur und Hologramm-Schilder zeigen den Weg</li>
@@ -239,6 +304,12 @@ export class Challenge {
         <div class="gbest" id="gbest"></div>
         <button id="gstartbtn">Start</button>
       </div></div>
+      <div id="gnext" class="goverlay"><div class="gcard glass">
+        <div class="gtitle" id="gnexttitle"></div>
+        <div class="gbig" id="gnexttime"></div>
+        <p id="gnextinfo"></p>
+        <div class="gbtns"><button id="gnextbtn"></button></div>
+      </div></div>
       <div id="gwin" class="goverlay"><div class="gcard glass">
         <div class="gtitle">GESCHAFFT</div>
         <div class="gbig" id="gwintime"></div>
@@ -247,10 +318,18 @@ export class Challenge {
         <div class="gbtns"><button id="gagain">Nochmal</button><button id="gnew">Neue Strecke</button><button id="gfree" class="sec">Frei fliegen</button></div>
       </div></div>`;
     ui.appendChild(wrap);
-    for (const id of ['ghud', 'gnum', 'gtime', 'gbar', 'gmark', 'gmarkn', 'gmarkd', 'gtoast', 'gflash', 'gcount', 'gstart', 'gbest', 'gwin', 'gwintime', 'gwininfo', 'gsplits']) this.dom[id] = document.getElementById(id)!;
+    for (const id of ['ghud', 'gnum', 'gtime', 'gbar', 'gmark', 'gmarkn', 'gmarkd', 'gtoast', 'gflash', 'gcount', 'gstart', 'gbest', 'gwin', 'gwintime', 'gwininfo', 'gsplits', 'glives', 'ghit', 'gnext', 'gnexttitle', 'gnexttime', 'gnextinfo', 'gnextbtn', 'gstartbtn', 'gwind', 'gstorm', 'gworlds', 'gworldinfo', 'gduel']) this.dom[id] = document.getElementById(id)!;
     const tap = (id: string, fn: () => void) => document.getElementById(id)!.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.sfx.unlock(); fn(); });
-    tap('gstartbtn', () => this.begin());
-    tap('gagain', () => { this.reset(); this.begin(); });
+    tap('gstartbtn', () => { if (this.onStartTap?.()) return; if (!this.busy) this.begin(); });
+    tap('gnextbtn', () => this.nextWorld());
+    tap('gagain', () => { void this.restart(); });
+    document.getElementById('gworlds')?.addEventListener('pointerdown', (e) => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+      e.preventDefault(); e.stopPropagation(); this.sfx.unlock();
+      const w = parseInt(b.dataset.w!, 10);
+      if (w + 1 > this.unlocked()) { this.toast(`🔒 Welt ${w + 1} wird freigeschaltet, wenn du Welt ${w} geschafft hast`); return; }
+      void this.selectWorld(w);
+    });
     tap('gnew', () => this.hooks.newRoute());
     tap('gfree', () => { this.dom.gwin.classList.remove('show'); this.hooks.setPaused(false); });
   }
@@ -268,19 +347,183 @@ export class Challenge {
     (t as unknown as { _h: number })._h = window.setTimeout(() => t.classList.remove('show'), ms);
   }
 
+  // ---------------------------------------------------------------- worlds (Challenge+)
+  get worldDef(): WorldDef | null { return this.plus ? this.plus.worlds[this.world] : null; }
+  /** hazards present in this world → lives HUD and shooting */
+  get armed() { const h = this.worldDef?.hz; return this.duel || !!h && (h.fire > 0 || h.hunters > 0 || h.turrets > 0 || h.rain > 0); }
+
+  private loadWorld(w: number, prep: WorldPrep) {
+    for (const g of this.gates) {
+      this.group.remove(g.group);
+      g.group.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry && m.geometry !== this.beamGeo && !(m.geometry instanceof THREE.TubeGeometry)) m.geometry.dispose(); const mat = m.material as THREE.Material | undefined; if (mat) { (mat as THREE.SpriteMaterial).map?.dispose(); mat.dispose(); } });
+    }
+    this.world = w;
+    this.route = prep.route;
+    this.gates = prep.gates.map((d) => this.buildGate(d));
+    this.startPos = prep.start;
+    this.fire?.dispose();
+    this.fire = null;
+    const hz = this.plus!.worlds[w].hz;
+    if (hz.fire > 0 || hz.hunters > 0 || hz.turrets > 0 || hz.rain > 0) { this.fire = new Fireballs(this.gates, prep.start, this.seed + w * 101, hz); this.group.add(this.fire.group); }
+    this.plasma?.clear();
+    this.gust.set(0, 0, 0);
+    this.dom.ghud.classList.toggle('w2', this.armed);
+    this.dom.gwind?.classList.remove('on');
+  }
+
+  private async goWorld(w: number, carry = false) {
+    this.busy = true;
+    try { this.loadWorld(w, await this.plus!.prepare(w, carry)); } finally { this.busy = false; }
+  }
+
+  /** campaign state to carry across a page switch (Hong Kong finale) */
+  exportRun(baseSeed: number): RunState {
+    return { time: this.time, penalty: this.penalty, hits: this.hits, penaltyMinutes: this.penaltyMinutes, stretchTimes: this.stretchTimes, startWorld: this.startWorld, worldT0: this.time + this.penalty, baseSeed, ghost: this.ghostUsed };
+  }
+
+  /** continue a carried campaign: straight into the countdown of this world */
+  importRun(s: RunState) {
+    this.time = s.time; this.penalty = s.penalty; this.hits = s.hits; this.penaltyMinutes = s.penaltyMinutes;
+    this.stretchTimes = s.stretchTimes; this.startWorld = s.startWorld; this.worldT0 = s.worldT0; this.ghostUsed = s.ghost;
+    this.renderWorldPicker();
+    this.dom.gstart.classList.remove('show');
+    this.countdown = 3.0;
+    this.sfx.count(false);
+  }
+
+  /** pick the world to start from (start screen) */
+  async selectWorld(w: number) {
+    if (!this.plus || this.busy || this.running) return;
+    this.startWorld = w;
+    this.renderWorldPicker();
+    this.dom.gstartbtn.textContent = 'Welt wird gebaut …';
+    await this.goWorld(w);
+    this.reset();
+  }
+
+  private renderWorldPicker() {
+    if (!this.plus) return;
+    const el = this.dom.gworlds;
+    const unlocked = this.unlocked();
+    el.innerHTML = this.plus.worlds.map((d, i) => `<button data-w="${i}" class="${i === this.startWorld ? 'sel' : ''}${i + 1 > unlocked ? ' lock' : ''}" title="${d.name}">${i + 1 > unlocked ? '🔒' : i + 1}</button>`).join('');
+    const d = this.plus.worlds[this.startWorld];
+    this.dom.gworldinfo.innerHTML = `<b>Welt ${this.startWorld + 1} · ${d.name}</b> – ${d.intro}`;
+  }
+
+  private unlocked() { let n = 1; try { n = parseInt(localStorage.getItem('utopia-ch2-unlocked') || '1', 10) || 1; } catch { /* */ } return Math.max(n, this.startWorld + 1); }
+
+  private faceFirstGate() { this.toStart(); }
+
+  /** teleport to the start, facing gate 1 (duel: shifted sideways) */
+  private toStart() {
+    const s = this.startPos, g1 = this.gates[0];
+    const hd = Math.hypot(g1.x - s.x, g1.z - s.z);
+    const yaw = Math.atan2(-(g1.x - s.x), -(g1.z - s.z));
+    const rx = Math.cos(yaw) * this.startSide, rz = -Math.sin(yaw) * this.startSide;
+    this.hooks.teleport(s.x + rx, s.y, s.z + rz, yaw, Math.max(-0.5, Math.min(0.5, Math.atan2(g1.y - s.y, hd))));
+  }
+
+  private worldDone() {
+    const P = this.plus!;
+    this.running = false;
+    this.hooks.setPaused(true);
+    this.sfx.win();
+    const total = this.time + this.penalty;
+    this.stretchTimes.push({ world: this.world, t: total - this.worldT0 });
+    unlockWorld(this.world + 2);
+    const nd = P.worlds[this.world + 1];
+    this.dom.gnexttitle.innerHTML = `WELT ${this.world + 1} <b>GESCHAFFT</b>`;
+    this.dom.gnexttime.textContent = this.fmt(total);
+    this.dom.gnextinfo.innerHTML = `Weiter in <b>Welt ${nd.n} · ${nd.name}</b>: ${nd.intro}<br>` +
+      `Jeder Treffer kostet ein Leben. Du hast <b>${P.lives} Leben</b>; sind alle weg, gibt es eine <b class="pen">Strafminute (+60 s)</b> und die Leben füllen sich wieder auf.<br>` +
+      `<span class="dim">Tippen (rechte Seite) = Plasma schießen – damit zerstörst du Feuerbälle. Die Uhr läuft weiter.</span>`;
+    this.dom.gnextbtn.textContent = `Weiter zu Welt ${nd.n}`;
+    this.dom.gnext.classList.add('show');
+    this.trail.count = 0;
+    for (const s of this.signs) s.visible = false;
+    this.onEvent?.({ type: 'world', world: this.world + 1 });
+  }
+
+  /** go on to the next world (button / test hook) */
+  async nextWorld() {
+    if (!this.plus || this.busy || this.world + 1 >= this.plus.worlds.length) return;
+    this.dom.gnextbtn.textContent = 'Welt wird gebaut …';
+    await this.goWorld(this.world + 1, true);
+    this.dom.gnext.classList.remove('show');
+    this.lives = this.plus.lives;
+    this.worldT0 = this.time + this.penalty;
+    for (const g of this.gates) { g.split = undefined; this.setState(g, 'idle'); }
+    this.activate(0);
+    this.faceFirstGate();
+    this.countdown = 3.0;
+    this.sfx.count(false);
+  }
+
+  /** lose a life (fireball, enemy bolt); returns false while invulnerable */
+  damage(msg = 'Getroffen!'): boolean {
+    if (!this.plus || this.invuln > 0 || !this.running) return false;
+    this.hits++;
+    this.lives--;
+    this.invuln = 1.2;
+    this.sfx.hit();
+    this.dom.ghit.classList.remove('on'); void this.dom.ghit.offsetWidth; this.dom.ghit.classList.add('on');
+    if (this.lives <= 0) {
+      this.penalty += 60;
+      this.penaltyMinutes++;
+      this.lives = this.plus.lives;
+      this.sfx.penaltyMin();
+      this.toast('<span class="pen">🔥 Alle Leben weg – STRAFMINUTE +60 s</span>', 2800);
+    } else this.toast(`<span class="pen">🔥 ${msg}</span> Noch <b>${this.lives}</b> Leben`);
+    this.onEvent?.({ type: 'hit', lives: this.lives });
+    return true;
+  }
+
+  private onHit(b: Parameters<Fireballs['pop']>[0]) {
+    if (this.invuln > 0) return;
+    this.fire!.pop(b);
+    this.damage();
+  }
+
+  /** tap: fire a plasma bolt along the view direction */
+  shoot(): boolean {
+    if (!this.plasma || !this.running || !this.armed || this.shotCd > 0) return false;
+    this.shotCd = 0.32;
+    const dir = new THREE.Vector3();
+    this.camera.getWorldDirection(dir);
+    const pos = new THREE.Vector3(this.camera.position.x + this.group.position.x * -1, this.camera.position.y, this.camera.position.z + this.group.position.z * -1).addScaledVector(dir, 6);
+    const b = this.plasma.fire(pos, dir, true, this.velW.clone().multiplyScalar(0.6));
+    this.sfx.shot();
+    this.onEvent?.({ type: 'shot', pos: b.pos.clone(), vel: b.vel.clone(), id: b.id });
+    return true;
+  }
+
   // ---------------------------------------------------------------- flow
+  /** run again from the chosen start world */
+  async restart() {
+    if (this.plus && this.world !== this.startWorld) await this.goWorld(this.startWorld);
+    this.reset();
+    if (!this.duel) this.begin();
+  }
+
   reset() {
+    if (this.plus) {
+      this.lives = this.plus.lives; this.hits = 0; this.penaltyMinutes = 0; this.worldTimes = []; this.invuln = 0;
+      this.stretchTimes = []; this.worldT0 = 0;
+      this.dom.gnext.classList.remove('show');
+      this.dom.gstartbtn.textContent = 'Start';
+      this.plasma?.clear();
+      this.renderWorldPicker();
+    }
     this.current = 0; this.time = 0; this.penalty = 0; this.running = false; this.finished = false; this.ghostUsed = false; this.countdown = -1;
     for (const g of this.gates) { g.split = undefined; this.setState(g, 'idle'); }
     this.activate(0);
-    const s = this.startPos, g1 = this.gates[0];
-    const hd = Math.hypot(g1.x - s.x, g1.z - s.z);
-    this.hooks.teleport(s.x, s.y, s.z, Math.atan2(-(g1.x - s.x), -(g1.z - s.z)), Math.max(-0.5, Math.min(0.5, Math.atan2(g1.y - s.y, hd))));
+    this.toStart();
     this.hooks.setPaused(true);
     this.dom.gwin.classList.remove('show');
     this.dom.gstart.classList.add('show');
     let best: string | null = null;
     try { best = localStorage.getItem(this.seedKey); } catch { /* private mode */ }
+    if (this.plus && this.startWorld !== 0) best = null;
     this.dom.gbest.textContent = best ? `Bestzeit auf dieser Strecke: ${this.fmt(parseFloat(best))}` : '';
     this.updateHud();
   }
@@ -323,7 +566,7 @@ export class Challenge {
       for (const side of [1, -1]) {
         const p = base.clone().addScaledVector(right, side * 34);
         p.y = Math.max(p.y, 14) + 6;
-        if (!this.route.clear(p.x, p.y, p.z, 14, 8, 3)) continue;
+        if (this.route && !this.route.clear(p.x, p.y, p.z, 14, 8, 3)) continue;
         const to = b.clone().sub(p);
         const ang = Math.atan2(to.dot(right), to.clone().setY(0).dot(dir));
         const tex = signTexture(g.i, ang, to.length(), b.y - p.y);
@@ -347,7 +590,7 @@ export class Challenge {
     const n = Math.min(119, Math.floor(len / 20));
     for (let k = 1; k < n; k++) {
       const p = a.clone().lerp(b, k / n);
-      if (!this.route.clear(p.x, p.y, p.z, 1, 1, 2)) continue;
+      if (this.route && !this.route.clear(p.x, p.y, p.z, 1, 1, 2)) continue;
       this.trailPts.push(p);
     }
   }
@@ -371,8 +614,9 @@ export class Challenge {
     this.setState(g, 'passed');
     this.burst(g);
     this.dom.gflash.classList.remove('on'); void this.dom.gflash.offsetWidth; this.dom.gflash.classList.add('on');
-    if (k === this.gates.length - 1) { this.finish(); return; }
-    const prevSplit = k ? this.gates[k - 1].split! : 0;
+    this.onEvent?.({ type: 'gate', k, world: this.world });
+    if (k === this.gates.length - 1) { if (this.plus && !this.duel && this.world + 1 < this.plus.worlds.length) this.worldDone(); else this.finish(); return; }
+    const prevSplit = k ? this.gates[k - 1].split! : this.worldT0;
     if ((k + 1) % 10 === 0) { this.sfx.checkpoint(); this.toast(`<b>Checkpoint ${k + 1}/${GATE_COUNT}</b> · ${this.fmt(g.split)}`, 2200); }
     else { this.sfx.gate(k); this.toast(`<b>Tor ${g.i}</b> ✓ <span class="split">+${(g.split - prevSplit).toFixed(1)} s</span> · nächstes: ${GATE_LABEL[this.gates[k + 1].type]}`); }
     this.activate(k + 1);
@@ -395,11 +639,14 @@ export class Challenge {
     this.hooks.setPaused(true);
     let best = Infinity;
     try { best = parseFloat(localStorage.getItem(this.seedKey) ?? 'Infinity'); } catch { /* */ }
-    const valid = !this.ghostUsed;
+    const valid = !this.ghostUsed && (!this.plus || (this.startWorld === 0 && !this.duel && this.world === this.plus.worlds.length - 1));
     const record = valid && total < best;
     if (record) { try { localStorage.setItem(this.seedKey, String(total)); } catch { /* */ } }
     this.dom.gwintime.textContent = this.fmt(total);
-    this.dom.gwininfo.innerHTML = `Alle ${GATE_COUNT} Tore${this.penalty ? ` · inkl. ${this.penalty} s Strafzeit` : ''}<br>` +
+    if (this.plus) { this.stretchTimes.push({ world: this.world, t: total - this.worldT0 }); unlockWorld(this.world + 2); }
+    const wl = this.plus ? this.stretchTimes.map((s) => `Welt ${s.world + 1}: ${this.fmt(s.t)}`).join(' · ') + `<br>Treffer: ${this.hits}${this.penaltyMinutes ? ` · <span class="pen">${this.penaltyMinutes} Strafminute${this.penaltyMinutes > 1 ? 'n' : ''}</span>` : ''}<br>` : '';
+    this.onEvent?.({ type: 'finish', total });
+    this.dom.gwininfo.innerHTML = wl + `Alle ${this.plus ? this.stretchTimes.length * GATE_COUNT : GATE_COUNT} Tore${this.penalty ? ` · inkl. ${this.penalty} s Strafzeit` : ''}<br>` +
       (!valid ? 'Ghost-Modus genutzt – keine Bestzeit-Wertung' : record ? '<b class="rec">Neue Bestzeit!</b>' : isFinite(best) ? `Bestzeit: ${this.fmt(best)}` : '');
     this.dom.gsplits.innerHTML = this.gates.map((g, i) => `<span><em>${i + 1}</em>${this.fmt(g.split!)}</span>`).join('');
     this.dom.gwin.classList.add('show');
@@ -409,7 +656,11 @@ export class Challenge {
 
   private updateHud() {
     const k = Math.min(this.current + 1, GATE_COUNT);
-    this.dom.gnum.innerHTML = this.finished ? `<b>${GATE_COUNT}</b> / ${GATE_COUNT} ✓` : `TOR <b>${k}</b> / ${GATE_COUNT}`;
+    this.dom.gnum.innerHTML = (this.plus ? `<span class="gw">WELT ${this.world + 1}</span>` : '') + (this.finished ? `<b>${GATE_COUNT}</b> / ${GATE_COUNT} ✓` : `TOR <b>${k}</b> / ${GATE_COUNT}`);
+    if (this.plus && this.world >= 1) {
+      const L = this.plus.lives, h = `${'<i></i>'.repeat(Math.max(0, this.lives))}${'<i class="x"></i>'.repeat(Math.max(0, L - this.lives))}`;
+      if (this.dom.glives.dataset.h !== h) { this.dom.glives.innerHTML = h; this.dom.glives.dataset.h = h; }
+    }
     this.dom.gtime.textContent = this.fmt(this.time + this.penalty);
     (this.dom.gbar.firstElementChild as HTMLElement).style.width = `${(this.gates.filter((g) => g.state === 'passed').length / GATE_COUNT) * 100}%`;
   }
@@ -418,6 +669,15 @@ export class Challenge {
   update(dt: number, simTime: number, p0: THREE.Vector3, p1: THREE.Vector3, ox: number, oz: number, paused: boolean) {
     this.group.position.set(-ox, 0, -oz);
     // children use world coordinates; the group's offset makes them render-space
+    const hz = this.worldDef?.hz;
+    if (hz && hz.moving > 0) {
+      // wandering gates (from gate 3 on): sideways and up/down around the rest position
+      this.gates.forEach((g, i) => {
+        if (i < 2 || g.state === 'passed') return;
+        const a = hz.moving * g.w * Math.sin(simTime * 0.55 + i * 1.9), v = hz.moving * g.h * 0.6 * Math.sin(simTime * 0.42 + i * 2.7);
+        g.x = g.bx + g.nz * a; g.z = g.bz - g.nx * a; g.y = Math.max(g.h + 4, g.by + v);
+      });
+    }
     for (const g of this.gates) {
       g.group.position.set(g.x, g.y, g.z);
       (g.membrane.material as ShaderMaterialU).uniforms.uTime.value = simTime;
@@ -435,6 +695,7 @@ export class Challenge {
         this.sfx.count(true);
         this.running = true;
         this.hooks.setPaused(false);
+        this.onEvent?.({ type: 'start' });
         setTimeout(() => this.dom.gcount.classList.remove('show'), 700);
       }
     }
@@ -452,9 +713,27 @@ export class Challenge {
         const lx = (ix - g.x) * g.nz - (iz - g.z) * g.nx;
         return Math.abs(lx) < g.w && Math.abs(iy - g.y) < g.h;
       };
+      if (dt > 0) this.velW.copy(p1).sub(p0).divideScalar(dt);
+      this.shotCd = Math.max(0, this.shotCd - dt);
+      if (hz && hz.wind > 0) this.updateWind(dt, simTime, hz.wind);
+      if (hz?.storm) this.updateStorm(dt);
+      if (this.plasma) {
+        for (const b of this.plasma.step(dt)) if (b.mine && this.fire) { const n = this.fire.shootAlong(b.prev, b.pos, 3.5); if (n) { b.dead = true; this.sfx.pop(); this.toast(`💥 Feuerball zerstört${n > 1 ? ` ×${n}` : ''}`, 900); } }
+      }
+      if (this.fire) {
+        this.fire.pilot.copy(p1);
+        if (p0.distanceToSquared(p1) < 400 * 400) this.fire.pilotVel.copy(this.velW);
+        this.fire.current = k;
+        this.fire.step(dt);
+        this.invuln = Math.max(0, this.invuln - dt);
+        // no hit test across teleports (respawn / world change)
+        if (this.invuln === 0 && p0.distanceToSquared(p1) < 400 * 400) { const b = this.fire.hit(p0, p1, k); if (b) this.onHit(b); }
+      }
       if (k < this.gates.length && crossed(this.gates[k])) this.pass(k);
       else for (let j = k + 1; j < this.gates.length; j++) if (crossed(this.gates[j])) { this.sfx.wrong(); this.toast(`Falsche Reihenfolge – erst <b>Tor ${k + 1}</b>!`); break; }
     }
+    this.fire?.render(dt, simTime, this.current);
+    this.plasma?.render();
     // pulse the active gate
     const act = this.gates[this.current];
     if (act && act.state === 'active') {
@@ -484,6 +763,29 @@ export class Challenge {
     this.trail.instanceMatrix.needsUpdate = true;
     this.updateMarker(p1, ox, oz);
     this.updateHud();
+  }
+
+  private updateWind(dt: number, t: number, peak: number) {
+    // gusts come and go (~every 9 s) from a slowly turning direction
+    const s = Math.max(0, Math.sin(t * 0.7) * 1.3 - 0.3) * Math.max(0, Math.sin(t * 0.23 + 1));
+    const ang = t * 0.11 + Math.sin(t * 0.05) * 2;
+    this.gust.set(Math.cos(ang) * peak * s, 0, Math.sin(ang) * peak * s);
+    this.plus!.drift(this.gust.x * dt, 0, this.gust.z * dt);
+    const on = s > 0.35;
+    this.dom.gwind.classList.toggle('on', on);
+    if (on) {
+      const cam = this.gust.clone().normalize().transformDirection(this.camera.matrixWorldInverse);
+      (this.dom.gwind.firstElementChild as HTMLElement).style.transform = `rotate(${Math.atan2(cam.z, cam.x)}rad)`;
+    }
+  }
+
+  private updateStorm(dt: number) {
+    this.stormT -= dt;
+    if (this.stormT > 0) return;
+    this.stormT = 4 + Math.random() * 7;
+    const f = this.dom.gstorm;
+    f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+    setTimeout(() => this.sfx.thunder(), 250 + Math.random() * 900);
   }
 
   private updateMarker(p: THREE.Vector3, ox: number, oz: number) {
@@ -521,6 +823,7 @@ export class Challenge {
     this.group.removeFromParent();
     this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry && m.geometry !== this.beamGeo) m.geometry.dispose(); const mat = m.material as THREE.Material | undefined; if (mat) { (mat as THREE.SpriteMaterial).map?.dispose(); mat.dispose(); } });
     this.beamGeo.dispose();
+    this.fire = null;
     document.getElementById('ghud')?.parentElement?.remove();
   }
 }
