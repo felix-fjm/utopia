@@ -28,7 +28,7 @@
     "build:tokyo": "VITE_CITY=tokyo vite build --outDir dist-tokyo",
     "dev:challenge2": "VITE_GAME=challenge2 vite",
     "build:challenge2": "VITE_GAME=challenge2 vite build --mode single --outDir dist-challenge2",
-    "test:challenge2": "node tests/challenge2.mjs && node tests/worlds.mjs && node tests/duel.mjs && node tools/make-test-tiles.mjs --out public/test-tiles-hk --lat 22.2830 --lon 114.1590 && node tests/hkfinal.mjs"
+    "test:challenge2": "node tests/challenge2.mjs && node tests/worlds.mjs && node tests/savegame.mjs && node tests/duel.mjs && node tools/make-test-tiles.mjs --out public/test-tiles-hk --lat 22.2830 --lon 114.1590 && node tests/hkfinal.mjs"
   },
   "dependencies": {
     "3d-tiles-renderer": "^0.5.4",

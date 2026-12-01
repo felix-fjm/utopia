@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { GateDef, GATE_COUNT, GATE_LABEL, RouteBuilder } from './route';
 import { Fireballs } from './fireballs';
 import { Plasma } from './plasma';
-import { WorldDef, unlockWorld } from './worlds';
+import { WorldDef } from './worlds';
+import { Progress, freshSave } from './progress';
 import type { RunState } from './hkFinale';
 import { patchMaterial } from '../world/shared';
 
@@ -184,6 +185,9 @@ export class Challenge {
   onStartTap: (() => boolean) | null = null;
   onEvent: ((e: ChallengeEvent) => void) | null = null;
   private busy = false;
+  /** per-device save game (Challenge+) */
+  progress: Progress | null = null;
+  private saveAcc = 0;
   private shotCd = 0;
   private gust = new THREE.Vector3();
   private stormT = 6;
@@ -202,6 +206,10 @@ export class Challenge {
       this.world = this.startWorld = this.plus.startWorld;
       this.plasma = new Plasma();
       this.group.add(this.plasma.group);
+      this.progress = new Progress(seed, this.plus.lives);
+      const save = () => this.save();
+      window.addEventListener('pagehide', save);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
     } else for (const d of defs) this.gates.push(this.buildGate(d));
     const orb = new THREE.SphereGeometry(1, 10, 8);
     this.trail = new THREE.InstancedMesh(orb, new THREE.MeshBasicMaterial({ color: '#ffe2a0', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), 120);
@@ -302,7 +310,7 @@ export class Challenge {
           <li><i class="d red"></i>Verflogen? ↺ bringt dich zum letzten Tor (+5 s)</li>
         </ul>
         <div class="gbest" id="gbest"></div>
-        <button id="gstartbtn">Start</button>
+        <div class="gbtns"><button id="gstartbtn">Start</button><button id="gfresh" class="sec" style="display:none">Welt von vorn</button></div>
       </div></div>
       <div id="gnext" class="goverlay"><div class="gcard glass">
         <div class="gtitle" id="gnexttitle"></div>
@@ -318,17 +326,16 @@ export class Challenge {
         <div class="gbtns"><button id="gagain">Nochmal</button><button id="gnew">Neue Strecke</button><button id="gfree" class="sec">Frei fliegen</button></div>
       </div></div>`;
     ui.appendChild(wrap);
-    for (const id of ['ghud', 'gnum', 'gtime', 'gbar', 'gmark', 'gmarkn', 'gmarkd', 'gtoast', 'gflash', 'gcount', 'gstart', 'gbest', 'gwin', 'gwintime', 'gwininfo', 'gsplits', 'glives', 'ghit', 'gnext', 'gnexttitle', 'gnexttime', 'gnextinfo', 'gnextbtn', 'gstartbtn', 'gwind', 'gstorm', 'gworlds', 'gworldinfo', 'gduel']) this.dom[id] = document.getElementById(id)!;
+    for (const id of ['ghud', 'gnum', 'gtime', 'gbar', 'gmark', 'gmarkn', 'gmarkd', 'gtoast', 'gflash', 'gcount', 'gstart', 'gbest', 'gwin', 'gwintime', 'gwininfo', 'gsplits', 'glives', 'ghit', 'gnext', 'gnexttitle', 'gnexttime', 'gnextinfo', 'gnextbtn', 'gstartbtn', 'gwind', 'gstorm', 'gworlds', 'gworldinfo', 'gduel', 'gfresh']) this.dom[id] = document.getElementById(id)!;
     const tap = (id: string, fn: () => void) => document.getElementById(id)!.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.sfx.unlock(); fn(); });
     tap('gstartbtn', () => { if (this.onStartTap?.()) return; if (!this.busy) this.begin(); });
     tap('gnextbtn', () => this.nextWorld());
+    tap('gfresh', () => { if (!this.busy) void this.restart(); });
     tap('gagain', () => { void this.restart(); });
     document.getElementById('gworlds')?.addEventListener('pointerdown', (e) => {
       const b = (e.target as HTMLElement).closest('button'); if (!b) return;
       e.preventDefault(); e.stopPropagation(); this.sfx.unlock();
-      const w = parseInt(b.dataset.w!, 10);
-      if (w + 1 > this.unlocked()) { this.toast(`🔒 Welt ${w + 1} wird freigeschaltet, wenn du Welt ${w} geschafft hast`); return; }
-      void this.selectWorld(w);
+      void this.jumpTo(parseInt(b.dataset.w!, 10));
     });
     tap('gnew', () => this.hooks.newRoute());
     tap('gfree', () => { this.dom.gwin.classList.remove('show'); this.hooks.setPaused(false); });
@@ -382,37 +389,33 @@ export class Challenge {
   }
 
   /** continue a carried campaign: straight into the countdown of this world */
-  importRun(s: RunState) {
-    this.time = s.time; this.penalty = s.penalty; this.hits = s.hits; this.penaltyMinutes = s.penaltyMinutes;
-    this.stretchTimes = s.stretchTimes; this.startWorld = s.startWorld; this.worldT0 = s.worldT0; this.ghostUsed = s.ghost;
-    this.renderWorldPicker();
-    this.dom.gstart.classList.remove('show');
-    this.countdown = 3.0;
-    this.sfx.count(false);
+  importRun(_s: RunState) {
+    // the world's own save game was restored by reset(); arriving from world 9 starts right away
+    this.begin();
   }
+
 
   /** pick the world to start from (start screen) */
   async selectWorld(w: number) {
     if (!this.plus || this.busy || this.running) return;
-    this.startWorld = w;
-    this.renderWorldPicker();
-    this.dom.gstartbtn.textContent = 'Welt wird gebaut …';
-    await this.goWorld(w);
-    this.reset();
+    await this.jumpTo(w, true);
   }
+
+  refreshWorlds() { this.renderWorldPicker(); }
 
   private renderWorldPicker() {
     if (!this.plus) return;
-    const el = this.dom.gworlds;
-    const unlocked = this.unlocked();
-    el.innerHTML = this.plus.worlds.map((d, i) => `<button data-w="${i}" class="${i === this.startWorld ? 'sel' : ''}${i + 1 > unlocked ? ' lock' : ''}" title="${d.name}">${i + 1 > unlocked ? '🔒' : i + 1}</button>`).join('');
-    const d = this.plus.worlds[this.startWorld];
-    this.dom.gworldinfo.innerHTML = `<b>Welt ${this.startWorld + 1} · ${d.name}</b> – ${d.intro}`;
+    const html = this.plus.worlds.map((d, i) => {
+      const sv = this.progress?.get(i);
+      const st = sv && sv.gate > 0 ? `<small>${sv.gate}/30</small>` : sv && sv.done ? '<small>✓</small>' : '';
+      return `<button data-w="${i}" class="${i === this.world ? 'sel' : ''}${sv?.done ? ' done' : ''}" title="${d.name}">${i + 1}${st}</button>`;
+    }).join('');
+    this.dom.gworlds.innerHTML = html;
+    const set = document.getElementById('setworlds');
+    if (set) set.innerHTML = html;
+    const d = this.plus.worlds[this.world];
+    this.dom.gworldinfo.innerHTML = `<b>Welt ${this.world + 1} · ${d.name}</b> – ${d.intro}`;
   }
-
-  private unlocked() { let n = 1; try { n = parseInt(localStorage.getItem('utopia-ch2-unlocked') || '1', 10) || 1; } catch { /* */ } return Math.max(n, this.startWorld + 1); }
-
-  private faceFirstGate() { this.toStart(); }
 
   /** teleport to the start, facing gate 1 (duel: shifted sideways) */
   private toStart() {
@@ -426,22 +429,66 @@ export class Challenge {
   private worldDone() {
     const P = this.plus!;
     this.running = false;
+    this.finished = true;
     this.hooks.setPaused(true);
     this.sfx.win();
     const total = this.time + this.penalty;
-    this.stretchTimes.push({ world: this.world, t: total - this.worldT0 });
-    unlockWorld(this.world + 2);
+    const rec = this.recordDone(total);
     const nd = P.worlds[this.world + 1];
     this.dom.gnexttitle.innerHTML = `WELT ${this.world + 1} <b>GESCHAFFT</b>`;
     this.dom.gnexttime.textContent = this.fmt(total);
-    this.dom.gnextinfo.innerHTML = `Weiter in <b>Welt ${nd.n} · ${nd.name}</b>: ${nd.intro}<br>` +
+    this.dom.gnextinfo.innerHTML = `${rec}<br>Weiter in <b>Welt ${nd.n} · ${nd.name}</b>: ${nd.intro}<br>` +
       `Jeder Treffer kostet ein Leben. Du hast <b>${P.lives} Leben</b>; sind alle weg, gibt es eine <b class="pen">Strafminute (+60 s)</b> und die Leben füllen sich wieder auf.<br>` +
-      `<span class="dim">Tippen (rechte Seite) = Plasma schießen – damit zerstörst du Feuerbälle. Die Uhr läuft weiter.</span>`;
+      `<span class="dim">Rechts tippen = Plasma schießen. In den Einstellungen kannst du jederzeit zwischen den Welten springen – der Spielstand bleibt erhalten.</span>`;
     this.dom.gnextbtn.textContent = `Weiter zu Welt ${nd.n}`;
     this.dom.gnext.classList.add('show');
     this.trail.count = 0;
     for (const s of this.signs) s.visible = false;
     this.onEvent?.({ type: 'world', world: this.world + 1 });
+  }
+
+  /** world completed: count it, keep the best time, and start the next visit of this world fresh */
+  private recordDone(total: number): string {
+    if (!this.progress || this.duel) return '';
+    const sv = this.progress.get(this.world);
+    const valid = !this.ghostUsed;
+    const record = valid && (sv.best === null || total < sv.best);
+    this.progress.set(this.world, { ...freshSave(this.plus!.lives), done: sv.done + 1, best: record ? total : sv.best, last: total });
+    this.renderWorldPicker();
+    const sum = this.campaignSum();
+    return (!valid ? 'Ghost-Modus genutzt – keine Bestzeit-Wertung' : record ? '<b class="rec">Neue Bestzeit für diese Welt!</b>' : `Bestzeit dieser Welt: ${this.fmt(sv.best!)}`) +
+      ` · <span class="dim">${sum.n} von 10 Welten geschafft${sum.n ? `, Summe der Bestzeiten ${this.fmt(sum.t)}` : ''}</span>`;
+  }
+
+  private campaignSum() {
+    let n = 0, t = 0;
+    for (let w = 0; w < this.plus!.worlds.length; w++) { const b = this.progress!.get(w).best; if (b !== null) { n++; t += b; } }
+    return { n, t };
+  }
+
+  /** store the state of the current world (no saving in duels) */
+  save() {
+    if (!this.progress || this.duel || this.finished) return;
+    const sv = this.progress.get(this.world);
+    if (this.current === 0 && this.time === 0 && sv.gate === 0) return;
+    this.progress.set(this.world, { ...sv, gate: this.current, time: this.time, penalty: this.penalty, lives: this.lives, hits: this.hits, pm: this.penaltyMinutes });
+  }
+
+  /** settings: jump to any world; the current one is saved and the other resumes where you left it */
+  async jumpTo(w: number, force = false) {
+    if (!this.plus || this.busy || (this.duel && !force)) return;
+    this.save();
+    this.running = false; this.countdown = -1;
+    this.hooks.setPaused(true);
+    this.dom.gcount.classList.remove('show');
+    this.dom.gnext.classList.remove('show');
+    this.dom.gwin.classList.remove('show');
+    this.startWorld = w;
+    this.renderWorldPicker();
+    this.dom.gstartbtn.textContent = 'Welt wird gebaut …';
+    this.dom.gstart.classList.add('show');
+    await this.goWorld(w);
+    this.reset();
   }
 
   /** go on to the next world (button / test hook) */
@@ -450,13 +497,9 @@ export class Challenge {
     this.dom.gnextbtn.textContent = 'Welt wird gebaut …';
     await this.goWorld(this.world + 1, true);
     this.dom.gnext.classList.remove('show');
-    this.lives = this.plus.lives;
-    this.worldT0 = this.time + this.penalty;
-    for (const g of this.gates) { g.split = undefined; this.setState(g, 'idle'); }
-    this.activate(0);
-    this.faceFirstGate();
-    this.countdown = 3.0;
-    this.sfx.count(false);
+    this.startWorld = this.world;
+    this.reset();
+    this.begin();
   }
 
   /** lose a life (fireball, enemy bolt); returns false while invulnerable */
@@ -475,6 +518,7 @@ export class Challenge {
       this.toast('<span class="pen">🔥 Alle Leben weg – STRAFMINUTE +60 s</span>', 2800);
     } else this.toast(`<span class="pen">🔥 ${msg}</span> Noch <b>${this.lives}</b> Leben`);
     this.onEvent?.({ type: 'hit', lives: this.lives });
+    this.save();
     return true;
   }
 
@@ -500,7 +544,7 @@ export class Challenge {
   // ---------------------------------------------------------------- flow
   /** run again from the chosen start world */
   async restart() {
-    if (this.plus && this.world !== this.startWorld) await this.goWorld(this.startWorld);
+    if (this.progress && !this.duel) { const sv = this.progress.get(this.world); this.progress.set(this.world, { ...freshSave(this.plus!.lives), done: sv.done, best: sv.best, last: sv.last }); }
     this.reset();
     if (!this.duel) this.begin();
   }
@@ -516,15 +560,28 @@ export class Challenge {
     }
     this.current = 0; this.time = 0; this.penalty = 0; this.running = false; this.finished = false; this.ghostUsed = false; this.countdown = -1;
     for (const g of this.gates) { g.split = undefined; this.setState(g, 'idle'); }
-    this.activate(0);
-    this.toStart();
+    const sv = this.progress && !this.duel ? this.progress.get(this.world) : null;
+    if (sv && sv.gate > 0 && sv.gate < this.gates.length) {
+      // resume: earlier gates count as passed, stand at the last passed gate facing the next one
+      this.time = sv.time; this.penalty = sv.penalty; this.lives = sv.lives; this.hits = sv.hits; this.penaltyMinutes = sv.pm;
+      for (let i = 0; i < sv.gate; i++) { this.gates[i].split = this.time + this.penalty; this.setState(this.gates[i], 'passed'); }
+      this.activate(sv.gate);
+      const p = this.prevPoint(), g = this.gates[sv.gate];
+      const yaw = Math.atan2(-(g.x - p.x), -(g.z - p.z));
+      this.hooks.teleport(p.x + Math.sin(yaw) * 30, p.y, p.z + Math.cos(yaw) * 30, yaw, Math.max(-0.6, Math.min(0.6, Math.atan2(g.y - p.y, Math.hypot(g.x - p.x, g.z - p.z)))));
+      this.dom.gstartbtn.textContent = `Weiter ab Tor ${sv.gate + 1}`;
+    } else {
+      this.activate(0);
+      this.toStart();
+    }
     this.hooks.setPaused(true);
     this.dom.gwin.classList.remove('show');
     this.dom.gstart.classList.add('show');
     let best: string | null = null;
     try { best = localStorage.getItem(this.seedKey); } catch { /* private mode */ }
-    if (this.plus && this.startWorld !== 0) best = null;
-    this.dom.gbest.textContent = best ? `Bestzeit auf dieser Strecke: ${this.fmt(parseFloat(best))}` : '';
+    if (this.plus) { const b = this.progress?.get(this.world).best; best = b != null && !this.duel ? String(b) : null; }
+    this.dom.gbest.textContent = best ? `Bestzeit ${this.plus ? 'in dieser Welt' : 'auf dieser Strecke'}: ${this.fmt(parseFloat(best))}` : '';
+    if (this.plus && !this.duel) this.dom.gfresh.style.display = sv && sv.gate > 0 ? '' : 'none';
     this.updateHud();
   }
 
@@ -620,6 +677,7 @@ export class Challenge {
     if ((k + 1) % 10 === 0) { this.sfx.checkpoint(); this.toast(`<b>Checkpoint ${k + 1}/${GATE_COUNT}</b> · ${this.fmt(g.split)}`, 2200); }
     else { this.sfx.gate(k); this.toast(`<b>Tor ${g.i}</b> ✓ <span class="split">+${(g.split - prevSplit).toFixed(1)} s</span> · nächstes: ${GATE_LABEL[this.gates[k + 1].type]}`); }
     this.activate(k + 1);
+    this.save();
   }
 
   private burst(g: Gate) {
@@ -639,15 +697,16 @@ export class Challenge {
     this.hooks.setPaused(true);
     let best = Infinity;
     try { best = parseFloat(localStorage.getItem(this.seedKey) ?? 'Infinity'); } catch { /* */ }
-    const valid = !this.ghostUsed && (!this.plus || (this.startWorld === 0 && !this.duel && this.world === this.plus.worlds.length - 1));
+    const valid = !this.ghostUsed && !this.plus;
     const record = valid && total < best;
     if (record) { try { localStorage.setItem(this.seedKey, String(total)); } catch { /* */ } }
     this.dom.gwintime.textContent = this.fmt(total);
-    if (this.plus) { this.stretchTimes.push({ world: this.world, t: total - this.worldT0 }); unlockWorld(this.world + 2); }
-    const wl = this.plus ? this.stretchTimes.map((s) => `Welt ${s.world + 1}: ${this.fmt(s.t)}`).join(' · ') + `<br>Treffer: ${this.hits}${this.penaltyMinutes ? ` · <span class="pen">${this.penaltyMinutes} Strafminute${this.penaltyMinutes > 1 ? 'n' : ''}</span>` : ''}<br>` : '';
+    const recLine = this.plus ? this.recordDone(total) : '';
+    const wl = this.plus ? (this.duel ? '' : this.plus.worlds.map((d, i) => { const b = this.progress!.get(i).best; return `W${i + 1}: ${b === null ? '–' : this.fmt(b)}`; }).join(' · ') + '<br>') +
+      `Treffer: ${this.hits}${this.penaltyMinutes ? ` · <span class="pen">${this.penaltyMinutes} Strafminute${this.penaltyMinutes > 1 ? 'n' : ''}</span>` : ''}<br>${recLine ? recLine + '<br>' : ''}` : '';
     this.onEvent?.({ type: 'finish', total });
-    this.dom.gwininfo.innerHTML = wl + `Alle ${this.plus ? this.stretchTimes.length * GATE_COUNT : GATE_COUNT} Tore${this.penalty ? ` · inkl. ${this.penalty} s Strafzeit` : ''}<br>` +
-      (!valid ? 'Ghost-Modus genutzt – keine Bestzeit-Wertung' : record ? '<b class="rec">Neue Bestzeit!</b>' : isFinite(best) ? `Bestzeit: ${this.fmt(best)}` : '');
+    this.dom.gwininfo.innerHTML = wl + `Alle ${GATE_COUNT} Tore${this.penalty ? ` · inkl. ${this.penalty} s Strafzeit` : ''}` +
+      (this.plus ? '' : '<br>' + (!valid ? 'Ghost-Modus genutzt – keine Bestzeit-Wertung' : record ? '<b class="rec">Neue Bestzeit!</b>' : isFinite(best) ? `Bestzeit: ${this.fmt(best)}` : ''));
     this.dom.gsplits.innerHTML = this.gates.map((g, i) => `<span><em>${i + 1}</em>${this.fmt(g.split!)}</span>`).join('');
     this.dom.gwin.classList.add('show');
     this.trail.count = 0;
@@ -714,6 +773,8 @@ export class Challenge {
         return Math.abs(lx) < g.w && Math.abs(iy - g.y) < g.h;
       };
       if (dt > 0) this.velW.copy(p1).sub(p0).divideScalar(dt);
+      this.saveAcc += dt;
+      if (this.saveAcc > 3) { this.saveAcc = 0; this.save(); }
       this.shotCd = Math.max(0, this.shotCd - dt);
       if (hz && hz.wind > 0) this.updateWind(dt, simTime, hz.wind);
       if (hz?.storm) this.updateStorm(dt);

@@ -22,22 +22,22 @@ const park = (k, back = 250, up = 0) => page.evaluate(({ k, back, up }) => {
 await load('mode=challenge');
 const classic = await page.evaluate(() => window.__challenge.gates.slice(0, 6).map((g) => [g.type, g.w, g.h]));
 // ---- world 1
-await page.evaluate(() => localStorage.removeItem('utopia-ch2-unlocked'));
+await page.evaluate(() => localStorage.clear());
 await load('mode=challenge2');
 const w1 = await page.evaluate(() => { const c = window.__challenge; return { world: c.world, gates: c.gates.slice(0, 6).map((g) => [g.type, g.w, g.h]), fire: !!c.fire, picker: [...document.querySelectorAll('#gworlds button')].map((b) => b.className.includes('lock') ? 'L' : 'o').join(''), info: document.getElementById('gworldinfo').textContent }; });
 const ratios = w1.gates.map((g) => { const c = classic.find((x) => x[0] === g[0]); return c ? (g[1] * g[2]) / (c[1] * c[2]) : null; }).filter((r) => r);
 check('Tore viermal so groß (Breite und Höhe je doppelt)', ratios.length > 0 && ratios.every((r) => r > 3.4 && r < 4.1), `Flächenfaktor ${ratios.map((r) => r.toFixed(2)).join(' / ')}`);
-check('Welt 1 ohne Gefahren, Weltwahl 1–10 (2–10 gesperrt)', w1.world === 0 && !w1.fire && w1.picker === 'oLLLLLLLLL', `${w1.picker} · ${w1.info}`);
+check('Welt 1 ohne Gefahren, alle 10 Welten wählbar', w1.world === 0 && !w1.fire && w1.picker === 'oooooooooo', `${w1.picker} · ${w1.info}`);
 await run();
 const seedW1 = await page.evaluate(() => window.__utopia.seed);
 await page.evaluate(() => { const c = window.__challenge; c.time = 95; for (let k = 0; k < 30; k++) c.pass(k); });
-const done = await page.evaluate(() => ({ show: document.getElementById('gnext').classList.contains('show'), t: document.getElementById('gnexttitle').textContent, unl: localStorage.getItem('utopia-ch2-unlocked') }));
-check('Nach 30 Toren: Welt geschafft, Welt 2 freigeschaltet', done.show && /WELT 1/.test(done.t) && done.unl === '2', JSON.stringify(done));
+const done = await page.evaluate(() => ({ show: document.getElementById('gnext').classList.contains('show'), t: document.getElementById('gnexttitle').textContent, unl: window.__challenge.progress.get(0).done }));
+check('Nach 30 Toren: Welt geschafft und gespeichert', done.show && /WELT 1/.test(done.t) && done.unl === 1, JSON.stringify(done));
 await page.evaluate(() => window.__challenge.nextWorld());
 await page.waitForFunction(() => window.__challenge.world === 1 && window.__challenge.countdown > 0, null, { timeout: 120000 });
 const w2 = await page.evaluate(() => { const c = window.__challenge, u = window.__utopia; return { seed: u.seed, look: u.env.cur.label, fire: c.fire?.balls.length ?? 0, lives: c.lives, time: c.time, hud: document.getElementById('glives').children.length, g0: [c.gates[0].x, c.gates[0].z].map(Math.round) }; });
 check('Welt 2: andere Stadt, anderes Licht („Glutabend“), Feuerbälle, 10 Leben', w2.seed !== seedW1 && w2.look === 'Glutabend' && w2.fire > 40 && w2.lives === 10 && w2.hud === 10, JSON.stringify(w2));
-check('Uhr läuft über die Welten weiter', w2.time >= 95, `${w2.time.toFixed(1)} s`);
+check('Neue Welt startet mit eigener Uhr', w2.time === 0, `${w2.time.toFixed(1)} s`);
 await page.evaluate(() => window.__challenge.skipCountdown());
 await page.waitForFunction(() => window.__challenge.running);
 // ---- fireball hit → life lost; 10 hits → penalty minute, lives refilled

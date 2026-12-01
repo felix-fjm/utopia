@@ -19,6 +19,7 @@ import { Challenge, ChallengePlus, WorldPrep } from './game/challenge';
 import { WORLDS, worldSeed } from './game/worlds';
 import { Duel } from './net/duel';
 import { HK_WATER, hkGates, saveRun, takeRun } from './game/hkFinale';
+import { deviceId } from './game/progress';
 import { proceduralWorld } from './game/cityWorld';
 import { Morph, MorphMode, MorphWorld, MorphConfig, carMaxFromSlider, jumpHeight } from './game/morph';
 import { cityFromEnv } from './real/cities';
@@ -197,7 +198,7 @@ const ui = new UI({
     if (k === 'dev') devOn = on;
     ui.setToggle(k, on);
   },
-  onReset: () => { if (challenge) challenge.reset(); else { morph?.forceFly(); resetPose(); } },
+  onReset: () => { if (challenge) { if (CH2) { ui.els.settings.classList.remove('open'); void challenge.restart(); } else challenge.reset(); } else { morph?.forceFly(); resetPose(); } },
   onNewCity: () => newCity(),
 });
 const input = new InputController(document.getElementById('touch')!, ui.els.joy, ui.els.knob, ui.els.lookRing, flight, {
@@ -477,7 +478,30 @@ async function boot() {
     document.querySelector('.toggle[data-t="collisions"]')!.parentElement!.after(row);
     const tt = row.querySelector('.toggle') as HTMLElement;
     tt.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); tt.classList.toggle('on'); if (challenge) challenge.trailOn = tt.classList.contains('on'); });
-    const rb = document.getElementById('b-reset')!; rb.textContent = 'Challenge neu starten';
+    const rb = document.getElementById('b-reset')!; rb.textContent = CH2 ? 'Welt neu starten' : 'Challenge neu starten';
+    if (CH2) {
+      // jump between worlds; every world keeps its own save game on this device
+      const box = document.createElement('div');
+      box.innerHTML = `<h3>Welt</h3><div id="setworlds"></div>
+        <div class="row savegame"><span>Spielstand auf diesem Gerät · <code id="devid"></code></span><button id="b-wipe">Löschen</button></div>`;
+      row.after(box);
+      (box.querySelector('#devid') as HTMLElement).textContent = deviceId().slice(0, 8);
+      box.querySelector('#setworlds')!.addEventListener('pointerdown', (e) => {
+        const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+        e.preventDefault(); e.stopPropagation();
+        ui.els.settings.classList.remove('open');
+        void challenge?.jumpTo(parseInt(b.dataset.w!, 10));
+      });
+      const wipe = box.querySelector('#b-wipe') as HTMLElement;
+      wipe.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        if (wipe.dataset.arm !== '1') { wipe.dataset.arm = '1'; wipe.textContent = 'Wirklich löschen?'; setTimeout(() => { wipe.dataset.arm = ''; wipe.textContent = 'Löschen'; }, 3000); return; }
+        wipe.dataset.arm = ''; wipe.textContent = 'Gelöscht';
+        challenge?.progress?.clear();
+        if (challenge && !challenge.running) challenge.reset();
+        challenge?.refreshWorlds();
+      });
+    }
     const nb = document.getElementById('b-city')!; nb.textContent = 'Neue Strecke';
   }
   if (MORPH) {
