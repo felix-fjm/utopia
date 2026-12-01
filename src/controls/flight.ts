@@ -33,6 +33,13 @@ export class Flight {
   paused = false;
   autopilot = false;
   collisions = true;
+  /**
+   * Challenge+ "view vector" steering: the joystick alone flies, always relative to where the camera
+   * looks (incl. up/down). Its deflection sets the speed on an exponential scale (minSpeed..maxSpeed).
+   */
+  viewVector = false;
+  minSpeed = 3;
+  maxSpeed = 300;
   private boostMul = 1;
   private t = 0;
   private apAlt = 300;
@@ -91,13 +98,24 @@ export class Flight {
     const sp = Math.min(this.speed * this.boostMul, 2500);
     // joystick/WASD move on the horizontal plane only (heading = yaw); pitch never changes altitude.
     // Altitude changes come exclusively from the vertical input (▲/▼, Space/Q).
-    this.fwd.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
     this.right.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
     const mag = Math.min(1, Math.hypot(inp.x, inp.y));
-    this.desired.set(0, 0, 0)
-      .addScaledVector(this.fwd, inp.y * sp)
-      .addScaledVector(this.right, inp.x * sp);
-    this.desired.y += inp.v * Math.max(8, Math.min(sp, 400)) * 0.7;
+    if (this.viewVector) {
+      // forward = exact view direction (looking down + stick forward = dive along the line of sight)
+      const cp = Math.cos(this.pitch);
+      this.fwd.set(-Math.sin(this.yaw) * cp, Math.sin(this.pitch), -Math.cos(this.yaw) * cp);
+      const vs = mag > 0.001 ? Math.min(2500, this.minSpeed * Math.pow(this.maxSpeed / this.minSpeed, mag) * this.boostMul) : 0;
+      this.speed = vs || this.speed;
+      this.desired.set(0, 0, 0).addScaledVector(this.fwd, inp.y).addScaledVector(this.right, inp.x);
+      if (mag > 0.001) this.desired.multiplyScalar(vs / mag);
+      this.desired.y += inp.v * 60; // keyboard Space/Q only
+    } else {
+      this.fwd.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+      this.desired.set(0, 0, 0)
+        .addScaledVector(this.fwd, inp.y * sp)
+        .addScaledVector(this.right, inp.x * sp);
+      this.desired.y += inp.v * Math.max(8, Math.min(sp, 400)) * 0.7;
+    }
     const active = mag > 0.01 || Math.abs(inp.v) > 0.01;
     const k = 1 - Math.exp(-(active ? 2.6 : 1.7) * dt);
     this.vel.lerp(this.desired, k);
