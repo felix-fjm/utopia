@@ -19,6 +19,9 @@ export class InputController {
   private keys = new Set<string>();
   private touchActive = false;
   joyVec = { x: 0, y: 0 };
+  /** response curve exponent: higher = finer control at small deflection (Challenge+ uses 2.3) */
+  expo = 1.35;
+  deadzone = 0.08;
   /** UI-held buttons */
   holdUp = false; holdDown = false; holdBoost = false;
 
@@ -112,6 +115,7 @@ export class InputController {
       this.joyId = null;
       this.joyVec = { x: 0, y: 0 };
       this.joyKnob.style.transform = '';
+      this.joyBase.style.setProperty('--thr', '0');
       this.joyBase.classList.remove('active');
       this.home();
     }
@@ -128,12 +132,15 @@ export class InputController {
     this.joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
     let vx = dx / this.radius, vy = dy / this.radius;
     const m = Math.hypot(vx, vy);
-    if (m < 0.08) { vx = 0; vy = 0; }
+    const dz = this.deadzone;
+    if (m < dz) { vx = 0; vy = 0; }
     else {
-      // dead-zone remap + gentle response curve for fine control at low deflection
-      const t = (m - 0.08) / 0.92, c = Math.pow(t, 1.35) / m;
+      // dead-zone remap + response curve for fine control at low deflection
+      const t = Math.min(1, (m - dz) / (1 - dz)), c = Math.pow(t, this.expo) / m;
       vx *= c; vy *= c;
     }
+    // throttle gauge around the joystick (shown in Challenge+)
+    this.joyBase.style.setProperty('--thr', Math.min(1, Math.hypot(vx, vy)).toFixed(3));
     this.joyVec = { x: vx, y: -vy };
   }
 

@@ -14,6 +14,7 @@ import { setAnisotropy } from './world/materials';
 import { Flight, sliderToSpeed, speedToSlider, WorldQuery } from './controls/flight';
 import { InputController } from './controls/input';
 import { UI } from './ui/ui';
+import { SpeedBar } from './ui/speedBar';
 import { RouteBuilder } from './game/route';
 import { Challenge } from './game/challenge';
 import { proceduralWorld } from './game/cityWorld';
@@ -34,9 +35,11 @@ if (!Number.isFinite(seed)) seed = 1337;
 let qualityName: QualityName = autoQuality();
 let Q: QualitySettings = QUALITY[qualityName];
 let preset: PresetName = (params.get('preset') as PresetName) || (cityFromEnv(params.get('city'))?.preset as PresetName | undefined) || 'golden';
-const CHALLENGE = import.meta.env.VITE_GAME === 'challenge' || params.get('mode') === 'challenge';
+/** Challenge+ = same course, better controls (big draggable speed bar, finer joystick) */
+const CH2 = import.meta.env.VITE_GAME === 'challenge2' || params.get('mode') === 'challenge2';
+const CHALLENGE = CH2 || import.meta.env.VITE_GAME === 'challenge' || params.get('mode') === 'challenge';
 let challenge: Challenge | null = null;
-if (CHALLENGE) document.title = 'UTOPIA Challenge – 30 Tore';
+if (CHALLENGE) document.title = CH2 ? 'UTOPIA Challenge+ – 30 Tore' : 'UTOPIA Challenge – 30 Tore';
 /** real Google 3D city (Frankfurt, Sydney, Hong Kong) – always the morph game */
 const REAL = CHALLENGE ? null : cityFromEnv(params.get('city'));
 const MORPH = !CHALLENGE && (!!REAL || import.meta.env.VITE_GAME === 'morph' || params.get('mode') === 'morph');
@@ -204,6 +207,15 @@ const input = new InputController(document.getElementById('touch')!, ui.els.joy,
     if (code === 'KeyI') ui.setToggle('immersive', !ui.root.classList.contains('immersive'));
   },
 });
+if (CH2) {
+  ui.root.classList.add('v2');
+  input.expo = 2.3;
+  input.deadzone = 0.05;
+  input.layout();
+  const bar = new SpeedBar(ui.root, (v) => setSlider(v), () => ui.activity());
+  ui.onSpeedShown = (v, text) => bar.set(v, text);
+  (window as unknown as { __speedbar: SpeedBar }).__speedbar = bar;
+}
 ui.bindHold(ui.els['b-up'], (on) => (input.holdUp = on));
 ui.bindHold(ui.els['b-down'], (on) => (input.holdDown = on));
 ui.bindHold(ui.els.boost, (on) => (input.holdBoost = on));
@@ -367,7 +379,7 @@ async function boot() {
   ui.setToggle('dev', devOn);
   flight.speed = CHALLENGE ? 90 : 60;
   if (CHALLENGE) {
-    (document.querySelector('#loading .t') as HTMLElement).innerHTML = 'UTOPIA<div style="font-size:13px;letter-spacing:.6em;margin-top:10px;color:#ffd27a">CHALLENGE</div>';
+    (document.querySelector('#loading .t') as HTMLElement).innerHTML = `UTOPIA<div style="font-size:13px;letter-spacing:.6em;margin-top:10px;color:#ffd27a">CHALLENGE${CH2 ? '+' : ''}</div>`;
     // autopilot button becomes "back to last gate"
     const old = ui.els['b-auto'];
     const btn = old.cloneNode(false) as HTMLElement;

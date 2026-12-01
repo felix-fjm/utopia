@@ -114,9 +114,12 @@ export class UI {
     if (key === 'immersive') { this.root.classList.toggle('immersive', on); this.els['b-imm'].classList.toggle('on', on); }
     if (key === 'dev') this.els.dev.classList.toggle('show', on);
   }
+  /** extra listener for alternative speed controls (Challenge+ speed bar) */
+  onSpeedShown: ((slider: number, text: string) => void) | null = null;
   setSpeed(slider: number, mps: number) {
     (this.els.speed as HTMLInputElement).value = String(slider);
     this.els.speedv.textContent = mps >= 100 ? `${Math.round(mps)} m/s` : `${mps.toFixed(1)} m/s`;
+    this.onSpeedShown?.(slider, this.els.speedv.textContent);
   }
   setBadge(text: string, real: boolean) { this.els.badge.textContent = text; this.els.badge.classList.toggle('real', real); this.els.badge.style.display = text ? '' : 'none'; }
   setHUD(alt: number, spd: number, district: string) {
