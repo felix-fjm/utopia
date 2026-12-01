@@ -20,6 +20,9 @@ import { WORLDS, worldSeed } from './game/worlds';
 import { Duel } from './net/duel';
 import { HK_WATER, hkGates, saveRun, takeRun } from './game/hkFinale';
 import { deviceId } from './game/progress';
+import { TOUR, LEGS, TOUR_SEED } from './city/tour';
+import { tourGates } from './city/cityGates';
+import { CITIES } from './real/cities';
 import { proceduralWorld } from './game/cityWorld';
 import { Morph, MorphMode, MorphWorld, MorphConfig, carMaxFromSlider, jumpHeight } from './game/morph';
 import { cityFromEnv } from './real/cities';
@@ -40,16 +43,21 @@ let baseSeed = seed;
 let qualityName: QualityName = autoQuality();
 let Q: QualitySettings = QUALITY[qualityName];
 let preset: PresetName = (params.get('preset') as PresetName) || (cityFromEnv(params.get('city'))?.preset as PresetName | undefined) || 'golden';
+/** City-Tour: Challenge+ through 14 real cities, ship / ICE interludes in between (?mode=city&world=N) */
+const TOURMODE = import.meta.env.VITE_GAME === 'city' || params.get('mode') === 'city';
+const TOUR_W = TOURMODE ? Math.max(0, Math.min(TOUR.length - 1, (parseInt(params.get('world') ?? '1', 10) || 1) - 1)) : -1;
 /** Challenge+ = same course, single-stick view-vector steering */
-const CH2 = import.meta.env.VITE_GAME === 'challenge2' || params.get('mode') === 'challenge2';
+const CH2 = TOURMODE || import.meta.env.VITE_GAME === 'challenge2' || params.get('mode') === 'challenge2';
 const CHALLENGE = CH2 || import.meta.env.VITE_GAME === 'challenge' || params.get('mode') === 'challenge';
 let challenge: Challenge | null = null;
 let duel: Duel | null = null;
-if (CHALLENGE) document.title = CH2 ? 'UTOPIA Challenge+ – 30 Tore' : 'UTOPIA Challenge – 30 Tore';
+if (CHALLENGE) document.title = TOURMODE ? `UTOPIA City-Tour – ${TOUR[TOUR_W].name}` : CH2 ? 'UTOPIA Challenge+ – 30 Tore' : 'UTOPIA Challenge – 30 Tore';
 /** real Google 3D city (Frankfurt, Sydney, Hong Kong) – always the morph game */
 /** Challenge+ world 10 runs on real Hong Kong tiles (own page: ?mode=challenge2&city=hongkong) */
-const HK_FINAL = CH2 && cityFromEnv(params.get('city'))?.id === 'hongkong';
-const REAL = CHALLENGE ? (HK_FINAL ? cityFromEnv('hongkong') : null) : cityFromEnv(params.get('city'));
+const HK_FINAL = CH2 && !TOURMODE && cityFromEnv(params.get('city'))?.id === 'hongkong';
+const REAL = CHALLENGE ? (TOURMODE ? CITIES[TOUR[TOUR_W].cityId] : HK_FINAL ? cityFromEnv('hongkong') : null) : cityFromEnv(params.get('city'));
+/** an interlude (ship / ICE) is on screen: the game's own rendering pauses */
+let simActive = false;
 const MORPH = !CHALLENGE && (!!REAL || import.meta.env.VITE_GAME === 'morph' || params.get('mode') === 'morph');
 let morph: Morph | null = null;
 if (MORPH) document.title = REAL ? `UTOPIA Verwandlung – ${REAL.name}` : 'UTOPIA Verwandlung – Auto & Frosch';
@@ -244,6 +252,11 @@ function newCity() {
 
 /** Challenge+: switch the city to world w (own layout + look) and build its course */
 async function prepareWorld(w: number, progress?: (f: number) => void, carry = false): Promise<WorldPrep> {
+  if (TOURMODE) {
+    if (w === TOUR_W && tw) return tourPrep(w);
+    tourSwitch(w, carry);
+    return new Promise(() => { /* page is being left */ });
+  }
   const def = WORLDS[w];
   // real Hong Kong finale: needs a stored Cesium/Google key (or test tiles); not in duels (both phones must match)
   const realHK = def.city === 'hongkong' && !duel?.connected && (!!storedAuth(params) || HK_FINAL);
@@ -262,6 +275,42 @@ async function prepareWorld(w: number, progress?: (f: number) => void, carry = f
   const gates = await rb.build(progress);
   const s = startPose(seed);
   return { gates, start: { x: s.x, y: s.y, z: s.z, yaw: s.yaw }, route: rb };
+}
+
+/** City-Tour: each city is its own page; going on after a finished city plays the ship / ICE leg first */
+function tourSwitch(w: number, carry: boolean) {
+  if (carry && challenge) saveRun(challenge.exportRun(baseSeed));
+  const u = new URL(location.href);
+  u.searchParams.set('mode', 'city');
+  u.searchParams.set('world', String(w + 1));
+  for (const k of ['duel', 'city', 'seed', 'voyage']) u.searchParams.delete(k);
+  if (carry && w === TOUR_W + 1) u.searchParams.set('voyage', '1');
+  location.href = u.toString();
+}
+
+function tourPrep(w: number): WorldPrep {
+  const def = TOUR[w], c = REAL!, t = tw!;
+  const s = t.toLocal(c.start[0], c.start[1]);
+  const datum = Math.min(t.groundAt(s.x, s.z, 4000) ?? 0, 200);
+  const gates = tourGates(def.path, !!def.exact, (la, lo) => t.toLocal(la, lo), datum, def.gateScale);
+  const g1 = gates[0];
+  return { gates, start: { x: s.x, y: datum + c.startAlt, z: s.z, yaw: Math.atan2(-(g1.x - s.x), -(g1.z - s.z)) }, route: null };
+}
+
+/** ship voyage / ICE ride from the previous city; resolves when it ends (or is skipped) */
+async function playLeg(i: number) {
+  const leg = LEGS[i];
+  simActive = true;
+  const hide = ['loading', 'ui'].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+  for (const e of hide) e.style.visibility = 'hidden';
+  try {
+    const mod = leg.kind === 'train' ? await import('./sim/train') : await import('./sim/voyage');
+    const sim = leg.kind === 'train' ? new (mod as typeof import('./sim/train')).TrainRide(renderer, leg) : new (mod as typeof import('./sim/voyage')).Voyage(renderer, leg);
+    (window as unknown as { __sim: unknown }).__sim = sim;
+    await sim.play();
+  } catch (e) { console.error(e); }
+  for (const e of hide) e.style.visibility = '';
+  simActive = false;
 }
 
 /** leave for the other page (procedural ↔ real Hong Kong), carrying the campaign if asked */
@@ -295,16 +344,20 @@ async function setupChallenge(progress?: (f: number) => void) {
   let prep: WorldPrep, plus: ChallengePlus | undefined;
   if (CH2) {
     const want = parseInt(params.get('world') ?? '', 10);
-    const startWorld = Number.isFinite(want) ? Math.max(0, Math.min(WORLDS.length - 1, want - 1)) : 0;
+    const worlds = TOURMODE ? TOUR : WORLDS;
+    const startWorld = TOURMODE ? TOUR_W : Number.isFinite(want) ? Math.max(0, Math.min(WORLDS.length - 1, want - 1)) : 0;
     prep = await prepareWorld(startWorld, progress);
-    plus = { worlds: WORLDS, lives: 10, startWorld, prepare: (w, carry) => prepareWorld(w, undefined, carry),
-      drift: (x, y, z) => { camera.position.x += x; camera.position.y += y; camera.position.z += z; } };
+    plus = { worlds, lives: 10, startWorld, prepare: (w, carry) => prepareWorld(w, undefined, carry),
+      drift: (x, y, z) => { camera.position.x += x; camera.position.y += y; camera.position.z += z; },
+      ground: REAL ? (x, z) => tw?.groundAt(x, z, 4000) ?? null : undefined,
+      leaveLabel: TOURMODE ? (w) => { const l = LEGS[w]; return l ? (l.kind === 'train' ? `Weiter – mit dem ICE nach Frankfurt 🚄` : `Weiter – Schiff nach ${l.to} ⚓︎`) : ''; } : undefined,
+      leaveNote: TOURMODE ? (w) => { const l = LEGS[w]; return l ? (l.kind === 'train' ? `Mit dem <b>ICE</b> von Hamburg nach Frankfurt (${l.dist} km) – über Hannover, Göttingen, Kassel und Fulda.` : `Mit der <b>${l.shipName}</b> über ${l.water} nach ${l.to} (${l.dist.toLocaleString('de-DE')} Seemeilen).`) : ''; } : undefined };
   } else {
     const rb = new RouteBuilder(gen, reg, seed);
     const s = startPose(seed);
     prep = { gates: await rb.build(progress), start: { x: s.x, y: s.y, z: s.z, yaw: s.yaw }, route: rb };
   }
-  challenge = new Challenge(camera, prep.route, prep.gates, prep.start, CH2 ? baseSeed : seed, {
+  challenge = new Challenge(camera, prep.route, prep.gates, prep.start, TOURMODE ? TOUR_SEED : CH2 ? baseSeed : seed, {
     setPaused: (p) => { flight.paused = p; if (!p) ui.setToggle('pause', false); },
     teleport: (wx, y, wz, yaw, pitch) => { if (REAL) { origin.x = 0; origin.z = 0; flight.setPose(wx, y, wz, yaw, pitch); lastP.set(NaN, NaN, NaN); } else { origin.x = wx; origin.z = wz; flight.setPose(0, y, 0, yaw, pitch); } },
     collisionsOn: () => flight.collisions,
@@ -463,7 +516,7 @@ async function boot() {
   ui.setToggle('dev', devOn);
   flight.speed = CHALLENGE ? 90 : 60;
   if (CHALLENGE) {
-    (document.querySelector('#loading .t') as HTMLElement).innerHTML = `UTOPIA<div style="font-size:13px;letter-spacing:.6em;margin-top:10px;color:#ffd27a">CHALLENGE${CH2 ? '+' : ''}</div>`;
+    (document.querySelector('#loading .t') as HTMLElement).innerHTML = TOURMODE ? `${TOUR[TOUR_W].name.toUpperCase()}<div style="font-size:13px;letter-spacing:.6em;margin-top:10px;color:#ffd27a">CITY-TOUR · WELT ${TOUR_W + 1}/14</div>` : `UTOPIA<div style="font-size:13px;letter-spacing:.6em;margin-top:10px;color:#ffd27a">CHALLENGE${CH2 ? '+' : ''}</div>`;
     // autopilot button becomes "back to last gate"
     const old = ui.els['b-auto'];
     const btn = old.cloneNode(false) as HTMLElement;
@@ -562,6 +615,11 @@ async function boot() {
 
 async function bootReal() {
   const city0 = REAL!;
+  // City-Tour: the leg from the previous city plays while this city streams in
+  if (TOURMODE && params.get('voyage') && TOUR_W > 0 && LEGS[TOUR_W - 1]) {
+    void playLeg(TOUR_W - 1);
+    try { const u = new URL(location.href); u.searchParams.delete('voyage'); history.replaceState(null, '', u); } catch { /* */ }
+  }
   const plateau = city0.kind === 'plateau';
   ui.setBadge(plateau ? `PLATEAU 3D · ${city0.name}` : `Google Photorealistic 3D · ${city0.name}`, true);
   document.getElementById('b-city')!.style.display = 'none';
@@ -570,13 +628,13 @@ async function bootReal() {
   row.className = 'seg';
   row.style.cssText = 'grid-template-columns:repeat(3,1fr);margin-top:8px';
   row.innerHTML = (['frankfurt', 'sydney', 'hongkong'] as const).map((c) => `<button data-c="${c}" class="${c === city0.id ? 'on' : ''}">${{ tokyo: 'Neo Tokio', frankfurt: 'Frankfurt', sydney: 'Sydney', hongkong: 'Hongkong' }[c]}</button>`).join('');
-  document.getElementById('b-reset')!.parentElement!.after(row);
+  if (!CHALLENGE) document.getElementById('b-reset')!.parentElement!.after(row);
   row.querySelectorAll<HTMLElement>('button').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); const u = new URL(location.href); u.searchParams.set('city', b.dataset.c!); location.href = u.toString(); }));
   const keyBtn = document.createElement('button');
   keyBtn.textContent = 'Zugang (Token) ändern';
   keyBtn.style.cssText = 'margin-top:8px;width:100%;font:500 12px -apple-system,sans-serif;color:var(--txt);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:10px 6px;';
   keyBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); forgetAuth(); location.reload(); });
-  row.after(keyBtn);
+  (CHALLENGE ? document.getElementById('b-reset')!.parentElement! : row).after(keyBtn);
   const attr = document.createElement('div');
   attr.id = 'attr';
   attr.style.cssText = 'position:absolute;left:calc(var(--sal) + 14px);bottom:calc(var(--sab) + 4px);font:500 9px -apple-system,sans-serif;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000;pointer-events:none;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
@@ -587,7 +645,7 @@ async function bootReal() {
     : 'Fotorealistische 3D-Kacheln: Google Maps Platform (über Cesium ion oder Google). Straßen & Parks: © OpenStreetMap-Mitwirkende (ODbL). Auto in Originalgröße (4,9 m), Frosch ≈ 14 cm.';
 
   // test hooks: ?tileset= (buildings / google stand-in) and ?terrain= (PLATEAU ground stand-in)
-  const testTiles = params.get('tileset'), testTerrain = params.get('terrain');
+  const testTiles = params.get('tileset') ?? (params.get('tilesdir') ? `${params.get('tilesdir')}${city0.id}/tileset.json` : null), testTerrain = params.get('terrain');
   const sourcesFor = (auth: TilesAuth | null): TileSource[] => {
     if (!plateau) return [testTiles ? { kind: 'url', key: testTiles, style: 'photo', primary: true, label: 'Test' } : { kind: auth!.kind, key: auth!.key, style: 'photo', primary: true, label: 'Google 3D' }];
     const ground: TileSource = testTerrain ? { kind: 'url', key: testTerrain, style: 'ground', primary: true, label: 'Gelände' }
@@ -611,7 +669,7 @@ async function bootReal() {
     // warm up: stream until the root tileset is there
     const t0 = performance.now();
     while (!tw.ready && !tw.error && performance.now() - t0 < 30000) {
-      tw.update(); renderer.render(scene, camera);
+      tw.update(); if (!simActive) renderer.render(scene, camera);
       await new Promise((r) => requestAnimationFrame(r));
     }
     if (tw.ready) break;
@@ -622,7 +680,7 @@ async function bootReal() {
     if (!needsAuth) { ui.loading(0, lastErr); return; }
     forgetAuth(); auth = null;
   }
-  applyPreset(CHALLENGE ? 'night' : preset);
+  applyPreset(CHALLENGE ? (TOURMODE ? TOUR[TOUR_W].preset : 'night') : preset);
   // street data in parallel (not needed for the Challenge+ finale)
   const osmP = CHALLENGE ? Promise.resolve() : fetchOsm(city0.lat, city0.lon, 3000, params.get('osm') ?? undefined)
     .then((ways) => {
@@ -636,13 +694,14 @@ async function bootReal() {
   const t1 = performance.now();
   while (tw!.groundAt(a.x, a.z, 3000) === null && performance.now() - t1 < 25000) {
     ui.loading(0.2 + Math.min(0.6, (performance.now() - t1) / 25000), `${city0.name} wird geladen`);
-    tw!.update(); renderer.render(scene, camera);
+    tw!.update(); if (!simActive) renderer.render(scene, camera);
     await new Promise((r) => requestAnimationFrame(r));
   }
   realStart();
   if (CHALLENGE) {
     ui.loading(0.9, 'Finale wird aufgebaut');
     await setupChallenge();
+    if (simActive) { ui.loaded(); while (simActive) { tw!.update(); await new Promise((r) => requestAnimationFrame(r)); } }
     const run = takeRun();
     if (run && challenge) { baseSeed = run.baseSeed; challenge.importRun(run); }
     ui.loading(1, 'Finale über dem Victoria Harbour');

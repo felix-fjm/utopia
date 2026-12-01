@@ -260,6 +260,12 @@ export class Fireballs {
     return n;
   }
 
+  /** a gate was lifted (real cities): its stretch moves up with it */
+  shiftSeg(seg: number, dy: number) {
+    for (const b of this.balls) if (b.seg === seg) { b.c.y += dy; if (b.kind === 'hunter') b.pos.y += dy; }
+    for (const t of this.turrets) if (t.seg === seg) t.pos.y += dy;
+  }
+
   /** visible/near balls for the active gate (used by tests and the HUD) */
   near(current: number) { this.current = current; return this.balls.filter((b) => this.live(b)); }
 

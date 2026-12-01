@@ -148,7 +148,9 @@ export class Duel {
   }
 
   private async share() {
-    const url = `${location.origin}${location.pathname}?mode=challenge2&duel=${this.key}`;
+    const u = new URL(location.href); u.searchParams.delete('voyage'); u.searchParams.set('duel', this.key);
+    if (!u.searchParams.get('mode')) u.searchParams.set('mode', 'challenge2');
+    const url = u.toString();
     const text = `UTOPIA Challenge+ Duell – Schlüssel ${this.key}`;
     try {
       if (navigator.share) { await navigator.share({ title: 'UTOPIA Duell', text, url }); return; }

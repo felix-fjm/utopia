@@ -18,6 +18,8 @@ interface Gate extends GateDef {
   state: GateState;
   /** rest position (moving gates swing around it) */
   bx: number; by: number; bz: number;
+  /** distance at which the gate was last fitted to the 3D tiles */
+  fitAt?: number;
   split?: number;
 }
 
@@ -131,6 +133,11 @@ export interface ChallengePlus {
   prepare(w: number, carry: boolean): Promise<WorldPrep>;
   /** wind: move the pilot (world metres) */
   drift(x: number, y: number, z: number): void;
+  /** real cities: surface height (roof / terrain) under a point, null while unknown */
+  ground?(x: number, z: number): number | null;
+  /** City-Tour: button text and note for leaving world w (ship / ICE to the next city) */
+  leaveLabel?(w: number): string;
+  leaveNote?(w: number): string;
 }
 /** events for the duel layer */
 export type ChallengeEvent = { type: 'start' } | { type: 'gate'; k: number; world: number } | { type: 'world'; world: number } | { type: 'finish'; total: number } | { type: 'shot'; pos: THREE.Vector3; vel: THREE.Vector3; id: number } | { type: 'hit'; lives: number };
@@ -188,6 +195,7 @@ export class Challenge {
   /** per-device save game (Challenge+) */
   progress: Progress | null = null;
   private saveAcc = 0;
+  private fitAcc = 0;
   private shotCd = 0;
   private gust = new THREE.Vector3();
   private stormT = 6;
@@ -299,7 +307,9 @@ export class Challenge {
       <div id="gcount"></div>
       <div id="gstart" class="goverlay"><div class="gcard glass">
         <div class="gtitle">UTOPIA <b>CHALLENGE${this.plus ? '+' : ''}</b></div>
-        ${this.plus ? `<p><b>10 Welten</b> mit je <b>${GATE_COUNT} großen Toren</b>, jede mit eigener Stadt – und jede gefährlicher: <b class="fire">Feuerbälle</b>, Jäger, Geschütz-Drohnen, Wind, wandernde Tore, Gewitter. Finale über Hongkong. Jeder Treffer kostet eines von <b>${this.plus.lives} Leben</b>; sind alle weg, gibt es eine <b class="pen">Strafminute</b>.</p>
+        ${this.plus && this.plus.worlds.length > 10 ? `<p><b>City-Tour</b>: 14 echte Städte um die Welt, je <b>${GATE_COUNT} Tore</b> über Wahrzeichen – von Sydney bis zum <b>Finale in Frankfurt</b>. Dazwischen Schifffahrt über die Ozeane und am Ende ICE. Gefahren steigern sich von Stadt zu Stadt; jeder Treffer kostet eines von <b>${this.plus.lives} Leben</b>, sind alle weg, gibt es eine <b class="pen">Strafminute</b>.</p>
+        <p class="dim">Knüppel links = Richtung und Tempo · rechts wischen = Blick · rechts tippen = Plasma schießen · Einstellungen: Stadt wechseln, Spielstand bleibt</p>
+        <div id="gworlds"></div><p id="gworldinfo" class="dim"></p><div id="gduel"></div>` : this.plus ? `<p><b>10 Welten</b> mit je <b>${GATE_COUNT} großen Toren</b>, jede mit eigener Stadt – und jede gefährlicher: <b class="fire">Feuerbälle</b>, Jäger, Geschütz-Drohnen, Wind, wandernde Tore, Gewitter. Finale über Hongkong. Jeder Treffer kostet eines von <b>${this.plus.lives} Leben</b>; sind alle weg, gibt es eine <b class="pen">Strafminute</b>.</p>
         <p class="dim">Knüppel links = Richtung und Tempo · rechts wischen = Blick (du fliegst dorthin, wohin du schaust) · rechts tippen = Plasma schießen</p>
         <div id="gworlds"></div><p id="gworldinfo" class="dim"></p><div id="gduel"></div>`
           : `<p>Fliege durch alle <b>${GATE_COUNT} Tore</b> – in der richtigen Reihenfolge. Die Strecke führt über die Skyline, zwischen Türmen hindurch, tief in Straßenschluchten und knapp über Parks.</p>`}
@@ -411,6 +421,7 @@ export class Challenge {
       return `<button data-w="${i}" class="${i === this.world ? 'sel' : ''}${sv?.done ? ' done' : ''}" title="${d.name}">${i + 1}${st}</button>`;
     }).join('');
     this.dom.gworlds.innerHTML = html;
+    this.dom.gworlds.style.gridTemplateColumns = `repeat(${this.plus.worlds.length > 10 ? 7 : 10}, 1fr)`;
     const set = document.getElementById('setworlds');
     if (set) set.innerHTML = html;
     const d = this.plus.worlds[this.world];
@@ -437,10 +448,11 @@ export class Challenge {
     const nd = P.worlds[this.world + 1];
     this.dom.gnexttitle.innerHTML = `WELT ${this.world + 1} <b>GESCHAFFT</b>`;
     this.dom.gnexttime.textContent = this.fmt(total);
-    this.dom.gnextinfo.innerHTML = `${rec}<br>Weiter in <b>Welt ${nd.n} · ${nd.name}</b>: ${nd.intro}<br>` +
+    const note = P.leaveNote?.(this.world);
+    this.dom.gnextinfo.innerHTML = `${rec}<br>${note ? note + '<br>' : ''}Weiter in <b>Welt ${nd.n} · ${nd.name}</b>: ${nd.intro}<br>` +
       `Jeder Treffer kostet ein Leben. Du hast <b>${P.lives} Leben</b>; sind alle weg, gibt es eine <b class="pen">Strafminute (+60 s)</b> und die Leben füllen sich wieder auf.<br>` +
       `<span class="dim">Rechts tippen = Plasma schießen. In den Einstellungen kannst du jederzeit zwischen den Welten springen – der Spielstand bleibt erhalten.</span>`;
-    this.dom.gnextbtn.textContent = `Weiter zu Welt ${nd.n}`;
+    this.dom.gnextbtn.textContent = P.leaveLabel?.(this.world) || `Weiter zu Welt ${nd.n}`;
     this.dom.gnext.classList.add('show');
     this.trail.count = 0;
     for (const s of this.signs) s.visible = false;
@@ -773,6 +785,8 @@ export class Challenge {
         return Math.abs(lx) < g.w && Math.abs(iy - g.y) < g.h;
       };
       if (dt > 0) this.velW.copy(p1).sub(p0).divideScalar(dt);
+      this.fitAcc += dt;
+      if (this.plus?.ground && this.fitAcc > 0.4) { this.fitAcc = 0; this.fitGates(p1); }
       this.saveAcc += dt;
       if (this.saveAcc > 3) { this.saveAcc = 0; this.save(); }
       this.shotCd = Math.max(0, this.shotCd - dt);
@@ -824,6 +838,33 @@ export class Challenge {
     this.trail.instanceMatrix.needsUpdate = true;
     this.updateMarker(p1, ox, oz);
     this.updateHud();
+  }
+
+  /**
+   * Real cities: lift the next gates above whatever the 3D tiles show under and beside them
+   * (roofs, towers, hills). Re-checked as you get closer and finer tiles stream in; only ever up.
+   */
+  fitGates(p: THREE.Vector3) {
+    const ground = this.plus!.ground!;
+    for (let k = this.current; k < Math.min(this.gates.length, this.current + 4); k++) {
+      const g = this.gates[k];
+      const d = Math.hypot(g.bx - p.x, g.bz - p.z);
+      if (d > 3000 || (g.fitAt !== undefined && d > g.fitAt * 0.6)) continue;
+      g.fitAt = d;
+      const ux = g.nz, uz = -g.nx;
+      let top = -Infinity;
+      for (const [a, b] of [[0, 0], [0.9, 0], [-0.9, 0], [0.45, 0], [-0.45, 0], [0, 25], [0, -25]]) {
+        const y = ground(g.bx + ux * g.w * a + g.nx * b, g.bz + uz * g.w * a + g.nz * b);
+        if (y !== null && y > top) top = y;
+      }
+      if (!isFinite(top)) continue;
+      const need = top + g.h + 10;
+      if (need <= g.by) continue;
+      const dy = need - g.by;
+      g.by += dy; g.y += dy;
+      this.fire?.shiftSeg(k, dy);
+      if (k === this.current) { this.buildTrail(); this.buildSigns(); }
+    }
   }
 
   private updateWind(dt: number, t: number, peak: number) {
