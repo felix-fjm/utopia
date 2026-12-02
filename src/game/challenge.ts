@@ -58,7 +58,23 @@ function roundedRectCurve(w: number, h: number, r: number): THREE.CatmullRomCurv
   return new THREE.CatmullRomCurve3(pts, true, 'centripetal');
 }
 
-function labelTexture(n: number): THREE.CanvasTexture {
+function labelTexture(n: number, title?: string): THREE.CanvasTexture {
+  if (title) {
+    // round badge + name banner underneath
+    const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+    const g = c.getContext('2d')!;
+    g.fillStyle = 'rgba(8,14,26,0.6)'; g.beginPath(); g.arc(256, 128, 112, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 10; g.strokeStyle = '#ffffff'; g.stroke();
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '600 34px -apple-system, Helvetica, Arial, sans-serif'; g.fillText('TOR', 256, 72);
+    g.font = '700 112px -apple-system, Helvetica, Arial, sans-serif'; g.fillText(String(n), 256, 148);
+    g.font = '700 46px -apple-system, Helvetica, Arial, sans-serif';
+    const w = Math.min(500, g.measureText(title).width + 44);
+    g.fillStyle = 'rgba(8,14,26,0.72)'; g.fillRect(256 - w / 2, 270, w, 70);
+    g.fillStyle = '#ffffff'; g.fillText(title, 256, 307, 470);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const g = c.getContext('2d')!;
   g.clearRect(0, 0, 256, 256);
@@ -74,7 +90,7 @@ function labelTexture(n: number): THREE.CanvasTexture {
   return t;
 }
 
-function signTexture(n: number, angle: number, dist: number, dy: number): THREE.CanvasTexture {
+function signTexture(n: number, angle: number, dist: number, dy: number, title?: string): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256;
   const g = c.getContext('2d')!;
   const grd = g.createLinearGradient(0, 0, 0, 256);
@@ -89,9 +105,10 @@ function signTexture(n: number, angle: number, dist: number, dy: number): THREE.
   g.restore();
   g.fillStyle = '#ffffff'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   g.font = '600 40px -apple-system, Helvetica, Arial, sans-serif'; g.fillText('TOR', 262, 92);
-  g.font = '800 92px -apple-system, Helvetica, Arial, sans-serif'; g.fillText(String(n), 340, 112);
+  g.font = '800 92px -apple-system, Helvetica, Arial, sans-serif'; if (!title) g.fillText(String(n), 340, 112); else { g.font = '800 46px -apple-system, Helvetica, Arial, sans-serif'; g.fillText(String(n), 350, 92); }
   g.font = '500 44px -apple-system, Helvetica, Arial, sans-serif'; g.fillStyle = '#bfefff';
-  g.fillText(`${Math.round(dist)} m`, 262, 178);
+  g.fillText(dist >= 1000 ? `${(dist / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(dist)} m`, 262, 178);
+  if (title) { g.fillStyle = '#ffffff'; g.font = '700 30px -apple-system, Helvetica, Arial, sans-serif'; g.fillText(title, 262, 132, 236); }
   if (Math.abs(dy) > 35) { g.fillStyle = '#ffd27a'; g.font = '600 30px -apple-system, Helvetica, Arial, sans-serif'; g.fillText(dy > 0 ? '▲ STEIGEN' : '▼ SINKEN', 262, 226); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
@@ -249,9 +266,10 @@ export class Challenge {
     const mm = new THREE.ShaderMaterial({ vertexShader: membraneVert, fragmentShader: membraneFrag, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
       uniforms: { uColor: { value: COLORS.idle.clone() }, uTime: { value: 0 }, uOpacity: { value: 0.5 } } });
     const membrane = new THREE.Mesh(new THREE.PlaneGeometry(d.w * 2 - 1, d.h * 2 - 1), mm);
-    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(d.i), transparent: true, depthWrite: false, fog: false, color: COLORS.idle.clone() }));
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(d.i, d.title), transparent: true, depthWrite: false, fog: false, color: COLORS.idle.clone() }));
     const ls = Math.max(14, d.w * 0.9);
-    label.scale.set(ls, ls, 1);
+    label.scale.set(d.title ? ls * 1.33 : ls, ls, 1);
+    label.userData.base = ls;
     label.position.set(0, d.h + ls * 0.62, 0);
     const beam = new THREE.Group();
     const bm = (op: number) => new THREE.ShaderMaterial({ vertexShader: beamVert, fragmentShader: beamFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
@@ -299,7 +317,7 @@ export class Challenge {
     const ui = document.getElementById('ui')!;
     const wrap = document.createElement('div');
     wrap.innerHTML = `
-      <div id="ghud" class="glass"><div id="gnum">TOR 1 / ${GATE_COUNT}</div><div id="gtime">00:00.0</div><div id="glives"></div></div>
+      <div id="ghud" class="glass"><div id="gnum">TOR 1</div><div id="gtime">00:00.0</div><div id="glives"></div></div>
       <div id="ghit"></div>
       <div id="gwind"><span class="a">➜</span> BÖE</div>
       <div id="gstorm"></div>
@@ -309,8 +327,8 @@ export class Challenge {
       <div id="gflash"></div>
       <div id="gcount"></div>
       <div id="gstart" class="goverlay scroll-ok"><div class="gcard glass">
-        <div class="gtitle">UTOPIA <b>${this.plus && this.plus.worlds.length > 10 ? 'CITY-TOUR' : `CHALLENGE${this.plus ? '+' : ''}`}</b></div>
-        ${this.plus && this.plus.worlds.length > 10 ? `<p><b>City-Tour</b>: 14 echte Städte um die Welt, je <b>${GATE_COUNT} Tore</b> über Wahrzeichen – von Sydney bis zum <b>Finale in Frankfurt</b>. Dazwischen Schifffahrt über die Ozeane und am Ende ICE. Gefahren steigern sich von Stadt zu Stadt; jeder Treffer kostet eines von <b>${this.plus.lives} Leben</b>, sind alle weg, gibt es eine <b class="pen">Strafminute</b>.</p>
+        <div class="gtitle">UTOPIA <b>${this.plus && this.plus.worlds.length > 10 ? `CITY-TOUR${this.plus.worlds[0].gates ? ' XL' : ''}` : `CHALLENGE${this.plus ? '+' : ''}`}</b></div>
+        ${this.plus && this.plus.worlds.length > 10 ? `<p><b>City-Tour${this.plus.worlds[0].gates ? ' XL' : ''}</b>: 14 echte Städte um die Welt, ${this.plus.worlds[0].gates ? `je <b>${this.plus.worlds[0].gates} weit entfernte Tore</b> – große Touren quer durch Stadt und Umland` : `je <b>${GATE_COUNT} Tore</b> über Wahrzeichen`} – von Sydney bis zum <b>Finale in Frankfurt</b>. Dazwischen Schifffahrt über die Ozeane und am Ende ICE. Gefahren steigern sich von Stadt zu Stadt; jeder Treffer kostet eines von <b>${this.plus.lives} Leben</b>, sind alle weg, gibt es eine <b class="pen">Strafminute</b>.</p>
         <p class="dim">Knüppel links = Richtung und Tempo · rechts wischen = Blick · rechts tippen = Plasma schießen · Einstellungen: Stadt wechseln, Spielstand bleibt</p>
         <div id="gworlds"></div><p id="gworldinfo" class="dim"></p>${START_BTNS}<div id="gduel"></div>` : this.plus ? `<p><b>10 Welten</b> mit je <b>${GATE_COUNT} großen Toren</b>, jede mit eigener Stadt – und jede gefährlicher: <b class="fire">Feuerbälle</b>, Jäger, Geschütz-Drohnen, Wind, wandernde Tore, Gewitter. Finale über Hongkong. Jeder Treffer kostet eines von <b>${this.plus.lives} Leben</b>; sind alle weg, gibt es eine <b class="pen">Strafminute</b>.</p>
         <p class="dim">Knüppel links = Richtung und Tempo · rechts wischen = Blick (du fliegst dorthin, wohin du schaust) · rechts tippen = Plasma schießen</p>
@@ -419,7 +437,7 @@ export class Challenge {
     if (!this.plus) return;
     const html = this.plus.worlds.map((d, i) => {
       const sv = this.progress?.get(i);
-      const st = sv && sv.gate > 0 ? `<small>${sv.gate}/30</small>` : sv && sv.done ? '<small>✓</small>' : '';
+      const st = sv && sv.gate > 0 ? `<small>${sv.gate}/${d.gates ?? GATE_COUNT}</small>` : sv && sv.done ? '<small>✓</small>' : '';
       return `<button data-w="${i}" class="${i === this.world ? 'sel' : ''}${sv?.done ? ' done' : ''}" title="${d.name}">${i + 1}${st}</button>`;
     }).join('');
     this.dom.gworlds.innerHTML = html;
@@ -632,7 +650,8 @@ export class Challenge {
     if (len < 200) return;
     dir.normalize();
     const right = new THREE.Vector3(-dir.z, 0, dir.x);
-    for (const t of [0.3, 0.62]) {
+    const nSigns = Math.max(2, Math.min(7, Math.floor(len / 900)));
+    for (const t of Array.from({ length: nSigns }, (_, i) => 0.18 + (0.7 * i) / Math.max(1, nSigns - 1))) {
       const base = a.clone().lerp(b, t);
       for (const side of [1, -1]) {
         const p = base.clone().addScaledVector(right, side * 34);
@@ -640,7 +659,7 @@ export class Challenge {
         if (this.route && !this.route.clear(p.x, p.y, p.z, 14, 8, 3)) continue;
         const to = b.clone().sub(p);
         const ang = Math.atan2(to.dot(right), to.clone().setY(0).dot(dir));
-        const tex = signTexture(g.i, ang, to.length(), b.y - p.y);
+        const tex = signTexture(g.i, ang, to.length(), b.y - p.y, g.title);
         const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 13), new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false, toneMapped: false }));
         m.position.copy(p);
         m.rotation.y = Math.atan2(-dir.x, -dir.z); // faces the arriving pilot
@@ -688,8 +707,8 @@ export class Challenge {
     this.onEvent?.({ type: 'gate', k, world: this.world });
     if (k === this.gates.length - 1) { if (this.plus && !this.duel && this.world + 1 < this.plus.worlds.length) this.worldDone(); else this.finish(); return; }
     const prevSplit = k ? this.gates[k - 1].split! : this.worldT0;
-    if ((k + 1) % 10 === 0) { this.sfx.checkpoint(); this.toast(`<b>Checkpoint ${k + 1}/${GATE_COUNT}</b> · ${this.fmt(g.split)}`, 2200); }
-    else { this.sfx.gate(k); this.toast(`<b>Tor ${g.i}</b> ✓ <span class="split">+${(g.split - prevSplit).toFixed(1)} s</span> · nächstes: ${GATE_LABEL[this.gates[k + 1].type]}`); }
+    if ((k + 1) % Math.max(3, Math.round(this.gates.length / 3)) === 0) { this.sfx.checkpoint(); this.toast(`<b>Checkpoint ${k + 1}/${this.gates.length}</b> · ${this.fmt(g.split)}`, 2200); }
+    else { this.sfx.gate(k); this.toast(`<b>Tor ${g.i}</b> ✓ <span class="split">+${(g.split - prevSplit).toFixed(1)} s</span> · nächstes: ${this.gates[k + 1].title ?? GATE_LABEL[this.gates[k + 1].type]}`); }
     this.activate(k + 1);
     this.save();
   }
@@ -719,7 +738,7 @@ export class Challenge {
     const wl = this.plus ? (this.duel ? '' : this.plus.worlds.map((d, i) => { const b = this.progress!.get(i).best; return `W${i + 1}: ${b === null ? '–' : this.fmt(b)}`; }).join(' · ') + '<br>') +
       `Treffer: ${this.hits}${this.penaltyMinutes ? ` · <span class="pen">${this.penaltyMinutes} Strafminute${this.penaltyMinutes > 1 ? 'n' : ''}</span>` : ''}<br>${recLine ? recLine + '<br>' : ''}` : '';
     this.onEvent?.({ type: 'finish', total });
-    this.dom.gwininfo.innerHTML = wl + `Alle ${GATE_COUNT} Tore${this.penalty ? ` · inkl. ${this.penalty} s Strafzeit` : ''}` +
+    this.dom.gwininfo.innerHTML = wl + `Alle ${this.gates.length} Tore${this.penalty ? ` · inkl. ${this.penalty} s Strafzeit` : ''}` +
       (this.plus ? '' : '<br>' + (!valid ? 'Ghost-Modus genutzt – keine Bestzeit-Wertung' : record ? '<b class="rec">Neue Bestzeit!</b>' : isFinite(best) ? `Bestzeit: ${this.fmt(best)}` : ''));
     this.dom.gsplits.innerHTML = this.gates.map((g, i) => `<span><em>${i + 1}</em>${this.fmt(g.split!)}</span>`).join('');
     this.dom.gwin.classList.add('show');
@@ -728,14 +747,14 @@ export class Challenge {
   }
 
   private updateHud() {
-    const k = Math.min(this.current + 1, GATE_COUNT);
-    this.dom.gnum.innerHTML = (this.plus ? `<span class="gw">WELT ${this.world + 1}</span>` : '') + (this.finished ? `<b>${GATE_COUNT}</b> / ${GATE_COUNT} ✓` : `TOR <b>${k}</b> / ${GATE_COUNT}`);
+    const k = Math.min(this.current + 1, this.gates.length), N = this.gates.length;
+    this.dom.gnum.innerHTML = (this.plus ? `<span class="gw">WELT ${this.world + 1}</span>` : '') + (this.finished ? `<b>${N}</b> / ${N} ✓` : `TOR <b>${k}</b> / ${N}`);
     if (this.plus && this.world >= 1) {
       const L = this.plus.lives, h = `${'<i></i>'.repeat(Math.max(0, this.lives))}${'<i class="x"></i>'.repeat(Math.max(0, L - this.lives))}`;
       if (this.dom.glives.dataset.h !== h) { this.dom.glives.innerHTML = h; this.dom.glives.dataset.h = h; }
     }
     this.dom.gtime.textContent = this.fmt(this.time + this.penalty);
-    (this.dom.gbar.firstElementChild as HTMLElement).style.width = `${(this.gates.filter((g) => g.state === 'passed').length / GATE_COUNT) * 100}%`;
+    (this.dom.gbar.firstElementChild as HTMLElement).style.width = `${(this.gates.filter((g) => g.state === 'passed').length / this.gates.length) * 100}%`;
   }
 
   // ---------------------------------------------------------------- per frame
@@ -754,6 +773,17 @@ export class Challenge {
     for (const g of this.gates) {
       g.group.position.set(g.x, g.y, g.z);
       (g.membrane.material as ShaderMaterialU).uniforms.uTime.value = simTime;
+      if (g.state === 'active' || g.state === 'next') {
+        // far away gates stay visible: beam and badge keep a minimum size on screen
+        const cx = this.camera.position.x - this.group.position.x, cz = this.camera.position.z - this.group.position.z;
+        const dist = Math.hypot(g.x - cx, g.z - cz);
+        const [core, halo] = g.beam.children as THREE.Mesh[];
+        const cr = Math.max(2.2, dist * 0.0024), hr = Math.max(9, dist * 0.0075);
+        core.scale.set(cr, 2200, cr); halo.scale.set(hr, 1500, hr);
+        const base = g.label.userData.base as number, ls = Math.max(base, dist * (g.state === 'active' ? 0.05 : 0.03));
+        g.label.scale.set(g.title ? ls * 1.33 : ls, ls, 1);
+        g.label.position.y = g.h + ls * 0.62;
+      }
       if (g.beam.visible) for (const b of g.beam.children as THREE.Mesh[]) (b.material as ShaderMaterialU).uniforms.uTime.value = simTime;
     }
     // countdown
@@ -904,7 +934,7 @@ export class Challenge {
     const dist = Math.hypot(g.x - p.x, g.y - p.y, g.z - p.z);
     const dy = g.y - p.y;
     this.dom.gmarkn.textContent = String(g.i);
-    this.dom.gmarkd.innerHTML = `${dist >= 1000 ? (dist / 1000).toFixed(1) + ' km' : Math.round(dist) + ' m'}${Math.abs(dy) > 25 ? ` <span>${dy > 0 ? '▲' : '▼'} ${Math.round(Math.abs(dy))}</span>` : ''}`;
+    this.dom.gmarkd.innerHTML = (g.title ? `<b>${g.title}</b><br>` : '') + `${dist >= 1000 ? (dist / 1000).toFixed(1) + ' km' : Math.round(dist) + ' m'}${Math.abs(dy) > 25 ? ` <span>${dy > 0 ? '▲' : '▼'} ${Math.round(Math.abs(dy))}</span>` : ''}`;
     const inFront = camSpace.z < 0;
     const onScreen = inFront && Math.abs(ndc.x) < 0.9 && Math.abs(ndc.y) < 0.82;
     let x: number, y: number;

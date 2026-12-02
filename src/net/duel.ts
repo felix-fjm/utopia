@@ -301,7 +301,7 @@ export class Duel {
     const info = document.getElementById('gwininfo');
     if (!info || this.myTotal === null) return;
     let line: string;
-    if (this.oppTotal === null) line = `<b class="duel">⚔︎ Gegner noch unterwegs (Tor ${this.oppGate + 1}/30) …</b>`;
+    if (this.oppTotal === null) line = `<b class="duel">⚔︎ Gegner noch unterwegs (Tor ${this.oppGate + 1}/${this.ch.gates.length}) …</b>`;
     else if (this.myTotal <= this.oppTotal) line = `<b class="duel win">🏆 DU HAST DAS DUELL GEWONNEN!</b> Gegner: ${fmt(this.oppTotal)}`;
     else line = `<b class="duel lose">Der Gegner war schneller: ${fmt(this.oppTotal)}</b>`;
     line += `<br>Treffer gelandet: ${this.scored} · kassiert: ${this.taken}`;
@@ -366,7 +366,7 @@ export class Duel {
     const ndc = rel.project(this.camera);
     const W = window.innerWidth, H = window.innerHeight;
     const d = me.distanceTo(p);
-    (this.oppMark.lastElementChild as HTMLElement).textContent = `Gegner · Tor ${Math.min(30, this.oppGate + 1)} · ${d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m'}`;
+    (this.oppMark.lastElementChild as HTMLElement).textContent = `Gegner · Tor ${Math.min(this.ch.gates.length, this.oppGate + 1)} · ${d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m'}`;
     let x: number, y: number;
     if (cs.z < 0 && Math.abs(ndc.x) < 0.95 && Math.abs(ndc.y) < 0.9) { x = (ndc.x * 0.5 + 0.5) * W; y = (-ndc.y * 0.5 + 0.5) * H - 26; this.oppMark.classList.remove('edge'); }
     else {

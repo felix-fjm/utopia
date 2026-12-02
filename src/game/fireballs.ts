@@ -86,7 +86,8 @@ export class Fireballs {
       const u = new THREE.Vector3(-f.z, 0, f.x);
       const sp = hz.speed;
       // patrols: difficulty ramps up along the course
-      const n = Math.round((k < 4 ? 1 : k < 15 ? 2 : 3) * hz.fire);
+      // long stretches (City-Tour XL) get proportionally more
+      const n = Math.round((k < 4 ? 1 : k < 15 ? 2 : 3) * hz.fire * Math.min(5, Math.max(1, len / 700)));
       for (let i = 0; i < n; i++) {
         const t = 0.22 + (0.55 * (i + rng.next())) / n;
         const c = prev.clone().lerp(gp, t);

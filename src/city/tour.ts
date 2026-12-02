@@ -19,6 +19,8 @@ export interface TourWorld extends WorldDef {
   path: [number, number, number][];
   /** path is already the 30 gates (no spline) */
   exact?: boolean;
+  /** gate names (XL) */
+  names?: string[];
 }
 
 export type SeaKind = 'container' | 'cruise' | 'ferry';

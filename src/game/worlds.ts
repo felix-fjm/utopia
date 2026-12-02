@@ -26,6 +26,8 @@ export interface Hazards {
 
 export interface WorldDef {
   n: number;
+  /** gates per world (default 30) */
+  gates?: number;
   name: string;
   /** short line for the world intro */
   intro: string;

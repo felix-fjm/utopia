@@ -17,6 +17,8 @@ export interface GateDef {
   nx: number; nz: number;            // horizontal normal (flight direction)
   w: number; h: number;              // half width / half height
   type: GateType;
+  /** named destination (City-Tour XL) */
+  title?: string;
 }
 
 interface Obstacle { x: number; z: number; r: number; y0: number; y1: number; }

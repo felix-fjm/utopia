@@ -7,7 +7,7 @@ import { GATE_COUNT } from '../game/route';
 
 type LL = [number, number, number];
 
-export function tourGates(path: LL[], exact: boolean, toLocal: (lat: number, lon: number) => { x: number; z: number }, datum: number, scale: number): GateDef[] {
+export function tourGates(path: LL[], exact: boolean, toLocal: (lat: number, lon: number) => { x: number; z: number }, datum: number, scale: number, names?: string[]): GateDef[] {
   const w = 22 * scale, h = 24 * scale;
   const P = path.map(([la, lo, alt]) => { const p = toLocal(la, lo); return { x: p.x, y: datum + alt, z: p.z }; });
   let pts: { x: number; y: number; z: number }[];
@@ -41,6 +41,6 @@ export function tourGates(path: LL[], exact: boolean, toLocal: (lat: number, lon
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
     let nx = b.x - a.x, nz = b.z - a.z;
     const L = Math.hypot(nx, nz) || 1; nx /= L; nz /= L;
-    return { i: i + 1, x: p.x, y: Math.max(p.y, datum + h + 8), z: p.z, nx, nz, w, h, type: 'sky' } as GateDef;
+    return { i: i + 1, x: p.x, y: Math.max(p.y, datum + h + 8), z: p.z, nx, nz, w, h, type: 'sky', title: names?.[i] } as GateDef;
   });
 }
