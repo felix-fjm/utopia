@@ -1,19 +1,19 @@
 // Duel: host creates a key, guest joins via link, both race the same world, see each other, shoot.
 import { chromium } from 'playwright-core';
-import http from 'node:http';
-import express from 'express';
-import { ExpressPeerServer } from 'peer';
+import { createServer } from 'aedes-server-factory';
+import Aedes from 'aedes';
+// local MQTT broker over WebSocket (the game uses public brokers in production)
+const aedes = await Aedes.createBroker ? await Aedes.createBroker() : new Aedes();
+const server = createServer(aedes, { ws: true });
+await new Promise((r) => server.listen(9001, '127.0.0.1', r));
+const MQ = 'mqtt=' + encodeURIComponent('ws://127.0.0.1:9001');
 const BASE = process.argv[2] || 'http://localhost:4173/';
 const res = []; const check = (n, ok, d = '') => { res.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${d ? '  — ' + d : ''}`); };
-const app = express();
-const server = http.createServer(app);
-app.use('/', ExpressPeerServer(server, { path: '/' }));
-await new Promise((r) => server.listen(9000, '127.0.0.1', r));
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-features=WebRtcHideLocalIpsWithMdns'] });
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', ] });
 async function open(extra) {
   const ctx = await browser.newContext({ viewport: { width: 874, height: 402 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${BASE}?mode=challenge2&quality=performance&fixedres&peer=127.0.0.1:9000${extra}`);
+  await page.goto(`${BASE}?mode=challenge2&quality=performance&fixedres&${MQ}${extra}`);
   await page.waitForFunction(() => document.getElementById('loading')?.classList.contains('done') && window.__duel, null, { timeout: 240000 });
   return { ctx, page, errors };
 }
@@ -22,13 +22,19 @@ const frames = (page, n) => page.evaluate((n) => new Promise((r) => { let i = 0;
 
 const H = await open('&seed=4242&world=2');
 await tapId(H.page, 'dl-host');
-await H.page.waitForFunction(() => window.__duel.peer && window.__duel.key.length === 5 && document.querySelector('.dl-key b'), null, { timeout: 30000 });
+await H.page.waitForFunction(() => window.__duel.key.length === 5 && document.querySelector('.dl-key b'), null, { timeout: 30000 });
+// host's connection drops (share sheet / WhatsApp) right after creating the key
+await H.page.waitForTimeout(1500);
+for (const c of Object.values(aedes.clients)) c.close();
+check('Gastgeber verliert kurz die Verbindung (Teilen-Menü)', true);
 const key = await H.page.evaluate(() => window.__duel.key);
 check('Gastgeber erzeugt Spielschlüssel', /^[A-Z2-9]{5}$/.test(key), key);
-const G = await open(`&seed=1&duel=${key}`); // guest has a different city on purpose
+const G = await open(`&seed=1`); // guest has a different city on purpose
+// guest types the key and taps "Beitreten"
+await G.page.evaluate((k) => { document.getElementById('dl-key').value = k; document.getElementById('dl-join').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }, key.toLowerCase());
 await H.page.waitForFunction(() => window.__duel.connected && window.__duel.readyGuest, null, { timeout: 120000 });
 const same = await Promise.all([H, G].map((x) => x.page.evaluate(() => ({ w: window.__challenge.world, g: window.__challenge.gates.slice(0, 3).map((g) => [Math.round(g.x), Math.round(g.y), Math.round(g.z)]) }))));
-check('Gast beitritt per Link, lädt dieselbe Welt + Strecke', JSON.stringify(same[0]) === JSON.stringify(same[1]) && same[0].w === 1, JSON.stringify(same[0]));
+check('Gast tritt per Schlüssel bei, lädt dieselbe Welt + Strecke', JSON.stringify(same[0]) === JSON.stringify(same[1]) && same[0].w === 1, JSON.stringify(same[0]));
 const btn = await H.page.evaluate(() => document.getElementById('gstartbtn').textContent);
 check('Gastgeber kann Duell starten', btn === 'Duell starten', btn);
 await tapId(H.page, 'gstartbtn');
@@ -63,7 +69,15 @@ check('Keine Fehler', H.errors.length === 0 && G.errors.length === 0, [...H.erro
 await G.ctx.close();
 await H.page.waitForFunction(() => !window.__duel.connected, null, { timeout: 30000 }).catch(() => {});
 check('Gegner weg → Verbindungsverlust erkannt', !(await H.page.evaluate(() => window.__duel.connected)));
+// a new guest via the shared link: host is back in the lobby and can start again
+const link = await H.page.evaluate(() => { const u = new URL(location.href); u.searchParams.set('duel', window.__duel.key); return u.search; });
+const G2 = await open(link.replace(/^\?/, '&').replace(/&quality=[^&]*|&fixedres=?|&mqtt=[^&]*/g, ''));
+await H.page.waitForFunction(() => window.__duel.connected && window.__duel.readyGuest, null, { timeout: 120000 }).catch(() => {});
+await H.page.evaluate(() => window.__challenge.reset());
+const again = await H.page.evaluate(() => ({ c: window.__duel.connected, r: window.__duel.readyGuest, btn: document.getElementById('gstartbtn').textContent }));
+check('Neuer Mitspieler per Link → wieder startklar', again.c && again.r, JSON.stringify(again));
+await G2.ctx.close();
 await browser.close();
-server.close?.();
+server.close(); aedes.close();
 console.log(`\n${res.filter(Boolean).length}/${res.length} bestanden`);
 process.exit(res.every(Boolean) ? 0 : 1);

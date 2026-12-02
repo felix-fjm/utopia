@@ -18,6 +18,7 @@ import { RouteBuilder } from './game/route';
 import { Challenge, ChallengePlus, WorldPrep } from './game/challenge';
 import { WORLDS, worldSeed } from './game/worlds';
 import { Duel } from './net/duel';
+import { DEFAULT_BROKERS } from './net/relay';
 import { HK_WATER, hkGates, saveRun, takeRun } from './game/hkFinale';
 import { deviceId } from './game/progress';
 import { TOUR, LEGS, TOUR_SEED } from './city/tour';
@@ -373,11 +374,8 @@ async function setupChallenge(progress?: (f: number) => void) {
   duel?.dispose();
   duel = null;
   if (CH2) {
-    // duel layer (PeerJS); ?peer=host:port points to an own signalling server (tests)
-    const ps = params.get('peer');
-    const [ph, pp] = (ps ?? '').split(':');
-    const opts = ps ? { host: ph, port: parseInt(pp || '9000', 10), path: '/', secure: false, config: { iceServers: [] } }
-      : { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] } };
+    // duel layer (MQTT relay); ?mqtt=ws://host:port points to an own broker (tests)
+    const opts = params.get('mqtt') ? [params.get('mqtt')!] : DEFAULT_BROKERS;
     const ch = challenge;
     duel = new Duel(ch, camera, {
       myPos: () => new THREE.Vector3(camera.position.x + origin.x, camera.position.y, camera.position.z + origin.z),

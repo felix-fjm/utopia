@@ -1,24 +1,26 @@
 /**
- * Challenge+ duel: two phones race the same world and can shoot plasma at each other.
+ * Challenge+ / City-Tour duel: two phones race the same world and can shoot plasma at each other.
  *
- * Connection: WebRTC data channel via PeerJS. One player creates a game key (e.g. "K7QF2"),
- * the other enters it or opens the shared link (?mode=challenge2&duel=K7QF2). The PeerJS cloud
- * only brokers the handshake; game traffic goes directly between the phones.
+ * Connection: one player creates a game key (e.g. "K7QF2"), the other enters it or opens the
+ * shared link (…&duel=K7QF2). Messages travel through public MQTT brokers (see relay.ts), so it
+ * works on any network. The handshake repeats until it gets through (Safari may drop the
+ * connection while the link is being shared from the share sheet).
  *
  * Authority: each phone is the judge of hits on itself (it sees the incoming bolt against its
  * own exact position) and reports them back, so there is no server and no lag cheating.
  */
 import * as THREE from 'three';
-import Peer, { DataConnection, PeerOptions } from 'peerjs';
+import { Relay, Envelope } from './relay';
 import type { Challenge } from '../game/challenge';
 import { segPointDist2 } from '../game/plasma';
 import { WORLDS } from '../game/worlds';
 
 type Msg =
   | { t: 'hello'; v: number }
-  | { t: 'setup'; seed: number; world: number }
-  | { t: 'ready' }
-  | { t: 'go' }
+  | { t: 'setup'; seed: number; world: number; mode: string }
+  | { t: 'ready'; world: number }
+  | { t: 'go'; id: number }
+  | { t: 'bye' }
   | { t: 'st'; p: [number, number, number]; yaw: number; g: number; l: number; tt: number }
   | { t: 'shot'; p: [number, number, number]; v: [number, number, number]; id: number }
   | { t: 'hit'; id: number }
@@ -34,7 +36,6 @@ export interface DuelHooks {
 }
 
 const ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const PREFIX = 'utopia-duel-v1-';
 
 export class Duel {
   role: 'host' | 'guest' | null = null;
@@ -47,8 +48,12 @@ export class Duel {
   /** hits I landed / took */
   scored = 0;
   taken = 0;
-  private peer: Peer | null = null;
-  private conn: DataConnection | null = null;
+  private relay: Relay | null = null;
+  private helloTimer = 0;
+  private setupKey = '';
+  private lastGo = -1;
+  private joinT0 = 0;
+  private loading: Promise<void> = Promise.resolve();
   private el: HTMLElement;
   private sendAcc = 0;
   private ship: THREE.Group;
@@ -62,7 +67,7 @@ export class Duel {
   private tmp = new THREE.Vector3();
   private lastRx = 0;
 
-  constructor(private ch: Challenge, private camera: THREE.PerspectiveCamera, private hooks: DuelHooks, private peerOpts: PeerOptions) {
+  constructor(private ch: Challenge, private camera: THREE.PerspectiveCamera, private hooks: DuelHooks, private brokers: string[]) {
     this.el = document.getElementById('gduel')!;
     this.ship = this.buildShip();
     this.shipGlow = this.ship.getObjectByName('glow') as THREE.Sprite;
@@ -77,7 +82,7 @@ export class Duel {
     document.getElementById('ui')!.appendChild(this.oppMark);
     ch.onEvent = (e) => {
       if (!this.connected) return;
-      if (e.type === 'shot') this.send({ t: 'shot', p: [e.pos.x, e.pos.y, e.pos.z], v: [e.vel.x, e.vel.y, e.vel.z], id: e.id });
+      if (e.type === 'shot') this.send({ t: 'shot', p: [e.pos.x, e.pos.y, e.pos.z], v: [e.vel.x, e.vel.y, e.vel.z], id: e.id }, false);
       else if (e.type === 'finish') { this.myTotal = e.total; this.send({ t: 'fin', total: e.total }); this.showResult(); }
     };
     this.renderLobby();
@@ -167,86 +172,64 @@ export class Duel {
   }
 
   // ------------------------------------------------------------------ networking
-  private newPeer(id?: string): Promise<Peer> {
-    return new Promise((res, rej) => {
-      const p = id ? new Peer(id, this.peerOpts) : new Peer(this.peerOpts);
-      const to = window.setTimeout(() => rej(new Error('Zeitüberschreitung beim Verbindungsdienst')), 15000);
-      p.on('open', () => { clearTimeout(to); res(p); });
-      p.on('error', (e) => { clearTimeout(to); rej(e); });
-    });
+  private topic(k: string) { return `utopia-duel/v2/${k}`; }
+
+  private openRelay(sub: string, pub: string) {
+    const r = new Relay(this.brokers, sub, pub);
+    this.relay = r;
+    r.onMsg = (m) => void this.onMsg(m as unknown as Msg & Envelope);
+    r.onStatus = (up) => { if (!up && this.role && !this.connected) this.renderLobby('Verbinde mit dem Duell-Dienst …'); else if (up && this.role && !this.connected) this.renderLobby(); };
+    void r.open().catch(() => this.fail(new Error('Duell-Dienst nicht erreichbar')));
+    // no broker after 12 s → network problem
+    window.setTimeout(() => { if (this.relay === r && !r.up && !this.connected) this.renderLobby('⚠️ Der Duell-Dienst ist nicht erreichbar. Internet prüfen – es wird weiter versucht …'); }, 12000);
   }
 
-  async host() {
+  host() {
     this.leave(true);
     this.role = 'host';
-    for (let attempt = 0; attempt < 4; attempt++) {
-      this.key = Array.from({ length: 5 }, () => ALPH[(Math.random() * ALPH.length) | 0]).join('');
-      this.renderLobby('Erzeuge Spielschlüssel …');
-      try { this.peer = await this.newPeer(PREFIX + this.key); break; } catch (e) {
-        if ((e as { type?: string }).type !== 'unavailable-id') { this.fail(e); return; }
-      }
-    }
-    if (!this.peer) { this.fail(new Error('Kein freier Schlüssel')); return; }
-    this.peer.on('connection', (c) => {
-      if (this.conn) { c.close(); return; } // only one opponent
-      this.attach(c);
-    });
-    this.peer.on('disconnected', () => { try { this.peer?.reconnect(); } catch { /* */ } });
+    this.key = Array.from({ length: 5 }, () => ALPH[(Math.random() * ALPH.length) | 0]).join('');
+    this.openRelay(this.topic(this.key) + '/g', this.topic(this.key) + '/h');
     this.renderLobby();
   }
 
-  async join(raw: string) {
+  join(raw: string) {
     const key = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (key.length < 4) { this.renderLobby('Bitte den Schlüssel deines Mitspielers eingeben.'); return; }
     this.leave(true);
     this.role = 'guest';
     this.key = key;
+    this.joinT0 = performance.now();
+    this.openRelay(this.topic(key) + '/h', this.topic(key) + '/g');
+    // knock until the host answers (he may be in the share sheet right now)
+    this.helloTimer = window.setInterval(() => {
+      if (this.setupKey) return;
+      this.relay?.send({ t: 'hello', v: 2 });
+      if (performance.now() - this.joinT0 > 20000 && !this.connected) this.renderLobby(`Noch keine Antwort vom Gastgeber (${this.key}). Ist sein Spiel noch geöffnet? Es wird weiter versucht …`);
+    }, 1000);
     this.renderLobby();
-    try {
-      this.peer = await this.newPeer();
-      const c = this.peer.connect(PREFIX + key, { reliable: true });
-      const to = window.setTimeout(() => { if (!this.connected) this.fail(new Error('Kein Duell mit diesem Schlüssel gefunden')); }, 15000);
-      c.on('open', () => clearTimeout(to));
-      this.peer.on('error', (e) => { if ((e as { type?: string }).type === 'peer-unavailable') { clearTimeout(to); this.fail(new Error('Kein Duell mit diesem Schlüssel gefunden')); } });
-      this.attach(c);
-    } catch (e) { this.fail(e); }
   }
 
   private fail(e: unknown) {
     const msg = e instanceof Error ? e.message : String(e);
     this.leave(true);
-    this.renderLobby(`⚠️ ${/network|server|socket|Zeitüberschreitung/i.test(msg) ? 'Der Verbindungsdienst ist nicht erreichbar. Internet prüfen und nochmal versuchen.' : msg}`);
-  }
-
-  private attach(c: DataConnection) {
-    this.conn = c;
-    c.on('open', () => {
-      this.connected = true;
-      this.lastRx = performance.now();
-      this.ch.duel = true;
-      this.send({ t: 'hello', v: 1 });
-      if (this.role === 'host') this.send({ t: 'setup', seed: this.hooks.baseSeed(), world: this.ch.startWorld });
-      this.renderLobby();
-    });
-    c.on('data', (d) => this.onMsg(d as Msg));
-    c.on('close', () => this.lost());
-    c.on('error', () => this.lost());
+    this.renderLobby(`⚠️ ${msg}`);
   }
 
   private lost() {
     if (!this.connected) return;
     this.connected = false;
-    this.conn = null;
     this.ship.visible = false;
     this.oppMark.classList.remove('on');
-    this.flash('⚠️ Verbindung zum Gegner verloren');
-    if (this.role === 'host') this.renderLobby(); else { this.leave(true); this.renderLobby('Verbindung zum Gastgeber verloren.'); }
+    this.flash('⚠️ Verbindung zum Gegner unterbrochen – warte …');
+    this.renderLobby('Verbindung unterbrochen – warte auf den Mitspieler …');
   }
 
   leave(silent = false) {
-    try { this.conn?.close(); } catch { /* */ }
-    try { this.peer?.destroy(); } catch { /* */ }
-    this.peer = null; this.conn = null; this.connected = false; this.role = null; this.readyGuest = false;
+    try { this.relay?.send({ t: 'bye' }); } catch { /* */ }
+    const r = this.relay;
+    window.setTimeout(() => r?.close(), 300);
+    clearInterval(this.helloTimer);
+    this.relay = null; this.connected = false; this.role = null; this.readyGuest = false; this.setupKey = ''; this.lastGo = -1;
     this.ch.duel = false;
     this.ship.visible = false;
     this.oppMark.classList.remove('on');
@@ -254,21 +237,42 @@ export class Duel {
     if (!silent) this.renderLobby();
   }
 
-  private send(m: Msg) { try { if (this.conn?.open) this.conn.send(m); } catch { /* */ } }
+  private send(m: Msg, important = true) { this.relay?.send(m as unknown as Record<string, unknown>, important); }
 
   private async onMsg(m: Msg) {
     this.lastRx = performance.now();
+    if (m.t === 'bye') { this.lost(); if (this.role === 'guest') { this.leave(true); this.renderLobby('Der Gastgeber hat das Duell beendet.'); } else this.readyGuest = false; return; }
+    if (!this.connected) {
+      this.connected = true;
+      this.ch.duel = true;
+      this.renderLobby();
+    }
     switch (m.t) {
-      case 'setup':
-        // guest: build the host's world
-        this.renderLobby('Lade die Welt des Gastgebers …');
-        this.hooks.setBaseSeed(m.seed);
-        await this.ch.selectWorld(m.world);
-        this.renderLobby();
-        this.send({ t: 'ready' });
+      case 'hello':
+        // host: (re)send the world; repeated hellos are harmless
+        if (this.role === 'host') this.send({ t: 'setup', seed: this.hooks.baseSeed(), world: this.ch.startWorld, mode: new URLSearchParams(location.search).get('mode') ?? '' });
         break;
-      case 'ready': this.readyGuest = true; this.renderLobby(); break;
-      case 'go': this.start(); break;
+      case 'setup': {
+        if (this.role !== 'guest') break;
+        const k = `${m.seed}:${m.world}`;
+        if (k !== this.setupKey) {
+          this.setupKey = k;
+          this.renderLobby('Lade die Welt des Gastgebers …');
+          this.hooks.setBaseSeed(m.seed);
+          this.loading = (async () => {
+            while (this.ch.busy) await new Promise((r) => setTimeout(r, 100));
+            await this.ch.selectWorld(m.world);
+          })();
+        }
+        // repeated setups (several hellos in flight) wait for the same load before saying "ready"
+        await this.loading;
+        if (this.setupKey !== k) break;
+        this.renderLobby();
+        this.send({ t: 'ready', world: m.world });
+        break;
+      }
+      case 'ready': if (this.role === 'host' && m.world === this.ch.startWorld) { this.readyGuest = true; this.renderLobby(); } break;
+      case 'go': if (m.id !== this.lastGo) { this.lastGo = m.id; this.start(); } break;
       case 'st': {
         this.oppGate = m.g; this.oppLives = m.l;
         this.buf.push({ t: performance.now(), p: new THREE.Vector3(...m.p), yaw: m.yaw });
@@ -285,8 +289,14 @@ export class Duel {
   /** host taps "Duell starten" */
   startDuel() {
     if (this.role !== 'host' || !this.connected || !this.readyGuest) return;
-    this.send({ t: 'go' });
+    const id = Date.now();
+    this.send({ t: 'go', id });
     this.start();
+  }
+
+  /** host changed the world in the start screen: tell the guest */
+  worldChanged() {
+    if (this.role === 'host' && this.connected) { this.readyGuest = false; this.send({ t: 'setup', seed: this.hooks.baseSeed(), world: this.ch.startWorld, mode: new URLSearchParams(location.search).get('mode') ?? '' }); this.renderLobby(); }
   }
 
   private start() {
@@ -317,15 +327,16 @@ export class Duel {
 
   // ------------------------------------------------------------------ per frame
   update(dt: number, ox: number, oz: number) {
-    if (!this.connected) return;
-    // heartbeat: the other phone sends ~12×/s; silence = gone (closed app, lost network)
-    if (performance.now() - this.lastRx > 8000) { this.lost(); return; }
+    if (!this.relay) return;
+    // heartbeat: the other phone sends ~12×/s; silence = gone (closed app, lost network) – recovers when it comes back
+    if (this.connected && performance.now() - this.lastRx > 10000) this.lost();
+    if (!this.connected && this.role === 'host') return;
     const me = this.hooks.myPos();
     // send my state ~12×/s
     this.sendAcc += dt;
     if (this.sendAcc > 0.08) {
       this.sendAcc = 0;
-      this.send({ t: 'st', p: [me.x, me.y, me.z], yaw: this.hooks.myYaw(), g: this.ch.current, l: this.ch.lives, tt: this.ch.time + this.ch.penalty });
+      this.send({ t: 'st', p: [me.x, me.y, me.z], yaw: this.hooks.myYaw(), g: this.ch.current, l: this.ch.lives, tt: this.ch.time + this.ch.penalty }, false);
     }
     // incoming bolts: I judge hits on myself
     if (this.ch.plasma && this.ch.running) for (const b of this.ch.plasma.bolts) {

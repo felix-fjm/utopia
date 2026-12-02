@@ -211,7 +211,7 @@ export class Challenge {
   /** start button override (duel lobby); return true when handled */
   onStartTap: (() => boolean) | null = null;
   onEvent: ((e: ChallengeEvent) => void) | null = null;
-  private busy = false;
+  busy = false;
   /** per-device save game (Challenge+) */
   progress: Progress | null = null;
   private saveAcc = 0;
