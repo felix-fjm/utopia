@@ -7,7 +7,7 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 }, devi
 const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load/.test(m.text())) errors.push(m.text()); });
 const t0 = Date.now();
 await page.goto(`${BASE}?city=frankfurt&source=kataster&osm=./test-tiles/osm.json&quality=performance&fixedres&preset=day`);
-await page.waitForFunction(() => document.getElementById('loading')?.classList.contains('done') && window.__morph, null, { timeout: 300000 });
+await page.waitForFunction(() => document.getElementById('loading')?.classList.contains('done'), null, { timeout: 300000 });
 const loadS = (Date.now() - t0) / 1000;
 const E = (fn, a) => page.evaluate(fn, a);
 const frames = (n) => E((n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
@@ -53,6 +53,8 @@ for (const [n, pose] of [['roemer', [60, 70, 260, 0.2, -0.25]], ['skyline', [-70
 await E(() => { window.__utopia.applyPreset('night'); });
 await E((p) => window.__utopia.flight.setPose(...p), [-700, 160, 900, -0.65, -0.12]); await frames(12);
 await page.screenshot({ path: '/tmp/kat-night.png' });
+const ui = await E(() => { const v = (id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none' && e.offsetParent !== null; }; return { v2: document.querySelector('.v2') !== null, speedbar: v('speed'), up: v('b-up'), boost: v('boost'), vv: window.__utopia.flight.viewVector, morph: !!window.__morph }; });
+check('Neue Steuerung: ein Knüppel, Flug entlang der Blickrichtung, keine Leiste/▲▼/Boost, keine Verwandlung', ui.v2 && ui.vv && !ui.speedbar && !ui.up && !ui.boost && !ui.morph, JSON.stringify(ui));
 check('Keine JS-Fehler', errors.length === 0, errors.slice(0, 3).join(' | '));
 console.log(`${res.filter(Boolean).length}/${res.length} bestanden`);
 await browser.close();

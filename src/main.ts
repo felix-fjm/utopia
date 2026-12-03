@@ -79,9 +79,10 @@ const REAL = CHALLENGE ? (TOURMODE ? CITIES[TOURS[TOUR_W].cityId] : HK_FINAL ? c
 let simActive = false;
 /** Frankfurt from the official cadastre (ALKIS parcels + building heights) instead of Google tiles: ?city=frankfurt&source=kataster */
 const KATASTER = !CHALLENGE && REAL?.id === 'frankfurt' && params.get('source') === 'kataster';
-const MORPH = !CHALLENGE && (!!REAL || import.meta.env.VITE_GAME === 'morph' || params.get('mode') === 'morph');
+const MORPH = !CHALLENGE && !KATASTER && (!!REAL || import.meta.env.VITE_GAME === 'morph' || params.get('mode') === 'morph');
 let morph: Morph | null = null;
-if (MORPH) document.title = KATASTER ? 'UTOPIA Frankfurt · Kataster-Stadt' : REAL ? `UTOPIA Verwandlung – ${REAL.name}` : 'UTOPIA Verwandlung – Auto & Frosch';
+if (KATASTER) document.title = 'UTOPIA Frankfurt · Kataster-Stadt';
+if (MORPH) document.title = REAL ? `UTOPIA Verwandlung – ${REAL.name}` : 'UTOPIA Verwandlung – Auto & Frosch';
 let tw: TilesWorld | null = null;
 let signs: NeonSigns | null = null;
 let osm: OsmIndex | null = null;
@@ -252,7 +253,7 @@ const input = new InputController(document.getElementById('touch')!, ui.els.joy,
     }
   },
 });
-if (CH2) {
+if (CH2 || KATASTER) {
   // Challenge+: one stick flies along the view vector; no speed bar, no ▲/▼, no boost
   ui.root.classList.add('v2');
   if (DESK) {
@@ -263,6 +264,7 @@ if (CH2) {
     kh.innerHTML = '<b>W A S D</b> fliegen – halten = schneller · <b>⇧</b> fein · <b>↑ ↓</b> kippen · <b>← →</b> drehen · <b>Leertaste</b> schießen · <b>⏎</b> Start/Weiter · <b>R</b> letztes Tor · <b>P</b> Pause';
     ui.root.appendChild(kh);
     if (!MAC) kh.innerHTML = kh.innerHTML.replace(' · <b>P</b> Pause', '');
+    if (KATASTER) kh.innerHTML = '<b>W A S D</b> fliegen – halten = schneller · <b>⇧</b> fein · <b>↑ ↓</b> kippen · <b>← →</b> drehen · <b>R</b> zurück zum Start';
   }
   flight.viewVector = true;
   if (TOUR_XLM) flight.maxSpeed = 500; // big tours: kilometres between gates
@@ -695,15 +697,10 @@ async function bootKataster(city0: NonNullable<typeof REAL>) {
   while (!kw.ready && !kw.error) await new Promise((r) => setTimeout(r, 60));
   if (kw.error) { ui.loading(0, `Fehler: ${kw.error}`); return; }
   applyPreset(preset);
-  const osmP = fetchOsm(city0.lat, city0.lon, 3000, params.get('osm') ?? undefined)
-    .then((ways) => { osm = new OsmIndex(ways, (la, lo) => { const v = tw!.toLocal(la, lo); return [v.x, v.z]; }, seed, city0.leftHandTraffic); })
-    .catch((e) => { console.warn('OSM failed', e); osmFailed = true; });
   realStart();
-  ui.loading(0.9, 'Straßen (OpenStreetMap)');
-  await Promise.race([osmP, new Promise((r) => setTimeout(r, 10000))]);
-  if (osmFailed) osm = null;
-  ui.loading(1, isTouchDevice() ? 'Links: fliegen · Rechts: blicken' : 'WASD fliegen · Maus ziehen: blicken');
+  ui.loading(1, DESK ? 'WASD fliegen · Pfeile blicken' : 'Ein Knüppel: wohin du schaust, fliegst du – weiter ausschlagen = schneller');
   setTimeout(() => ui.loaded(), 350);
+  setTimeout(() => ui.setBadge('', true), 4000); // keep the top clear for the HUD
   last = performance.now();
   requestAnimationFrame(frame);
 }
