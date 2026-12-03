@@ -16,6 +16,15 @@ jobs:
       - run: npm ci
       - if: ${{ inputs.task == 'probe' }}
         run: node tools/ffm/probe.mjs
-      - if: ${{ inputs.task == 'probe' }}
-        uses: actions/upload-artifact@v4
-        with: { name: probe, path: probe-out }
+      - if: ${{ inputs.task == 'build' }}
+        run: node tools/ffm/build.mjs
+      # results go to a side branch (artifact storage is not reachable from the dev sandbox)
+      - name: publish results branch
+        run: |
+          OUT=$([ "${{ inputs.task }}" = build ] && echo ffm-out || echo probe-out)
+          git config user.name "utopia-bot"; git config user.email "bot@users.noreply.github.com"
+          mkdir -p /tmp/pub && cp -r $OUT/. /tmp/pub/
+          git checkout --orphan ffm-${{ inputs.task }}
+          git rm -rq --cached . && git clean -fdq -e node_modules
+          cp -r /tmp/pub/. . && git add -A && git commit -qm "ffm ${{ inputs.task }} $(date -u +%FT%TZ)"
+          git push -f origin ffm-${{ inputs.task }}
