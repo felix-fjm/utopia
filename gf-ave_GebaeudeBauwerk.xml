@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wfs:FeatureCollection timeStamp="2026-12-03T23:34:52.996+01:00" numberReturned="3" numberMatched="unknown" xmlns="http://repository.gdi-de.org/schemas/adv/produkt/alkis-vereinfacht/2.0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://repository.gdi-de.org/schemas/adv/produkt/alkis-vereinfacht/2.0 https://www.gds.hessen.de/wfs2/aaa-suite/schema/AAA-vereinfacht/2.0/schema/ALKIS-vereinfacht.xsd http://www.opengis.net/wfs/2.0 https://www.gds.hessen.de/wfs2/aaa-suite/schema/ogc/wfs/2.0/wfs.xsd http://www.opengis.net/gml/3.2 https://www.gds.hessen.de/wfs2/aaa-suite/schema/NAS/6.0.1/schema/gml/3.2.1/gml.xsd http://www.isotc211.org/2005/gco https://www.gds.hessen.de/wfs2/aaa-suite/schema/NAS/6.0.1/schema/iso/19139/20070417/gco/gco.xsd http://www.isotc211.org/2005/gmd https://www.gds.hessen.de/wfs2/aaa-suite/schema/NAS/6.0.1/schema/iso/19139/20070417/gmd/gmd.xsd">
+<wfs:boundedBy>
+<gml:Envelope srsName="urn:ogc:def:crs:EPSG::25832" srsDimension="2">
+<gml:lowerCorner>477273.962 5550896.317</gml:lowerCorner>
+<gml:upperCorner>477347.443 5550999.272</gml:upperCorner>
+</gml:Envelope>
+</wfs:boundedBy>
+<wfs:member>
+<GebaeudeBauwerk gml:id="DEHE06200001ByeVBL">
+<gml:identifier codeSpace="urn:adv:oid:">urn:adv:oid:DEHE06200001ByeVBL</gml:identifier>
+<oid>DEHE06200001ByeVBL</oid>
+<aktualit>2011-05-16Z</aktualit>
+<geometrie>
+<gml:MultiSurface gml:id="gebbau.id.20833714.geometrie.Geom_0" srsName="urn:ogc:def:crs:EPSG::25832" srsDimension="2">
+<gml:surfaceMember>
+<gml:Polygon gml:id="gebbau.id.20833714.geometrie.Geom_1">
+<gml:exterior>
+<gml:LinearRing>
+<gml:posList>477294.024 5550993.552 477300.218 5550994.074 477303.33 5550995.448 477303.058 5550996.064 477305.916 5550997.325 477305.112 5550999.272 477299.344 5550996.743 477294.706 5550997.134 477294.024 5550993.552</gml:posList>
+</gml:LinearRing>
+</gml:exterior>
+</gml:Polygon>
+</gml:surfaceMember>
+</gml:MultiSurface>
+</geometrie>
+<gebnutzbez>Gebäude</gebnutzbez>
+<funktion>Gebäude für öffentliche Zwecke</funktion>
+<gfkzshh>31001_3000</gfkzshh>
+<gmdschl>06412000</gmdschl>
+</GebaeudeBauwerk>
+</wfs:member>
+<wfs:member>
+<GebaeudeBauwerk gml:id="DEHE06200001bLdqBL">
+<gml:identifier codeSpace="urn:adv:oid:">urn:adv:oid:DEHE06200001bLdqBL</gml:identifier>
+<oid>DEHE06200001bLdqBL</oid>
+<aktualit>2009-11-09Z</aktualit>
+<geometrie>
+<gml:MultiSurface gml:id="gebbau.id.20835668.geometrie.Geom_0" srsName="urn:ogc:def:crs:EPSG::25832" srsDimension="2">
+<gml:surfaceMember>
+<gml:Polygon gml:id="gebbau.id.20835668.geometrie.Geom_1">
+<gml:exterior>
+<gml:LinearRing>
+<gml:posList>477273.962 5550912.988 477277.548 5550896.317 477294.744 5550900.681 477294.144 5550902.551 477295.053 5550902.861 477294.864 5550903.67 477296.804 5550904.14 477296.964 5550903.47 477297.513 5550903.63 477297.354 5550904.27 477299.553 5550904.8 477299.893 5550904.35 477300.362 5550904.67 477300.002 5550905.18 477301.402 5550907.289 477301.952 5550907.199 477302.052 5550907.738 477301.482 5550907.868 477300.902 5550910.307 477301.382 5550910.656 477301.012 5550911.126 477300.602 5550910.826 477298.613 5550911.836 477297.334 5550917.104 477293.195 5550916.145 477293.005 5550917.025 477273.962 5550912.988</gml:posList>
+</gml:LinearRing>
+</gml:exterior>
+</gml:Polygon>
+</gml:surfaceMember>
+</gml:MultiSurface>
+</geometrie>
+<gebnutzbez>Gebäude</gebnutzbez>
+<funktion>Kirche</funktion>
+<gfkzshh>31001_3041</gfkzshh>
+<name>Alte;Nikolaikirche</name>
+<gmdschl>06412000</gmdschl>
+</GebaeudeBauwerk>
+</wfs:member>
+<wfs:member>
+<GebaeudeBauwerk gml:id="DEHE06200001bLdwBL">
+<gml:identifier codeSpace="urn:adv:oid:">urn:adv:oid:DEHE06200001bLdwBL</gml:identifier>
+<oid>DEHE06200001bLdwBL</oid>
+<aktualit>2009-11-09Z</aktualit>
+<geometrie>
+<gml:MultiSurface gml:id="gebbau.id.20835670.geometrie.Geom_0" srsName="urn:ogc:def:crs:EPSG::25832" srsDimension="2">
+<gml:surfaceMember>
+<gml:Polygon gml:id="gebbau.id.20835670.geometrie.Geom_1">
+<gml:exterior>
+<gml:LinearRing>
+<gml:posList>477338.573 5550914.304 477338.586 5550914.253 477340.013 5550903.948 477344.341 5550904.63 477344.338 5550904.654 477346.598 5550905.008 477346.605 5550904.903 477347.443 5550905 477346.029 5550915.392 477344.948 5550916.174 477343.17 5550915.936 477342.32 5550914.818 477338.573 5550914.304</gml:posList>
+</gml:LinearRing>
+</gml:exterior>
+</gml:Polygon>
+</gml:surfaceMember>
+</gml:MultiSurface>
+</geometrie>
+<gebnutzbez>Gebäude</gebnutzbez>
+<funktion>Wohngebäude</funktion>
+<gfkzshh>31001_1000</gfkzshh>
+<gmdschl>06412000</gmdschl>
+<lagebeztxt>Saalgasse 26</lagebeztxt>
+</GebaeudeBauwerk>
+</wfs:member>
+</wfs:FeatureCollection>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wfs:FeatureCollection timeStamp="2026-12-03T23:34:54.996+01:00" numberReturned="3" numberMatched="unknown" xmlns="http://repository.gdi-de.org/schemas/adv/produkt/alkis-vereinfacht/2.0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://repository.gdi-de.org/schemas/adv/produkt/alkis-vereinfacht/2.0 https://www.gds.hessen.de/wfs2/aaa-suite/schema/AAA-vereinfacht/2.0/schema/ALKIS-vereinfacht.xsd http://www.opengis.net/wfs/2.0 https://www.gds.hessen.de/wfs2/aaa-suite/schema/ogc/wfs/2.0/wfs.xsd http://www.opengis.net/gml/3.2 https://www.gds.hessen.de/wfs2/aaa-suite/schema/NAS/6.0.1/schema/gml/3.2.1/gml.xsd http://www.isotc211.org/2005/gco https://www.gds.hessen.de/wfs2/aaa-suite/schema/NAS/6.0.1/schema/iso/19139/20070417/gco/gco.xsd http://www.isotc211.org/2005/gmd https://www.gds.hessen.de/wfs2/aaa-suite/schema/NAS/6.0.1/schema/iso/19139/20070417/gmd/gmd.xsd">
+<wfs:boundedBy>
+<gml:Envelope srsName="urn:ogc:def:crs:EPSG::25832" srsDimension="2">
+<gml:lowerCorner>477101.99435442 5550840.23175917</gml:lowerCorner>
+<gml:upperCorner>477337.791 5551034.934</gml:upperCorner>
+</gml:Envelope>
+</wfs:boundedBy>
+<wfs:member>
+<Nutzung gml:id="DEHE06200001CPRSTN">
+<gml:identifier codeSpace="urn:adv:oid:">urn:adv:oid:DEHE06200001CPRSTN</gml:identifier>
+<oid>DEHE06200001CPRSTN</oid>
+<aktualit>2014-04-02Z</aktualit>
+<geometrie>
+<gml:MultiSurface gml:id="tn.id_tn.20877776.position.Geom_0" srsName="urn:ogc:def:crs:EPSG::25832" srsDimension="2">
+<gml:surfaceMember>
+<gml:Polygon gml:id="tn.id_tn.20877776.position.Geom_1">
+<gml:exterior>
+<gml:LinearRing>
+<gml:posList>477331.186 5551033.5 477331.336 5551033.23 477331.376 5551033.25 477334.954 5551025.459 477334.864 5551025.419 477334.994 5551025.089 477332.049 5551023.873 477332.309 5551023.103 477336.264 5551024.739 477335.361 5551026.638 477337.791 5551027.792 477334.409 5551034.934 477332.495 5551034.16 477331.916 5551033.94 477331.186 5551033.5</gml:posList>
+</gml:LinearRing>
+</gml:exterior>
+</gml:Polygon>
+</gml:surfaceMember>
+</gml:MultiSurface>
+</geometrie>
+<nutzart>Wohnbaufläche</nutzart>
+</Nutzung>
+</wfs:member>
+<wfs:member>
+<Nutzung gml:id="DEHE06200001bKxlTN">
+<gml:identifier codeSpace="urn:adv:oid:">urn:adv:oid:DEHE06200001bKxlTN</gml:identifier>
+<oid>DEHE06200001bKxlTN</oid>
+<aktualit>2012-11-15Z</aktualit>
+<geometrie>
+<gml:MultiSurface gml:id="tn.id_tn.20877824.position.Geom_0" srsName="urn:ogc:def:crs:EPSG::25832" srsDimension="2">
+<gml:surfaceMember>
+<gml:Polygon gml:id="tn.id_tn.20877824.position.Geom_1">
+<gml:exterior>
+<gml:LinearRing>
+<gml:posList>477102.432 5550886.315 477102.94663013 5550884.48386726 477103.68983305 5550881.89076844 477104.44410752 5550879.31763723 477105.21381457 5550876.7490802 477106.00368575 5550874.16981371 477106.57 5550872.354 477106.88394083 5550871.35869806 477107.7222672 5550868.73962609 477108.57152091 5550866.1413067 477109.43141572 5550863.56365299 477110.30166983 5550861.00657568 477111.18200591 5550858.46998315 477112.07753241 5550855.93871359 477112.99372204 5550853.39773284 477113.93084866 5550850.84714244 477114.88918817 5550848.28704851 477115.86901845 5550845.71756184 477116.245 5550844.744 477116.36167388 5550844.34629409 477116.54343349 5550843.86717175 477116.75585225 5550843.423232 477116.99280198 5550843.01562875 477117.24855934 5550842.64450848 477117.51793323 5550842.30920261 477117.79633477 5550842.00841692 477118.07980072 5550841.74040558 477118.36498187 5550841.50312297 477118.64910714 5550841.29434997 477118.92993264 5550841.11179499 477119.20568295 5550840.95317135 477119.48944942 5550840.80937884 477119.79601699 5550840.67445067 477120.12632605 5550840.55112484 477120.48106447 5550840.44253398 477120.86057068 5550840.35221203 477121.26472126 5550840.28408156 477121.69280558 5550840.24241459 477122.14339247 5550840.23175917 477122.61419743 5550840.25682438 477123.10196255 5550840.32231809 477123.60236529 5550840.43273494 477123.999 5550840.553 477133.769 5550844.492 477134.561 5550844.811 477132.974 5550849.052 477139.599 5550851.796 477136.755 5550860.081 477129.137 5550880.734 477122.182 5550897.837 477116.213 5550897.332 477105.446 5550893.492 477105.01193581 5550893.30111488 477104.59376731 5550893.07145466 477104.21402213 5550892.81800328 477103.87270008 5550892.5470309 477103.56886255 5550892.2641755 477103.30086631 5550891.97435784 477103.06657753 5550891.68175731 477102.86355603 5550891.38983263 477102.68920594 5550891.10137282 477102.54089295 5550890.81856575 477102.41603136 5550890.54307468 477102.3067575 5550890.2610375 477102.20867983 5550889.95713398 477102.12479631 5550889.6306825 477102.05851348 5550889.28133405 477102.01364018 5550888.90918799 477101.99435442 5550888.51492372 477102.00513423 5550888.09994394 477102.0506435 5550887.66652073 477102.13556485 5550887.21793142 477102.26437522 5550886.75856598 477102.432 5550886.315</gml:posList>
+</gml:LinearRing>
+</gml:exterior>
+</gml:Polygon>
+</gml:surfaceMember>
+</gml:MultiSurface>
+</geometrie>
+<nutzart>Wohnbaufläche</nutzart>
+</Nutzung>
+</wfs:member>
+<wfs:member>
+<Nutzung gml:id="DEHE06200001U88QTN">
+<gml:identifier codeSpace="urn:adv:oid:">urn:adv:oid:DEHE06200001U88QTN</gml:identifier>
+<oid>DEHE06200001U88QTN</oid>
+<aktualit>2023-06-12Z</aktualit>
+<geometrie>
+<gml:MultiSurface gml:id="tn.id_tn.20881408.position.Geom_0" srsName="urn:ogc:def:crs:EPSG::25832" srsDimension="2">
+<gml:surfaceMember>
+<gml:Polygon gml:id="tn.id_tn.20881408.position.Geom_1">
+<gml:exterior>
+<gml:LinearRing>
+<gml:posList>477228.42 5550852.392 477229.78 5550848.844 477234.956 5550853.645 477234.466 5550854.85 477228.42 5550852.392</gml:posList>
+</gml:LinearRing>
+</gml:exterior>
+</gml:Polygon>
+</gml:surfaceMember>
+</gml:MultiSurface>
+</geometrie>
+<nutzart>Fläche gemischter Nutzung</nutzart>
+</Nutzung>
+</wfs:member>
+</wfs:FeatureCollection>

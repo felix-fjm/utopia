@@ -1,0 +1,22 @@
+alkis-vereinf-cap.xml: 200 text/xml; charset=utf-8 len=23373 CORS=*
+types: ave:Flurstueck, ave:FlurstueckPunkt, ave:GebaeudeBauwerk, ave:KatasterBezirk, ave:Nutzung, ave:NutzungFlurstueck, ave:VerwaltungsEinheit
+formats: text/xml | text/xml; subtype=gml/3.1.1 | application/gml+xml; version=3.1 | text/xml; subtype=gml/3.2.1 | application/gml+xml; version=3.2 | text/xml; subtype=gml/3.1.1 | application/gml+xml; version=3.1 | text/xml; subtype=gml/3.2.1 | application/gml+xml; version=3.2 | text/xml; subtype=gml/3.1.1 | application/gml+xml; version=3.1 | text/xml; subtype=gml/3.2.1 | application/gml+xml; version=3.2
+alkis-vereinf-describe.xml: 200 application/gml+xml; version=3.2.1; charset=utf-8 len=6929 CORS=*
+gf-ave_Flurstueck.xml: 200 application/gml+xml; version=3.2.1; charset=utf-8 len=9788 CORS=*
+gf-ave_Flurstueck.json: 400 text/xml len=616 CORS=*
+gf-ave_FlurstueckPunkt.xml: 200 application/gml+xml; version=3.2.1; charset=utf-8 len=4128 CORS=*
+gf-ave_FlurstueckPunkt.json: 400 text/xml len=616 CORS=*
+gf-ave_GebaeudeBauwerk.xml: 200 application/gml+xml; version=3.2.1; charset=utf-8 len=4699 CORS=*
+gf-ave_GebaeudeBauwerk.json: 400 text/xml len=616 CORS=*
+gf-ave_KatasterBezirk.xml: 200 application/gml+xml; version=3.2.1; charset=utf-8 len=12776 CORS=*
+gf-ave_KatasterBezirk.json: 400 text/xml len=616 CORS=*
+gf-ave_Nutzung.xml: 200 application/gml+xml; version=3.2.1; charset=utf-8 len=5933 CORS=*
+gf-ave_Nutzung.json: 400 text/xml len=616 CORS=*
+gf-ave_NutzungFlurstueck.xml: 200 application/gml+xml; version=3.2.1; charset=utf-8 len=9712 CORS=*
+gf-ave_NutzungFlurstueck.json: 400 text/xml len=616 CORS=*
+gf-ave_VerwaltungsEinheit.xml: 200 application/gml+xml; version=3.2.1; charset=utf-8 len=634915 CORS=*
+gf-ave_VerwaltungsEinheit.json: 400 text/xml len=616 CORS=*
+alkis-sf-cap.xml: 200 text/xml; charset=utf-8 len=102939 CORS=*
+osm-buildings.json: 200 application/json len=1643798 CORS=*
+osm buildings: 7050, with height 94, with levels 2417
+lod2-registry.html: 404 text/html; charset=utf-8 len=285978 CORS=null

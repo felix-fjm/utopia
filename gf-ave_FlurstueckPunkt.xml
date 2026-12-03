@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wfs:FeatureCollection timeStamp="2026-12-03T23:34:51.388+01:00" numberReturned="3" numberMatched="unknown" xmlns="http://repository.gdi-de.org/schemas/adv/produkt/alkis-vereinfacht/2.0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://repository.gdi-de.org/schemas/adv/produkt/alkis-vereinfacht/2.0 https://www.gds.hessen.de/wfs2/aaa-suite/schema/AAA-vereinfacht/2.0/schema/ALKIS-vereinfacht.xsd http://www.opengis.net/wfs/2.0 https://www.gds.hessen.de/wfs2/aaa-suite/schema/ogc/wfs/2.0/wfs.xsd http://www.opengis.net/gml/3.2 https://www.gds.hessen.de/wfs2/aaa-suite/schema/NAS/6.0.1/schema/gml/3.2.1/gml.xsd http://www.isotc211.org/2005/gco https://www.gds.hessen.de/wfs2/aaa-suite/schema/NAS/6.0.1/schema/iso/19139/20070417/gco/gco.xsd http://www.isotc211.org/2005/gmd https://www.gds.hessen.de/wfs2/aaa-suite/schema/NAS/6.0.1/schema/iso/19139/20070417/gmd/gmd.xsd">
+<wfs:boundedBy>
+<gml:Envelope srsName="urn:ogc:def:crs:EPSG::25832" srsDimension="2">
+<gml:lowerCorner>477395.323 5550878.448</gml:lowerCorner>
+<gml:upperCorner>477447.462 5551091.014</gml:upperCorner>
+</gml:Envelope>
+</wfs:boundedBy>
+<wfs:member>
+<FlurstueckPunkt gml:id="DEHE06200001A6LbFP">
+<gml:identifier codeSpace="urn:adv:oid:">urn:adv:oid:DEHE06200001A6LbFP</gml:identifier>
+<idflurst>DEHE06200001A6Lb</idflurst>
+<flstkennz>060460011000100007__</flstkennz>
+<land>Hessen</land>
+<landschl>06</landschl>
+<gemarkung>Frankfurt Bezirk 1</gemarkung>
+<gemaschl>060460</gemaschl>
+<flur>11</flur>
+<flurschl>060460011</flurschl>
+<flstnrzae>10</flstnrzae>
+<flstnrnen>7</flstnrnen>
+<regbezirk>Darmstadt</regbezirk>
+<regbezschl>064</regbezschl>
+<kreis>Kreisfreie Stadt Frankfurt am Main</kreis>
+<kreisschl>06412</kreisschl>
+<gemeinde>Frankfurt am Main</gemeinde>
+<gmdschl>06412000</gmdschl>
+<oid>DEHE06200001A6LbFP</oid>
+<aktualit>2018-07-23Z</aktualit>
+<geometrie>
+<gml:Point gml:id="flurstueck_punkt.id.20765415.geometrie.Geom_0" srsName="urn:ogc:def:crs:EPSG::25832" srsDimension="2">
+<gml:pos>477447.462 5551091.014</gml:pos>
+</gml:Point>
+</geometrie>
+</FlurstueckPunkt>
+</wfs:member>
+<wfs:member>
+<FlurstueckPunkt gml:id="DEHE06200001bI9UFP">
+<gml:identifier codeSpace="urn:adv:oid:">urn:adv:oid:DEHE06200001bI9UFP</gml:identifier>
+<idflurst>DEHE06200001bI9U</idflurst>
+<flstkennz>060460003001660004__</flstkennz>
+<land>Hessen</land>
+<landschl>06</landschl>
+<gemarkung>Frankfurt Bezirk 1</gemarkung>
+<gemaschl>060460</gemaschl>
+<flur>3</flur>
+<flurschl>060460003</flurschl>
+<flstnrzae>166</flstnrzae>
+<flstnrnen>4</flstnrnen>
+<regbezirk>Darmstadt</regbezirk>
+<regbezschl>064</regbezschl>
+<kreis>Kreisfreie Stadt Frankfurt am Main</kreis>
+<kreisschl>06412</kreisschl>
+<gemeinde>Frankfurt am Main</gemeinde>
+<gmdschl>06412000</gmdschl>
+<oid>DEHE06200001bI9UFP</oid>
+<aktualit>2009-11-09Z</aktualit>
+<geometrie>
+<gml:Point gml:id="flurstueck_punkt.id.20773340.geometrie.Geom_0" srsName="urn:ogc:def:crs:EPSG::25832" srsDimension="2">
+<gml:pos>477395.323 5550878.448</gml:pos>
+</gml:Point>
+</geometrie>
+</FlurstueckPunkt>
+</wfs:member>
+<wfs:member>
+<FlurstueckPunkt gml:id="DEHE06200001bI9VFP">
+<gml:identifier codeSpace="urn:adv:oid:">urn:adv:oid:DEHE06200001bI9VFP</gml:identifier>
+<idflurst>DEHE06200001bI9V</idflurst>
+<flstkennz>060460003001660005__</flstkennz>
+<land>Hessen</land>
+<landschl>06</landschl>
+<gemarkung>Frankfurt Bezirk 1</gemarkung>
+<gemaschl>060460</gemaschl>
+<flur>3</flur>
+<flurschl>060460003</flurschl>
+<flstnrzae>166</flstnrzae>
+<flstnrnen>5</flstnrnen>
+<regbezirk>Darmstadt</regbezirk>
+<regbezschl>064</regbezschl>
+<kreis>Kreisfreie Stadt Frankfurt am Main</kreis>
+<kreisschl>06412</kreisschl>
+<gemeinde>Frankfurt am Main</gemeinde>
+<gmdschl>06412000</gmdschl>
+<oid>DEHE06200001bI9VFP</oid>
+<aktualit>2009-11-09Z</aktualit>
+<geometrie>
+<gml:Point gml:id="flurstueck_punkt.id.20773341.geometrie.Geom_0" srsName="urn:ogc:def:crs:EPSG::25832" srsDimension="2">
+<gml:pos>477403.32 5550893.06</gml:pos>
+</gml:Point>
+</geometrie>
+</FlurstueckPunkt>
+</wfs:member>
+</wfs:FeatureCollection>

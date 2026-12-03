@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<schema targetNamespace="http://repository.gdi-de.org/schemas/adv/produkt/alkis-vereinfacht/2.0" xmlns="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:ave="http://repository.gdi-de.org/schemas/adv/produkt/alkis-vereinfacht/2.0">
+<import namespace="http://www.opengis.net/gml/3.2" schemaLocation="https://www.gds.hessen.de/wfs2/aaa-suite/schema/NAS/6.0.1/schema/gml/3.2.1/gml.xsd"/>
+<element name="Flurstueck" substitutionGroup="gml:AbstractFeature" type="ave:FlurstueckType"/>
+<element name="FlurstueckPunkt" substitutionGroup="gml:AbstractFeature" type="ave:FlurstueckPunktType"/>
+<element name="GebaeudeBauwerk" substitutionGroup="gml:AbstractFeature" type="ave:GebaeudeBauwerkType"/>
+<element name="KatasterBezirk" substitutionGroup="gml:AbstractFeature" type="ave:KatasterBezirkType"/>
+<element name="Nutzung" substitutionGroup="gml:AbstractFeature" type="ave:NutzungType"/>
+<element name="NutzungFlurstueck" substitutionGroup="gml:AbstractFeature" type="ave:NutzungFlurstueckType"/>
+<element name="VerwaltungsEinheit" substitutionGroup="gml:AbstractFeature" type="ave:VerwaltungsEinheitType"/>
+<complexType name="FlurstueckType">
+<complexContent>
+<extension base="gml:AbstractFeatureType">
+<sequence>
+<element name="idflurst" type="string"/>
+<element name="flstkennz" type="string"/>
+<element name="land" type="string"/>
+<element name="landschl" type="string"/>
+<element name="gemarkung" type="string"/>
+<element name="gemaschl" type="string"/>
+<element minOccurs="0" name="flur" type="string"/>
+<element minOccurs="0" name="flurschl" type="string"/>
+<element name="flstnrzae" type="string"/>
+<element minOccurs="0" name="flstnrnen" type="string"/>
+<element minOccurs="0" name="regbezirk" type="string"/>
+<element minOccurs="0" name="regbezschl" type="string"/>
+<element minOccurs="0" name="kreis" type="string"/>
+<element name="kreisschl" type="string"/>
+<element name="gemeinde" type="string"/>
+<element name="gmdschl" type="string"/>
+<element name="oid" type="string"/>
+<element name="aktualit" type="date"/>
+<element name="geometrie" type="gml:MultiSurfacePropertyType"/>
+<element name="flaeche" type="double"/>
+<element minOccurs="0" name="abwrecht" type="string"/>
+<element name="lagebeztxt" type="string"/>
+<element minOccurs="0" name="tntxt" type="string"/>
+</sequence>
+</extension>
+</complexContent>
+</complexType>
+<complexType name="FlurstueckPunktType">
+<complexContent>
+<extension base="gml:AbstractFeatureType">
+<sequence>
+<element name="idflurst" type="string"/>
+<element name="flstkennz" type="string"/>
+<element name="land" type="string"/>
+<element name="landschl" type="string"/>
+<element name="gemarkung" type="string"/>
+<element name="gemaschl" type="string"/>
+<element minOccurs="0" name="flur" type="string"/>
+<element minOccurs="0" name="flurschl" type="string"/>
+<element name="flstnrzae" type="string"/>
+<element minOccurs="0" name="flstnrnen" type="string"/>
+<element minOccurs="0" name="regbezirk" type="string"/>
+<element minOccurs="0" name="regbezschl" type="string"/>
+<element minOccurs="0" name="kreis" type="string"/>
+<element name="kreisschl" type="string"/>
+<element name="gemeinde" type="string"/>
+<element name="gmdschl" type="string"/>
+<element name="oid" type="string"/>
+<element name="aktualit" type="date"/>
+<element name="geometrie" type="gml:PointPropertyType"/>
+</sequence>
+</extension>
+</complexContent>
+</complexType>
+<complexType name="GebaeudeBauwerkType">
+<complexContent>
+<extension base="gml:AbstractFeatureType">
+<sequence>
+<element name="oid" type="string"/>
+<element name="aktualit" type="date"/>
+<element name="geometrie" type="gml:MultiSurfacePropertyType"/>
+<element name="gebnutzbez" type="string"/>
+<element name="funktion" type="string"/>
+<element minOccurs="0" name="gfkzshh" type="string"/>
+<element minOccurs="0" name="rellage" type="string"/>
+<element minOccurs="0" name="name" type="string"/>
+<element minOccurs="0" name="anzahlgs" type="integer"/>
+<element minOccurs="0" name="gmdschl" type="string"/>
+<element minOccurs="0" name="lagebeztxt" type="string"/>
+</sequence>
+</extension>
+</complexContent>
+</complexType>
+<complexType name="KatasterBezirkType">
+<complexContent>
+<extension base="gml:AbstractFeatureType">
+<sequence>
+<element name="oid" type="string"/>
+<element name="aktualit" type="date"/>
+<element name="geometrie" type="gml:MultiSurfacePropertyType"/>
+<element name="art" type="ave:KatasterBezirk_ArtType"/>
+<element name="name" type="string"/>
+<element name="schluessel" type="string"/>
+<element name="gemeinde" type="string"/>
+<element name="gmdschl" type="string"/>
+<element minOccurs="0" name="uebobjekt" type="string"/>
+<element minOccurs="0" name="ueboname" type="string"/>
+</sequence>
+</extension>
+</complexContent>
+</complexType>
+<complexType name="NutzungType">
+<complexContent>
+<extension base="gml:AbstractFeatureType">
+<sequence>
+<element name="oid" type="string"/>
+<element name="aktualit" type="date"/>
+<element name="geometrie" type="gml:MultiSurfacePropertyType"/>
+<element name="nutzart" type="string"/>
+<element minOccurs="0" name="bez" type="string"/>
+<element minOccurs="0" name="name" type="string"/>
+</sequence>
+</extension>
+</complexContent>
+</complexType>
+<complexType name="NutzungFlurstueckType">
+<complexContent>
+<extension base="gml:AbstractFeatureType">
+<sequence>
+<element name="oid" type="string"/>
+<element name="aktualit" type="date"/>
+<element name="geometrie" type="gml:MultiSurfacePropertyType"/>
+<element name="nutzart" type="string"/>
+<element minOccurs="0" name="bez" type="string"/>
+<element minOccurs="0" name="name" type="string"/>
+<element name="flstkennz" type="string"/>
+</sequence>
+</extension>
+</complexContent>
+</complexType>
+<complexType name="VerwaltungsEinheitType">
+<complexContent>
+<extension base="gml:AbstractFeatureType">
+<sequence>
+<element name="oid" type="string"/>
+<element name="aktualit" type="date"/>
+<element name="geometrie" type="gml:MultiSurfacePropertyType"/>
+<element name="art" type="ave:Verwaltungseinheit_ArtType"/>
+<element name="name" type="string"/>
+<element minOccurs="0" name="rs" type="string"/>
+<element minOccurs="0" name="ags" type="string"/>
+<element minOccurs="0" name="uebobjekt" type="string"/>
+<element minOccurs="0" name="ueboname" type="string"/>
+</sequence>
+</extension>
+</complexContent>
+</complexType>
+<simpleType name="KatasterBezirk_ArtType">
+<restriction base="string">
+<enumeration value="Gemarkung"/>
+<enumeration value="Gemarkungsteil/Flur"/>
+</restriction>
+</simpleType>
+<simpleType name="Verwaltungseinheit_ArtType">
+<restriction base="string">
+<enumeration value="Bundesland"/>
+<enumeration value="Regierungsbezirk"/>
+<enumeration value="Kreis / kreisfreie Stadt"/>
+<enumeration value="Gemeinde"/>
+<enumeration value="Gemeindeteil"/>
+<enumeration value="Verwaltungsgemeinschaft / Einheitsgemeinde"/>
+</restriction>
+</simpleType>
+</schema>
