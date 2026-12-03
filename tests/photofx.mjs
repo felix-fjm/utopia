@@ -1,0 +1,30 @@
+// Extended (photoreal) edition: surface-aware shading on photo-textured tiles + post chain, X toggles.
+import { chromium } from 'playwright-core';
+import { PNG } from 'pngjs';
+const BASE = process.argv[2] || 'http://localhost:4173/';
+const res = []; const check = (n, ok, d = '') => { res.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${d ? '  — ' + d : ''}`); };
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+await page.goto(`${BASE}?mode=city&tour=xl&world=1&device=mac&fx=photo&quality=high&fixedres&tilesdir=./ttp-`);
+await page.waitForFunction(() => document.getElementById('loading')?.classList.contains('done') && window.__challenge && !window.__challenge.busy, null, { timeout: 300000 });
+const env = await page.evaluate(() => { const u = window.__utopia; let patched = 0, mats = 0; u.tw.group.traverse((o) => { if (o.isMesh) { mats++; if (o.material.customProgramCacheKey?.() === 'photofx1') patched++; } });
+  return { title: document.title, photo: !!window.__photo, tm: u.renderer.toneMapping, patched, mats, hint: document.getElementById('keyhint')?.textContent ?? '' }; });
+check('Extended-Edition aktiv (Titel, Foto-Nachbearbeitung)', /Extended/.test(env.title) && env.photo && env.tm === 0, JSON.stringify({ title: env.title, tm: env.tm }));
+check('Alle Google-Kacheln mit Photoreal-Oberflächen', env.mats > 0 && env.patched === env.mats, `${env.patched}/${env.mats}`);
+check('Taste X im Hinweis', /X Photoreal/.test(env.hint));
+await page.evaluate(() => { document.getElementById('gstart').classList.remove('show'); const u = window.__utopia; u.flight.collisions = false; u.flight.paused = true; u.origin.x = 0; u.origin.z = 0; u.flight.setPose(-80, 45, 430, 0.25, -0.16); });
+await page.waitForTimeout(5000);
+const shot = async () => PNG.sync.read(await page.screenshot({ clip: { x: 0, y: 380, width: 1280, height: 300 } }));
+const on1 = await shot(); await page.waitForTimeout(700); const on2 = await shot();
+await page.keyboard.press('KeyX'); await page.waitForTimeout(1500); const off1 = await shot(); await page.waitForTimeout(700); const off2 = await shot();
+await page.keyboard.press('KeyX');
+const diff = (a, b) => { let d = 0; for (let i = 0; i < a.data.length; i += 4) d += Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]); return d / (a.data.length / 4) / 3; };
+const lum = (a) => { let s = 0; for (let i = 0; i < a.data.length; i += 4) s += a.data[i] + a.data[i + 1] + a.data[i + 2]; return s / (a.data.length / 4) / 3; };
+check('Wasser sieht mit Photoreal anders aus (Himmelsspiegelung)', diff(on1, off1) > 8 && lum(on1) > lum(off1), `Unterschied ${diff(on1, off1).toFixed(1)}, Helligkeit ${lum(off1).toFixed(0)} → ${lum(on1).toFixed(0)}`);
+check('Wasser bewegt sich (Wellen), Original steht still', diff(on1, on2) > 0.4 && diff(off1, off2) < 0.4, `bewegt ${diff(on1, on2).toFixed(2)} vs. ${diff(off1, off2).toFixed(2)}`);
+// interlude still renders with its own tone mapping
+check('Keine Fehler', errors.length === 0, errors.join(' | '));
+await browser.close();
+console.log(`\n${res.filter(Boolean).length}/${res.length} bestanden`);
+process.exit(res.every(Boolean) ? 0 : 1);
