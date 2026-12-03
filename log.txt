@@ -1,0 +1,9 @@
+cap.xml: 200 len=29207 CORS=null first posList: -
+g-default.xml: 200 len=789975 CORS=null first posList: <gml:posList>50.111035 8.682977 50.111032 8.682979 50.111032 8.682979 50.111035 8.682977 50.111035 8.682977
+g-25832.xml: 200 len=724697 CORS=null first posList: <gml:posList>0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+g-urn25832.xml: 200 len=702089 CORS=null first posList: <gml:posList>0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+g-4979.xml: 200 len=881008 CORS=null first posList: <gml:posList>50.111035 8.682977 114.725253 50.111032 8.682979 114.522253 50.111032 8.682979 97.120253 50.111035 8.682977 97.120253 50.111035 8.682977 114.725253
+g-4937.xml: 500 len=498 CORS=null first posList: -
+g-3044.xml: 200 len=728466 CORS=null first posList: <gml:posList>0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+CRS: http://www.opengis.net/def/crs/EPSG/0/4326 | http://www.opengis.net/def/crs/EPSG/0/7423
+formats: text/xml | application/gml+xml; version=3.2 | text/xml; subtype=gml/3.2.1
