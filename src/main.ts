@@ -19,8 +19,6 @@ import { Challenge, ChallengePlus, WorldPrep } from './game/challenge';
 import { WORLDS, worldSeed } from './game/worlds';
 import { Duel } from './net/duel';
 import { DEFAULT_BROKERS } from './net/relay';
-import { PhotoPost, fxUniforms } from './real/photoFx';
-import { PRESETS } from './world/environment';
 import { HK_WATER, hkGates, saveRun, takeRun } from './game/hkFinale';
 import { deviceId } from './game/progress';
 import { TOUR, LEGS, TOUR_SEED } from './city/tour';
@@ -53,8 +51,6 @@ if (location.protocol.startsWith('http') && !params.has('capture')) {
     const u = new URL(location.href); u.searchParams.set('v', v.id); location.replace(u.toString());
   }).catch(() => { /* offline */ });
 }
-/** "Extended" photoreal edition (?fx=photo): surface-aware shading of the Google tiles + photo post chain */
-const FX = params.get('fx') === 'photo';
 /** keyboard flight (WASD stick, arrows look) on any computer without touch screen */
 const DESK = MAC || !isTouchDevice();
 let qualityName: QualityName = MAC && !params.get('quality') ? 'ultra' : autoQuality();
@@ -73,8 +69,7 @@ const CH2 = TOURMODE || import.meta.env.VITE_GAME === 'challenge2' || params.get
 const CHALLENGE = CH2 || import.meta.env.VITE_GAME === 'challenge' || params.get('mode') === 'challenge';
 let challenge: Challenge | null = null;
 let duel: Duel | null = null;
-let photo: PhotoPost | null = null;
-if (CHALLENGE) document.title = TOURMODE ? `UTOPIA City-Tour${TOUR_XLM ? ' XL' : ''}${MAC ? ' · MacBook Pro' : ''}${FX ? ' Extended' : ''} – ${TOURS[TOUR_W].name}` : CH2 ? 'UTOPIA Challenge+ – 30 Tore' : 'UTOPIA Challenge – 30 Tore';
+if (CHALLENGE) document.title = TOURMODE ? `UTOPIA City-Tour${TOUR_XLM ? ' XL' : ''}${MAC ? ' · MacBook Pro' : ''} – ${TOURS[TOUR_W].name}` : CH2 ? 'UTOPIA Challenge+ – 30 Tore' : 'UTOPIA Challenge – 30 Tore';
 /** real Google 3D city (Frankfurt, Sydney, Hong Kong) – always the morph game */
 /** Challenge+ world 10 runs on real Hong Kong tiles (own page: ?mode=challenge2&city=hongkong) */
 const HK_FINAL = CH2 && !TOURMODE && cityFromEnv(params.get('city'))?.id === 'hongkong';
@@ -186,8 +181,6 @@ function applyPreset(p: PresetName) {
   preset = p;
   env.apply(p, REAL ? 9000 : Q.viewRadius);
   if (tw) tw.setTint(new THREE.Color(...REAL_TINT[p]));
-  fxUniforms.uFxZen.value.set(PRESETS[p].zenith);
-  fxUniforms.uFxHor.value.set(PRESETS[p].horizon);
   ui.setPreset(p);
 }
 
@@ -248,7 +241,6 @@ const input = new InputController(document.getElementById('touch')!, ui.els.joy,
     if (code === 'KeyG') { flight.collisions = !flight.collisions; ui.setToggle('collisions', flight.collisions); }
     if (code === 'KeyF' || code === 'Backquote') { devOn = !devOn; ui.setToggle('dev', devOn); }
     if (code === 'KeyI') ui.setToggle('immersive', !ui.root.classList.contains('immersive'));
-    if (code === 'KeyX' && photo) { photo.on = !photo.on; ui.setBadge(`Google Photorealistic 3D · ${REAL?.name ?? ''}${photo.on ? ' · 📸 Photoreal' : ' · Original'}`, true); const t = document.getElementById('gtoast'); if (t) { t.innerHTML = photo.on ? '📸 Photoreal an' : 'Photoreal aus (Original-Google-Daten)'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1400); } }
     // desktop: Enter presses the main button of the visible start / world / result card
     if (code === 'Enter' && challenge) {
       for (const [ov, btn] of [['gstart', 'gstartbtn'], ['gnext', 'gnextbtn'], ['gwin', 'gagain']]) {
@@ -265,7 +257,7 @@ if (CH2) {
     ui.root.classList.add('desk');
     const kh = document.createElement('div');
     kh.id = 'keyhint'; kh.className = 'glass';
-    kh.innerHTML = '<b>W A S D</b> fliegen – halten = schneller · <b>⇧</b> fein · <b>↑ ↓</b> kippen · <b>← →</b> drehen · <b>Leertaste</b> schießen · <b>⏎</b> Start/Weiter · <b>R</b> letztes Tor · <b>P</b> Pause' + (FX ? ' · <b>X</b> Photoreal an/aus' : '');
+    kh.innerHTML = '<b>W A S D</b> fliegen – halten = schneller · <b>⇧</b> fein · <b>↑ ↓</b> kippen · <b>← →</b> drehen · <b>Leertaste</b> schießen · <b>⏎</b> Start/Weiter · <b>R</b> letztes Tor · <b>P</b> Pause';
     ui.root.appendChild(kh);
     if (!MAC) kh.innerHTML = kh.innerHTML.replace(' · <b>P</b> Pause', '');
   }
@@ -319,23 +311,6 @@ async function prepareWorld(w: number, progress?: (f: number) => void, carry = f
   return { gates, start: { x: s.x, y: s.y, z: s.z, yaw: s.yaw }, route: rb };
 }
 
-/** photoreal water: sea level = the lowest surface found around the pilot (Google heights are ellipsoidal) */
-let probeAcc = 0, waterSet = false;
-function waterProbe(dt: number) {
-  probeAcc += dt;
-  if (probeAcc < 1 || !tw) return;
-  probeAcc = 0;
-  const x = camera.position.x + origin.x, z = camera.position.z + origin.z;
-  let lo = Infinity;
-  for (let k = 0; k < 9; k++) {
-    const a = k * 0.7, r = k === 0 ? 0 : 250 + k * 160;
-    const y = tw.groundAt(x + Math.cos(a) * r, z + Math.sin(a) * r, 4000);
-    if (y !== null && y < lo) lo = y;
-  }
-  if (!isFinite(lo)) return;
-  if (!waterSet || lo < fxUniforms.uFxWater.value) { fxUniforms.uFxWater.value = lo; waterSet = true; }
-}
-
 /** MacBook edition: preload the tiles around the next two gates (and around the start while a voyage plays) */
 let scoutAcc = 1;
 function macScouts(dt: number) {
@@ -377,7 +352,6 @@ function tourPrep(w: number): WorldPrep {
   const def = TOURS[w], c = REAL!, t = tw!;
   const s = t.toLocal(c.start[0], c.start[1]);
   const datum = Math.min(t.groundAt(s.x, s.z, 4000) ?? 0, 200);
-  fxUniforms.uFxWater.value = datum;
   const gates = tourGates(def.path, !!def.exact, (la, lo) => t.toLocal(la, lo), datum, def.gateScale, def.names);
   const g1 = gates[0];
   return { gates, start: { x: s.x, y: datum + c.startAlt, z: s.z, yaw: Math.atan2(-(g1.x - s.x), -(g1.z - s.z)) }, route: null };
@@ -566,7 +540,7 @@ function frame(now: number) {
     duel?.update(dt, origin.x, origin.z);
   }
   env.update(camera);
-  if (photo) { waterProbe(dt); photo.render(dt); } else renderer.render(scene, camera);
+  renderer.render(scene, camera);
   adapt(ms, now);
 
   if (now - hudT > 150) {
@@ -710,7 +684,7 @@ async function bootReal() {
     try { const u = new URL(location.href); u.searchParams.delete('voyage'); history.replaceState(null, '', u); } catch { /* */ }
   }
   const plateau = city0.kind === 'plateau';
-  ui.setBadge(plateau ? `PLATEAU 3D · ${city0.name}` : `Google Photorealistic 3D · ${city0.name}${FX ? ' · 📸 Photoreal' : ''}`, true);
+  ui.setBadge(plateau ? `PLATEAU 3D · ${city0.name}` : `Google Photorealistic 3D · ${city0.name}`, true);
   document.getElementById('b-city')!.style.display = 'none';
   // city switcher in the settings
   const row = document.createElement('div');
@@ -753,14 +727,7 @@ async function bootReal() {
     if (needsAuth && !auth) { ui.loaded(); auth = await askAuth(city0.name, lastErr, plateau); document.getElementById('loading')!.classList.remove('done'); }
     ui.loading(0.1, 'Verbinde mit 3D-Kacheln');
     TilesWorld.boost = MAC;
-    TilesWorld.photoFx = FX;
     tw = new TilesWorld(renderer, camera, city0, sourcesFor(auth));
-    if (FX) {
-      // photo grade replaces the filmic tone curve for the whole frame (tiles stay true to the capture)
-      renderer.toneMapping = THREE.NoToneMapping;
-      photo = new PhotoPost(renderer, scene, camera);
-      (window as unknown as { __photo: PhotoPost }).__photo = photo;
-    }
     if (MAC) { const dpr = Math.max(2, window.devicePixelRatio); tw.detailRes = () => [window.innerWidth * dpr, window.innerHeight * dpr]; }
     tw.bvhBudget = 12; // loading screen: build collision data fast; in flight it gets small time slices
     scene.add(tw.group);

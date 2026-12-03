@@ -1,0 +1,21 @@
+name: Frankfurt data
+on:
+  workflow_dispatch:
+    inputs:
+      task: { description: 'probe | build', default: 'probe', required: false }
+permissions:
+  contents: write
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - if: ${{ inputs.task == 'probe' }}
+        run: node tools/ffm/probe.mjs
+      - if: ${{ inputs.task == 'probe' }}
+        uses: actions/upload-artifact@v4
+        with: { name: probe, path: probe-out }

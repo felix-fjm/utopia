@@ -7,7 +7,6 @@ import * as THREE from 'three';
 import { TilesRenderer } from '3d-tiles-renderer';
 import { GoogleCloudAuthPlugin, CesiumIonAuthPlugin, GLTFExtensionsPlugin, ReorientationPlugin, TileCompressionPlugin, TilesFadePlugin } from '3d-tiles-renderer/plugins';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { patchPhotoFx } from './photoFx';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { CityDef } from './cities';
 import { patchMaterial } from '../world/shared';
@@ -50,8 +49,6 @@ export class TilesWorld {
    * around the next gates before you get there. Set before constructing.
    */
   static boost = false;
-  /** photoreal surface shading (Extended edition) */
-  static photoFx = false;
   private scouts: THREE.PerspectiveCamera[] = [];
   private frameNo = 0;
   /** tiles waiting for their collision BVH (newest = nearest fine tiles first) */
@@ -150,7 +147,6 @@ export class TilesWorld {
       for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as (THREE.MeshBasicMaterial | THREE.MeshStandardMaterial)[]) {
         if (this.materials.has(mat)) continue;
         patchMaterial(mat);
-        if (TilesWorld.photoFx) patchPhotoFx(mat);
         mat.fog = true;
         // photographic textures: show them as captured (no filmic tone curve), tint multiplies
         mat.toneMapped = false;
