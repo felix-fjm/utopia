@@ -43,9 +43,12 @@ if (!Number.isFinite(seed)) seed = 1337;
 /** Challenge+: seed of world 1; worlds 2–10 derive their own city from it */
 let baseSeed = seed;
 /** MacBook Pro edition (?device=mac): keyboard flight, full Retina resolution, maximum tile detail + preloading */
-const MAC = params.get('device') === 'mac';
+const MAC = params.get('device') === 'mac' || (params.get('device') !== 'std' && !isTouchDevice() && /Macintosh/.test(navigator.userAgent) && (navigator.hardwareConcurrency ?? 0) >= 10);
+/** keyboard flight (WASD stick, arrows look) on any computer without touch screen */
+const DESK = MAC || !isTouchDevice();
 let qualityName: QualityName = MAC && !params.get('quality') ? 'ultra' : autoQuality();
-const macQ = (q: QualitySettings): QualitySettings => (MAC && q.name === 'ultra' ? { ...q, maxPixelRatio: Math.max(2, window.devicePixelRatio), minPixelRatio: 1.5, viewRadius: 9000 } : q);
+// supersampling: up to 1.5× above the Retina resolution, never below native
+const macQ = (q: QualitySettings): QualitySettings => (MAC && q.name === 'ultra' ? { ...q, maxPixelRatio: Math.max(2, window.devicePixelRatio) * 1.5, minPixelRatio: Math.max(2, window.devicePixelRatio), viewRadius: 9000 } : q);
 let Q: QualitySettings = macQ(QUALITY[qualityName]);
 let preset: PresetName = (params.get('preset') as PresetName) || (cityFromEnv(params.get('city'))?.preset as PresetName | undefined) || 'golden';
 /** City-Tour: Challenge+ through 14 real cities, ship / ICE interludes in between (?mode=city&world=N) */
@@ -97,7 +100,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 setAnisotropy(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
-let pixelRatio = Math.min(window.devicePixelRatio, Q.maxPixelRatio);
+let pixelRatio = MAC ? Math.max(2, window.devicePixelRatio) * 1.25 : Math.min(window.devicePixelRatio, Q.maxPixelRatio);
 renderer.setPixelRatio(pixelRatio);
 
 const scene = new THREE.Scene();
@@ -242,13 +245,14 @@ const input = new InputController(document.getElementById('touch')!, ui.els.joy,
 if (CH2) {
   // Challenge+: one stick flies along the view vector; no speed bar, no ▲/▼, no boost
   ui.root.classList.add('v2');
-  if (MAC) {
+  if (DESK) {
     input.desk = true;
     ui.root.classList.add('desk');
     const kh = document.createElement('div');
     kh.id = 'keyhint'; kh.className = 'glass';
-    kh.innerHTML = '<b>W A S D</b> fliegen – halten = schneller · <b>⇧</b> fein · <b>← → ↑ ↓</b> umschauen · <b>Leertaste</b> schießen · <b>⏎</b> Start/Weiter · <b>R</b> letztes Tor · <b>P</b> Pause';
+    kh.innerHTML = '<b>W A S D</b> fliegen – halten = schneller · <b>⇧</b> fein · <b>↑ ↓</b> kippen · <b>← →</b> drehen · <b>Leertaste</b> schießen · <b>⏎</b> Start/Weiter · <b>R</b> letztes Tor · <b>P</b> Pause';
     ui.root.appendChild(kh);
+    if (!MAC) kh.innerHTML = kh.innerHTML.replace(' · <b>P</b> Pause', '');
   }
   flight.viewVector = true;
   if (TOUR_XLM) flight.maxSpeed = 500; // big tours: kilometres between gates
@@ -304,15 +308,28 @@ async function prepareWorld(w: number, progress?: (f: number) => void, carry = f
 let scoutAcc = 1;
 function macScouts(dt: number) {
   scoutAcc += dt;
-  if (scoutAcc < 0.5 || !tw || !challenge) return;
+  if (scoutAcc < 0.35 || !tw || !challenge) return;
   scoutAcc = 0;
   const views: { from: THREE.Vector3; to: THREE.Vector3 }[] = [];
-  for (let k = challenge.current; k < Math.min(challenge.gates.length, challenge.current + 2); k++) {
+  const me = new THREE.Vector3(camera.position.x + origin.x, camera.position.y, camera.position.z + origin.z);
+  // the next three gates, seen on the approach
+  for (let k = challenge.current; k < Math.min(challenge.gates.length, challenge.current + 3); k++) {
     const g = challenge.gates[k];
     const to = new THREE.Vector3(g.x, g.y, g.z);
     views.push({ from: to.clone().add(new THREE.Vector3(-g.nx * 450, 140, -g.nz * 450)), to });
   }
+  // halfway to the next gate, looking ahead
+  const g0 = challenge.gates[challenge.current];
+  if (g0) { const mid = me.clone().lerp(new THREE.Vector3(g0.x, g0.y, g0.z), 0.5); views.push({ from: mid, to: new THREE.Vector3(g0.x, g0.y, g0.z) }); }
+  // all around me: turning never shows unloaded blocks
+  for (let a = 0; a < 4; a++) views.push({ from: me.clone(), to: me.clone().add(new THREE.Vector3(Math.sin(a * Math.PI / 2) * 1000, -120, Math.cos(a * Math.PI / 2) * 1000)) });
   tw.setScouts(views);
+  // preload status on the start card
+  const el = document.getElementById('gpreload');
+  if (el) {
+    const st = tw.loadStats();
+    el.innerHTML = `⚡ Vorgeladen: <b>${st.loaded.toLocaleString('de-DE')}</b> Kacheln · <b>${(st.bytes / 2 ** 30).toLocaleString('de-DE', { maximumFractionDigits: 1 })} GB</b>${st.busy ? ` · lädt ${st.busy}` : ' · bereit ✓'}`;
+  }
 }
 
 /** City-Tour: each city is its own page; going on after a finished city plays the ship / ICE leg first */
@@ -431,9 +448,9 @@ function applyQuality(q: QualityName) {
   ground.setSize(Q.viewRadius * 4.4);
   traffic.setCapacity(Q.vehicles);
   camera.far = REAL ? (MAC ? 70000 : 30000) : Q.viewRadius * 2.8;
-  if (REAL) { env.setShadows(false, 1024); tw?.setErrorTarget(MAC && q === 'ultra' ? 3.5 : { performance: 32, balanced: 20, high: 12, ultra: 7 }[q]); }
+  if (REAL) { env.setShadows(false, 1024); tw?.setErrorTarget(MAC && q === 'ultra' ? 2 : { performance: 32, balanced: 20, high: 12, ultra: 7 }[q]); }
   camera.updateProjectionMatrix();
-  pixelRatio = Math.min(window.devicePixelRatio, Q.maxPixelRatio);
+  pixelRatio = MAC && q === 'ultra' ? Math.max(2, window.devicePixelRatio) * 1.25 : Math.min(window.devicePixelRatio, Q.maxPixelRatio);
   renderer.setPixelRatio(pixelRatio);
   ui.setQuality(q);
 }
@@ -457,11 +474,13 @@ function adapt(ms: number, now: number) {
   perf.frames++; perf.acc += ms; perf.worst = Math.max(perf.worst, ms);
   if (perf.acc >= 500) { perf.fps = (perf.frames * 1000) / perf.acc; perf.frames = 0; perf.acc = 0; perf.worstShown = perf.worst; perf.worst = 0; }
   if (params.has('fixedres') || now - perf.lastAdjust < 1200) return;
-  const maxPr = Math.min(window.devicePixelRatio, Q.maxPixelRatio);
-  if (perf.ema > 19.5 && pixelRatio > Q.minPixelRatio) {
+  const maxPr = MAC ? Q.maxPixelRatio : Math.min(window.devicePixelRatio, Q.maxPixelRatio);
+  // MacBook (ProMotion 120 Hz): keep it above ~65 fps, spend the rest on supersampling
+  const [hi, lo] = MAC ? [15, 10.5] : [19.5, 15.5];
+  if (perf.ema > hi && pixelRatio > Q.minPixelRatio) {
     pixelRatio = Math.max(Q.minPixelRatio, pixelRatio - (perf.ema > 28 ? 0.25 : 0.1));
     renderer.setPixelRatio(pixelRatio); perf.lastAdjust = now;
-  } else if (perf.ema < 15.5 && pixelRatio < maxPr && now - perf.lastAdjust > 3500) {
+  } else if (perf.ema < lo && pixelRatio < maxPr && now - perf.lastAdjust > 3500) {
     pixelRatio = Math.min(maxPr, pixelRatio + 0.1);
     renderer.setPixelRatio(pixelRatio); perf.lastAdjust = now;
   }

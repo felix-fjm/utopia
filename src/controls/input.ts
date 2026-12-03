@@ -159,6 +159,23 @@ export class InputController {
     this.joyVec = { x: vx, y: -vy };
   }
 
+  /**
+   * Arrow keys only tilt / turn the view (never move): ↑ tips the nose forward/down, ↓ back/up,
+   * ← → turn left/right. Short taps nudge precisely, holding speeds up smoothly.
+   */
+  private arrowLook(dt: number) {
+    const k = this.keys, f = this.flight;
+    const tx = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0), ty = (k.has('ArrowDown') ? 1 : 0) - (k.has('ArrowUp') ? 1 : 0);
+    const a = 1 - Math.exp(-(tx || ty ? 5 : 9) * dt);
+    this.lookVel.x += (tx * 1.7 - this.lookVel.x) * a;
+    this.lookVel.y += (ty * 1.1 - this.lookVel.y) * a;
+    if (Math.abs(this.lookVel.x) + Math.abs(this.lookVel.y) > 1e-4) {
+      f.lastLook = performance.now();
+      f.yawT -= this.lookVel.x * dt;
+      f.pitchT = Math.max(-1.53, Math.min(1.53, f.pitchT + this.lookVel.y * dt));
+    }
+  }
+
   private applyDesk(dt: number) {
     const k = this.keys, f = this.flight;
     if (f.autopilot) { if ([...k].some((c) => /Key[WASD]|Arrow/.test(c))) f.stopAutopilot(); else return; }
@@ -177,16 +194,7 @@ export class InputController {
     f.input.y = jm > 0.01 ? this.joyVec.y : this.deskDir.y * this.throttle;
     f.input.v = (k.has('KeyE') ? 1 : 0) - (k.has('KeyQ') ? 1 : 0);
     f.input.boost = false;
-    // arrow keys: look around
-    const tx = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0), ty = (k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0);
-    const a = 1 - Math.exp(-6 * dt);
-    this.lookVel.x += (tx * 1.6 - this.lookVel.x) * a;
-    this.lookVel.y += (ty * 1.05 - this.lookVel.y) * a;
-    if (Math.abs(this.lookVel.x) + Math.abs(this.lookVel.y) > 1e-4) {
-      f.lastLook = performance.now();
-      f.yawT -= this.lookVel.x * dt;
-      f.pitchT = Math.max(-1.53, Math.min(1.53, f.pitchT + this.lookVel.y * dt));
-    }
+    this.arrowLook(dt);
     this.joyBase.style.setProperty('--thr', this.throttle.toFixed(3));
   }
 
@@ -202,10 +210,11 @@ export class InputController {
       else return;
     }
     let x = this.joyVec.x, y = this.joyVec.y, v = 0;
-    if (k.has('KeyW') || k.has('ArrowUp')) y += 1;
-    if (k.has('KeyS') || k.has('ArrowDown')) y -= 1;
-    if (k.has('KeyD') || k.has('ArrowRight')) x += 1;
-    if (k.has('KeyA') || k.has('ArrowLeft')) x -= 1;
+    if (k.has('KeyW')) y += 1;
+    if (k.has('KeyS')) y -= 1;
+    if (k.has('KeyD')) x += 1;
+    if (k.has('KeyA')) x -= 1;
+    this.arrowLook(dt);
     if (k.has('Space') || k.has('KeyE') || this.holdUp) v += 1;
     if (k.has('KeyQ') || k.has('KeyC') || this.holdDown) v -= 1;
     const m = Math.hypot(x, y);

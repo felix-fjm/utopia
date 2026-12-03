@@ -10,8 +10,8 @@ await page.waitForFunction(() => document.getElementById('loading')?.classList.c
 const env = await page.evaluate(() => { const u = window.__utopia, t = u.tw, L = t.layers[0].tiles;
   return { title: document.title, pr: u.renderer.getPixelRatio(), canvas: [u.renderer.domElement.width, u.renderer.domElement.height], err: L.errorTarget, lru: L.lruCache.maxBytesSize / 2 ** 30, dq: L.downloadQueue.maxJobsPerOrigin, pq: L.parseQueue.maxJobs,
     joy: getComputedStyle(document.getElementById('joy')).display, hint: !!document.getElementById('keyhint'), card: document.querySelector('#gstart .dim').textContent, far: u.camera.far }; });
-check('Mac-Edition: City-Tour XL in voller Retina-Auflösung', /MacBook Pro/.test(env.title) && env.pr === 2 && env.canvas[0] === 3456, `${env.canvas.join('×')} @${env.pr}x`);
-check('Kacheln: feinste Details, 6 GB Cache, 72 parallele Downloads', env.err <= 3.6 && env.lru === 6 && env.dq >= 72 && env.pq === 16, JSON.stringify({ err: env.err, lru: env.lru, dq: env.dq, pq: env.pq }));
+check('Mac-Edition: Supersampling über Retina (2,5×)', /MacBook Pro/.test(env.title) && env.pr === 2.5 && env.canvas[0] === 4320, `${env.canvas.join('×')} @${env.pr}x`);
+check('Kacheln: feinste Details (Fehler 2), 10 GB Cache, ≥72 parallele Downloads', env.err <= 2.01 && env.lru === 10 && env.dq >= 72 && env.pq === 16, JSON.stringify({ err: env.err, lru: env.lru, dq: env.dq, pq: env.pq }));
 check('Weite Sicht (70 km)', env.far === 70000, String(env.far));
 check('Touch-Knüppel aus, Tastatur-Hinweise an', env.joy === 'none' && env.hint && /W A S D/.test(env.card), env.card.slice(0, 60));
 // controls: same edition in a light window (the software renderer is too slow at full Retina for timing tests)
@@ -29,7 +29,8 @@ check('Enter startet', true);
 await page2.evaluate(() => { const u = window.__utopia; u.flight.collisions = false; u.flight.setPose(0, 900, 0, 0, 0); });
 const st = () => page2.evaluate(() => { const u = window.__utopia; return { thr: u.input.throttle, v: u.flight.vel.length(), vy: u.flight.vel.y, yaw: u.flight.yaw, pitch: u.flight.pitch, scouts: u.tw.scouts.length }; });
 const scouts = (await st()).scouts;
-check('Vorausladen an den nächsten 2 Toren', scouts === 2, `${scouts} Scout-Kameras`);
+check('Vorausladen: 3 Tore + Strecke + Rundumsicht', scouts === 8, `${scouts} Scout-Kameras`);
+const pre = await page2.evaluate(() => document.getElementById('gpreload')?.textContent ?? '');
 // W held: throttle builds up
 await page2.keyboard.down('KeyW'); await page2.waitForTimeout(700); const a = await st();
 await page2.waitForTimeout(2600); const b = await st();
@@ -44,9 +45,13 @@ await page2.waitForTimeout(1200);
 // arrows: look
 const y0 = (await st()).yaw; await page2.keyboard.down('ArrowLeft'); await page2.waitForTimeout(800); await page2.keyboard.up('ArrowLeft'); await page2.waitForTimeout(300);
 const y1 = (await st()).yaw;
+const v0 = await page2.evaluate(() => window.__utopia.flight.vel.length());
 await page2.keyboard.down('ArrowDown'); await page2.waitForTimeout(700); await page2.keyboard.up('ArrowDown'); await page2.waitForTimeout(300);
-const p1 = (await st()).pitch;
-check('Pfeiltasten drehen den Blick (links, runter)', y1 - y0 > 0.5 && p1 < -0.3, `Gier +${(y1 - y0).toFixed(2)} rad, Nicken ${p1.toFixed(2)} rad`);
+const pUp = (await st()).pitch;
+await page2.keyboard.down('ArrowUp'); await page2.waitForTimeout(1400); await page2.keyboard.up('ArrowUp'); await page2.waitForTimeout(300);
+const p1 = (await st()).pitch, vArrow = await page2.evaluate(() => window.__utopia.flight.vel.length());
+check('← dreht nach links, ↓ kippt nach oben/hinten, ↑ nach vorne/unten', y1 - y0 > 0.5 && pUp > 0.3 && p1 < -0.3, `Gier +${(y1 - y0).toFixed(2)}, ↓ → ${pUp.toFixed(2)}, ↑ → ${p1.toFixed(2)} rad`);
+check('Pfeiltasten bewegen nicht (nur Blick)', vArrow < 3 && vArrow <= v0 + 0.5, `${vArrow.toFixed(1)} m/s`);
 // look down + W = fly along the view (descend), A = strafe
 await page2.keyboard.down('KeyW'); await page2.waitForTimeout(1500); const d = await st(); await page2.keyboard.up('KeyW');
 check('Nach unten schauen + W = Sinkflug in Blickrichtung', d.vy < -20, `vy ${Math.round(d.vy)} m/s`);
@@ -58,6 +63,20 @@ check('D = seitwärts rechts', side.vx > 5 && Math.abs(side.vz) < side.vx * 0.2,
 // Space shoots (spy)
 const shot = await page2.evaluate(async () => { let n = 0; const c = window.__challenge, s = c.shoot.bind(c); c.shoot = () => { n++; return s(); }; return new Promise((r) => { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' })); setTimeout(() => r(n), 50); }); });
 check('Leertaste = schießen', shot === 1, `${shot}`);
+check('Vorlade-Anzeige auf der Startkarte', /Vorgeladen/.test(pre), pre);
+// any computer without touch screen: keyboard flight, arrows never move (standard edition, no boost)
+const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: false, isMobile: false });
+const p3 = await ctx3.newPage(); p3.on('pageerror', (e) => errors.push(e.message));
+await p3.goto(`${BASE}?mode=challenge2&quality=performance&fixedres`);
+await p3.waitForFunction(() => document.getElementById('loading')?.classList.contains('done') && window.__challenge, null, { timeout: 300000 });
+await p3.keyboard.press('Enter'); await p3.evaluate(() => window.__challenge.skipCountdown());
+await p3.waitForFunction(() => window.__challenge.running);
+await p3.evaluate(() => { const u = window.__utopia; u.flight.collisions = false; u.flight.setPose(0, 900, 0, 0, 0); });
+await p3.keyboard.down('ArrowUp'); await p3.keyboard.down('ArrowRight'); await p3.waitForTimeout(1200);
+const std = await p3.evaluate(() => { const u = window.__utopia; return { desk: u.input.desk, boost: u.tw === undefined || u.tw === null, v: u.flight.vel.length(), pitch: u.flight.pitch, yaw: u.flight.yaw, hint: !!document.getElementById('keyhint') }; });
+await p3.keyboard.up('ArrowUp'); await p3.keyboard.up('ArrowRight');
+check('Computer ohne Touch: Tastatursteuerung automatisch, Pfeile nur Blick', std.desk && std.hint && std.v < 2 && std.pitch < -0.05 && std.yaw < -0.05, JSON.stringify(std));
+await ctx3.close();
 
 check('Keine Fehler', errors.length === 0, errors.join(' | '));
 await browser.close();

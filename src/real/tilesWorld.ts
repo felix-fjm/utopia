@@ -78,14 +78,15 @@ export class TilesWorld {
     // memory budget for streamed tiles: when it is full the renderer stops refining, so dense
     // cities ended up detailed only around the first area in view. Mobile Safari gets less.
     const GB = 2 ** 30, mobile = isIOS() || isTouchDevice();
-    tiles.lruCache.minBytesSize = (TilesWorld.boost ? 3 : mobile ? 0.35 : 0.6) * GB;
-    tiles.lruCache.maxBytesSize = (TilesWorld.boost ? 6 : mobile ? 0.6 : 1.1) * GB;
+    tiles.lruCache.minBytesSize = (TilesWorld.boost ? 6 : mobile ? 0.35 : 0.6) * GB;
+    tiles.lruCache.maxBytesSize = (TilesWorld.boost ? 10 : mobile ? 0.6 : 1.1) * GB;
     if (TilesWorld.boost) {
       const t = tiles as unknown as { downloadQueue: { maxJobsPerOrigin: number; maxJobs: number }; parseQueue: { maxJobs: number }; processNodeQueue: { maxJobs: number }; lruCache: { maxSize: number; minSize: number } };
       t.downloadQueue.maxJobsPerOrigin = 72; t.downloadQueue.maxJobs = 96;
       t.parseQueue.maxJobs = 16;
       t.processNodeQueue.maxJobs = 80;
-      t.lruCache.maxSize = 16000; t.lruCache.minSize = 9000;
+      t.lruCache.maxSize = 30000; t.lruCache.minSize = 18000;
+      (tiles as unknown as { maxTilesProcessed: number }).maxTilesProcessed = 1200;
     }
     tiles.lruCache.unloadPercent = 0.1;
     tiles.setCamera(this.camera);
@@ -169,15 +170,25 @@ export class TilesWorld {
     for (const l of this.layers) {
       l.tiles.setCamera(this.camera);
       l.tiles.setResolutionFromRenderer(this.camera, this.renderer);
-      for (const s of this.scouts) { l.tiles.setCamera(s); l.tiles.setResolution(s, 1280, 720); }
+      for (const s of this.scouts) { l.tiles.setCamera(s); l.tiles.setResolution(s, 1920, 1080); }
       l.tiles.update();
     }
+  }
+
+  /** loaded tiles, cache bytes and tiles still in flight (preload status) */
+  loadStats() {
+    let loaded = 0, bytes = 0, busy = 0;
+    for (const l of this.layers) {
+      const t = l.tiles as unknown as { stats: { loaded: number; downloading: number; parsing: number; queued: number }; lruCache: { cachedBytes: number } };
+      loaded += t.stats.loaded; busy += t.stats.downloading + t.stats.parsing + (t.stats.queued ?? 0); bytes += t.lruCache.cachedBytes;
+    }
+    return { loaded, bytes, busy };
   }
 
   /** preload around these spots (scout cameras look from `from` to `to`); [] removes them */
   setScouts(views: { from: THREE.Vector3; to: THREE.Vector3 }[]) {
     while (this.scouts.length > views.length) { const c = this.scouts.pop()!; for (const l of this.layers) l.tiles.deleteCamera(c); }
-    while (this.scouts.length < views.length) this.scouts.push(new THREE.PerspectiveCamera(70, 16 / 9, 1, 60000));
+    while (this.scouts.length < views.length) this.scouts.push(new THREE.PerspectiveCamera(90, 16 / 9, 1, 60000));
     views.forEach((v, i) => { const c = this.scouts[i]; c.position.copy(v.from); c.lookAt(v.to); c.updateMatrixWorld(); });
   }
 

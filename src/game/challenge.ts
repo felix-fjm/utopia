@@ -7,7 +7,7 @@ import { Progress, freshSave } from './progress';
 import type { RunState } from './hkFinale';
 import { patchMaterial } from '../world/shared';
 
-const START_BTNS = `<div class="gbest" id="gbest"></div>
+const START_BTNS = `<div class="gbest" id="gbest"></div><div class="gpreload" id="gpreload"></div>
         <div class="gbtns gstartrow"><button id="gstartbtn">Start</button><button id="gfresh" class="sec" style="display:none">Welt von vorn</button></div>`;
 
 type GateState = 'idle' | 'next' | 'active' | 'passed';
@@ -329,7 +329,7 @@ export class Challenge {
       <div id="gstart" class="goverlay scroll-ok"><div class="gcard glass">
         <div class="gtitle">UTOPIA <b>${this.plus && this.plus.worlds.length > 10 ? `CITY-TOUR${this.plus.worlds[0].gates ? ' XL' : ''}` : `CHALLENGE${this.plus ? '+' : ''}`}</b></div>
         ${this.plus && this.plus.worlds.length > 10 ? `<p><b>City-Tour${this.plus.worlds[0].gates ? ' XL' : ''}</b>: 14 echte Städte um die Welt, ${this.plus.worlds[0].gates ? `je <b>${this.plus.worlds[0].gates} weit entfernte Tore</b> – große Touren quer durch Stadt und Umland` : `je <b>${GATE_COUNT} Tore</b> über Wahrzeichen`} – von Sydney bis zum <b>Finale in Frankfurt</b>. Dazwischen Schifffahrt über die Ozeane und am Ende ICE. Gefahren steigern sich von Stadt zu Stadt; jeder Treffer kostet eines von <b>${this.plus.lives} Leben</b>, sind alle weg, gibt es eine <b class="pen">Strafminute</b>.</p>
-        <p class="dim">${document.getElementById('ui')?.classList.contains('desk') ? '<b>W A S D</b> = Richtung (halten = schneller, ⇧ = fein) · <b>Pfeiltasten</b> = Blick · <b>Leertaste</b> = Plasma' : 'Knüppel links = Richtung und Tempo · rechts wischen = Blick · rechts tippen = Plasma schießen'} · Einstellungen: Stadt wechseln, Spielstand bleibt</p>
+        <p class="dim">${document.getElementById('ui')?.classList.contains('desk') ? '<b>W A S D</b> = Richtung (halten = schneller, ⇧ = fein) · <b>↑ ↓</b> = nach vorne / hinten kippen · <b>← →</b> = drehen · <b>Leertaste</b> = Plasma' : 'Knüppel links = Richtung und Tempo · rechts wischen = Blick · rechts tippen = Plasma schießen'} · Einstellungen: Stadt wechseln, Spielstand bleibt</p>
         <div id="gworlds"></div><p id="gworldinfo" class="dim"></p>${START_BTNS}<div id="gduel"></div>` : this.plus ? `<p><b>10 Welten</b> mit je <b>${GATE_COUNT} großen Toren</b>, jede mit eigener Stadt – und jede gefährlicher: <b class="fire">Feuerbälle</b>, Jäger, Geschütz-Drohnen, Wind, wandernde Tore, Gewitter. Finale über Hongkong. Jeder Treffer kostet eines von <b>${this.plus.lives} Leben</b>; sind alle weg, gibt es eine <b class="pen">Strafminute</b>.</p>
         <p class="dim">Knüppel links = Richtung und Tempo · rechts wischen = Blick (du fliegst dorthin, wohin du schaust) · rechts tippen = Plasma schießen</p>
         <div id="gworlds"></div><p id="gworldinfo" class="dim"></p>${START_BTNS}<div id="gduel"></div>`
