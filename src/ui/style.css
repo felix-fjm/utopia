@@ -272,3 +272,8 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .goverlay > .gcard { margin: auto 0; flex-shrink: 0; }
 .goverlay { overscroll-behavior: contain; }
 .gstartrow { margin: 4px 0 12px; }
+/* ================= MacBook edition: keyboard flight ================= */
+#ui.desk #joy, #ui.desk #lookRing, #ui.desk #vert { display: none !important; }
+#keyhint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 8px 16px; border-radius: 14px; font: 500 12.5px -apple-system, sans-serif; color: rgba(235, 242, 250, 0.82); white-space: nowrap; pointer-events: none; transition: opacity 0.6s; }
+#keyhint b { color: #ffd27a; font-weight: 700; }
+#ui.dim #keyhint { opacity: 0.25; }

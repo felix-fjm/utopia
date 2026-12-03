@@ -24,6 +24,14 @@ export class InputController {
   joyVec = { x: 0, y: 0 };
   /** response curve exponent: higher = finer control at small deflection (Challenge+ uses 2.3) */
   expo = 1.35;
+  /**
+   * Desktop flight (MacBook edition): W A S D are the 360° stick – holding builds up throttle
+   * (Shift = fine), releasing brakes; the arrow keys turn the view (with a little acceleration).
+   */
+  desk = false;
+  throttle = 0;
+  private deskDir = { x: 0, y: 1 };
+  private lookVel = { x: 0, y: 0 };
   deadzone = 0.08;
   /** UI-held buttons */
   holdUp = false; holdDown = false; holdBoost = false;
@@ -151,12 +159,44 @@ export class InputController {
     this.joyVec = { x: vx, y: -vy };
   }
 
+  private applyDesk(dt: number) {
+    const k = this.keys, f = this.flight;
+    if (f.autopilot) { if ([...k].some((c) => /Key[WASD]|Arrow/.test(c))) f.stopAutopilot(); else return; }
+    const dx = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0), dy = (k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0);
+    const fine = k.has('ShiftLeft') || k.has('ShiftRight');
+    const cap = fine ? 0.4 : 1;
+    if (dx || dy) {
+      const m = Math.hypot(dx, dy);
+      this.deskDir = { x: dx / m, y: dy / m };
+      // ~2.4 s from standstill to full speed (speed scale is exponential, so the first second is fine control)
+      this.throttle = this.throttle > cap ? Math.max(cap, this.throttle - dt * 1.5) : Math.min(cap, this.throttle + dt * (fine ? 0.25 : 0.42));
+    } else this.throttle = Math.max(0, this.throttle - dt * 1.8);
+    // touch stick still works (e.g. iPad keyboard + touch)
+    const jm = Math.hypot(this.joyVec.x, this.joyVec.y);
+    f.input.x = jm > 0.01 ? this.joyVec.x : this.deskDir.x * this.throttle;
+    f.input.y = jm > 0.01 ? this.joyVec.y : this.deskDir.y * this.throttle;
+    f.input.v = (k.has('KeyE') ? 1 : 0) - (k.has('KeyQ') ? 1 : 0);
+    f.input.boost = false;
+    // arrow keys: look around
+    const tx = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0), ty = (k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0);
+    const a = 1 - Math.exp(-6 * dt);
+    this.lookVel.x += (tx * 1.6 - this.lookVel.x) * a;
+    this.lookVel.y += (ty * 1.05 - this.lookVel.y) * a;
+    if (Math.abs(this.lookVel.x) + Math.abs(this.lookVel.y) > 1e-4) {
+      f.lastLook = performance.now();
+      f.yawT -= this.lookVel.x * dt;
+      f.pitchT = Math.max(-1.53, Math.min(1.53, f.pitchT + this.lookVel.y * dt));
+    }
+    this.joyBase.style.setProperty('--thr', this.throttle.toFixed(3));
+  }
+
   get isTouching() { return this.joyId !== null || this.lookId !== null; }
   get usedTouch() { return this.touchActive; }
 
   /** Merge all input sources into the flight input each frame. */
-  apply() {
+  apply(dt = 1 / 60) {
     const k = this.keys, f = this.flight;
+    if (this.desk) { this.applyDesk(dt); return; }
     if (f.autopilot) {
       if (this.joyId !== null || this.lookId !== null && this.touchActive || k.size > 0 && [...k].some((c) => /Key[WASD]|Arrow/.test(c))) f.stopAutopilot();
       else return;

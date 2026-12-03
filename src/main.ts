@@ -42,8 +42,11 @@ let seed = parseInt(params.get('seed') ?? '', 10);
 if (!Number.isFinite(seed)) seed = 1337;
 /** Challenge+: seed of world 1; worlds 2–10 derive their own city from it */
 let baseSeed = seed;
-let qualityName: QualityName = autoQuality();
-let Q: QualitySettings = QUALITY[qualityName];
+/** MacBook Pro edition (?device=mac): keyboard flight, full Retina resolution, maximum tile detail + preloading */
+const MAC = params.get('device') === 'mac';
+let qualityName: QualityName = MAC && !params.get('quality') ? 'ultra' : autoQuality();
+const macQ = (q: QualitySettings): QualitySettings => (MAC && q.name === 'ultra' ? { ...q, maxPixelRatio: Math.max(2, window.devicePixelRatio), minPixelRatio: 1.5, viewRadius: 9000 } : q);
+let Q: QualitySettings = macQ(QUALITY[qualityName]);
 let preset: PresetName = (params.get('preset') as PresetName) || (cityFromEnv(params.get('city'))?.preset as PresetName | undefined) || 'golden';
 /** City-Tour: Challenge+ through 14 real cities, ship / ICE interludes in between (?mode=city&world=N) */
 const TOURMODE = import.meta.env.VITE_GAME === 'city' || params.get('mode') === 'city';
@@ -56,7 +59,7 @@ const CH2 = TOURMODE || import.meta.env.VITE_GAME === 'challenge2' || params.get
 const CHALLENGE = CH2 || import.meta.env.VITE_GAME === 'challenge' || params.get('mode') === 'challenge';
 let challenge: Challenge | null = null;
 let duel: Duel | null = null;
-if (CHALLENGE) document.title = TOURMODE ? `UTOPIA City-Tour${TOUR_XLM ? ' XL' : ''} – ${TOURS[TOUR_W].name}` : CH2 ? 'UTOPIA Challenge+ – 30 Tore' : 'UTOPIA Challenge – 30 Tore';
+if (CHALLENGE) document.title = TOURMODE ? `UTOPIA City-Tour${TOUR_XLM ? ' XL' : ''}${MAC ? ' · MacBook Pro' : ''} – ${TOURS[TOUR_W].name}` : CH2 ? 'UTOPIA Challenge+ – 30 Tore' : 'UTOPIA Challenge – 30 Tore';
 /** real Google 3D city (Frankfurt, Sydney, Hong Kong) – always the morph game */
 /** Challenge+ world 10 runs on real Hong Kong tiles (own page: ?mode=challenge2&city=hongkong) */
 const HK_FINAL = CH2 && !TOURMODE && cityFromEnv(params.get('city'))?.id === 'hongkong';
@@ -223,16 +226,30 @@ const input = new InputController(document.getElementById('touch')!, ui.els.joy,
     if (map[code]) applyPreset(map[code]);
     if (code === 'KeyP' && !(challenge && !challenge.running)) { flight.paused = !flight.paused; ui.setToggle('pause', flight.paused); }
     if (code === 'KeyR') { if (challenge) challenge.respawn(); else { morph?.forceFly(); resetPose(); } }
-    if (code === 'KeyF' && CH2) challenge?.shoot();
+    if ((code === 'KeyF' || (MAC && code === 'Space')) && CH2) challenge?.shoot();
     if (code === 'KeyO' && !CHALLENGE && (!morph || morph.mode === 'fly')) { flight.autopilot ? flight.stopAutopilot() : (flight.autopilot = true); ui.setToggle('autopilot', flight.autopilot); }
     if (code === 'KeyG') { flight.collisions = !flight.collisions; ui.setToggle('collisions', flight.collisions); }
     if (code === 'KeyF' || code === 'Backquote') { devOn = !devOn; ui.setToggle('dev', devOn); }
     if (code === 'KeyI') ui.setToggle('immersive', !ui.root.classList.contains('immersive'));
+    // desktop: Enter presses the main button of the visible start / world / result card
+    if (code === 'Enter' && challenge) {
+      for (const [ov, btn] of [['gstart', 'gstartbtn'], ['gnext', 'gnextbtn'], ['gwin', 'gagain']]) {
+        if (document.getElementById(ov)?.classList.contains('show')) { document.getElementById(btn)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); break; }
+      }
+    }
   },
 });
 if (CH2) {
   // Challenge+: one stick flies along the view vector; no speed bar, no ▲/▼, no boost
   ui.root.classList.add('v2');
+  if (MAC) {
+    input.desk = true;
+    ui.root.classList.add('desk');
+    const kh = document.createElement('div');
+    kh.id = 'keyhint'; kh.className = 'glass';
+    kh.innerHTML = '<b>W A S D</b> fliegen – halten = schneller · <b>⇧</b> fein · <b>← → ↑ ↓</b> umschauen · <b>Leertaste</b> schießen · <b>⏎</b> Start/Weiter · <b>R</b> letztes Tor · <b>P</b> Pause';
+    ui.root.appendChild(kh);
+  }
   flight.viewVector = true;
   if (TOUR_XLM) flight.maxSpeed = 500; // big tours: kilometres between gates
   input.expo = 1;
@@ -281,6 +298,21 @@ async function prepareWorld(w: number, progress?: (f: number) => void, carry = f
   const gates = await rb.build(progress);
   const s = startPose(seed);
   return { gates, start: { x: s.x, y: s.y, z: s.z, yaw: s.yaw }, route: rb };
+}
+
+/** MacBook edition: preload the tiles around the next two gates (and around the start while a voyage plays) */
+let scoutAcc = 1;
+function macScouts(dt: number) {
+  scoutAcc += dt;
+  if (scoutAcc < 0.5 || !tw || !challenge) return;
+  scoutAcc = 0;
+  const views: { from: THREE.Vector3; to: THREE.Vector3 }[] = [];
+  for (let k = challenge.current; k < Math.min(challenge.gates.length, challenge.current + 2); k++) {
+    const g = challenge.gates[k];
+    const to = new THREE.Vector3(g.x, g.y, g.z);
+    views.push({ from: to.clone().add(new THREE.Vector3(-g.nx * 450, 140, -g.nz * 450)), to });
+  }
+  tw.setScouts(views);
 }
 
 /** City-Tour: each city is its own page; going on after a finished city plays the ship / ICE leg first */
@@ -390,16 +422,16 @@ async function setupChallenge(progress?: (f: number) => void) {
 }
 
 function applyQuality(q: QualityName) {
-  qualityName = q; Q = QUALITY[q];
+  qualityName = q; Q = macQ(QUALITY[q]);
   city.viewRadius = Q.viewRadius; city.lod1 = Q.lod1; city.lod2 = Q.lod2;
   city.genBudgetMs = Q.genBudget * 1.5;
   city.setShadows(Q.shadows);
   env.setShadows(Q.shadows, Q.shadowMapSize);
-  env.setViewRadius(REAL ? 9000 : Q.viewRadius);
+  env.setViewRadius(REAL ? (MAC ? 18000 : 9000) : Q.viewRadius);
   ground.setSize(Q.viewRadius * 4.4);
   traffic.setCapacity(Q.vehicles);
-  camera.far = REAL ? 30000 : Q.viewRadius * 2.8;
-  if (REAL) { env.setShadows(false, 1024); tw?.setErrorTarget({ performance: 32, balanced: 20, high: 12, ultra: 7 }[q]); }
+  camera.far = REAL ? (MAC ? 70000 : 30000) : Q.viewRadius * 2.8;
+  if (REAL) { env.setShadows(false, 1024); tw?.setErrorTarget(MAC && q === 'ultra' ? 3.5 : { performance: 32, balanced: 20, high: 12, ultra: 7 }[q]); }
   camera.updateProjectionMatrix();
   pixelRatio = Math.min(window.devicePixelRatio, Q.maxPixelRatio);
   renderer.setPixelRatio(pixelRatio);
@@ -444,7 +476,8 @@ function frame(now: number) {
   const ms = now - last;
   last = now;
   const dt = Math.min(0.05, ms / 1000);
-  input.apply();
+  input.apply(dt);
+  if (MAC) macScouts(dt);
   prevW.set(camera.position.x + origin.x, camera.position.y, camera.position.z + origin.z);
   if (!morph || !morph.drive(dt, origin.x, origin.z, flight.paused)) flight.update(dt, world);
   recenter();
@@ -666,6 +699,7 @@ async function bootReal() {
   for (;;) {
     if (needsAuth && !auth) { ui.loaded(); auth = await askAuth(city0.name, lastErr, plateau); document.getElementById('loading')!.classList.remove('done'); }
     ui.loading(0.1, 'Verbinde mit 3D-Kacheln');
+    TilesWorld.boost = MAC;
     tw = new TilesWorld(renderer, camera, city0, sourcesFor(auth));
     scene.add(tw.group);
     applyQuality(qualityName);
@@ -704,7 +738,7 @@ async function bootReal() {
   if (CHALLENGE) {
     ui.loading(0.9, 'Finale wird aufgebaut');
     await setupChallenge();
-    if (simActive) { ui.loaded(); while (simActive) { tw!.update(); await new Promise((r) => requestAnimationFrame(r)); } }
+    if (simActive) { ui.loaded(); while (simActive) { if (MAC) macScouts(1); tw!.update(); await new Promise((r) => requestAnimationFrame(r)); } }
     const run = takeRun();
     if (run && challenge) { baseSeed = run.baseSeed; challenge.importRun(run); }
     ui.loading(1, 'Finale über dem Victoria Harbour');

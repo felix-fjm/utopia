@@ -41,6 +41,13 @@ interface Layer { src: TileSource; tiles: TilesRenderer; ready: boolean; error: 
 export class TilesWorld {
   readonly group = new THREE.Group();
   private layers: Layer[] = [];
+  /**
+   * Desktop boost (MacBook Pro edition): big tile cache, many parallel downloads / parses,
+   * 16× anisotropic filtering on the photo textures, and scout cameras that preload the tiles
+   * around the next gates before you get there. Set before constructing.
+   */
+  static boost = false;
+  private scouts: THREE.PerspectiveCamera[] = [];
   private ray = new THREE.Raycaster();
   private hits: THREE.Intersection[] = [];
   private v = new THREE.Vector3();
@@ -71,8 +78,15 @@ export class TilesWorld {
     // memory budget for streamed tiles: when it is full the renderer stops refining, so dense
     // cities ended up detailed only around the first area in view. Mobile Safari gets less.
     const GB = 2 ** 30, mobile = isIOS() || isTouchDevice();
-    tiles.lruCache.minBytesSize = (mobile ? 0.35 : 0.6) * GB;
-    tiles.lruCache.maxBytesSize = (mobile ? 0.6 : 1.1) * GB;
+    tiles.lruCache.minBytesSize = (TilesWorld.boost ? 3 : mobile ? 0.35 : 0.6) * GB;
+    tiles.lruCache.maxBytesSize = (TilesWorld.boost ? 6 : mobile ? 0.6 : 1.1) * GB;
+    if (TilesWorld.boost) {
+      const t = tiles as unknown as { downloadQueue: { maxJobsPerOrigin: number; maxJobs: number }; parseQueue: { maxJobs: number }; processNodeQueue: { maxJobs: number }; lruCache: { maxSize: number; minSize: number } };
+      t.downloadQueue.maxJobsPerOrigin = 72; t.downloadQueue.maxJobs = 96;
+      t.parseQueue.maxJobs = 16;
+      t.processNodeQueue.maxJobs = 80;
+      t.lruCache.maxSize = 16000; t.lruCache.minSize = 9000;
+    }
     tiles.lruCache.unloadPercent = 0.1;
     tiles.setCamera(this.camera);
     tiles.setResolutionFromRenderer(this.camera, this.renderer);
@@ -90,7 +104,13 @@ export class TilesWorld {
         if (i >= 0) this.layers[i] = nl; else this.layers.push(nl);
       }
     });
-    tiles.addEventListener('load-model', ({ scene }: { scene: THREE.Object3D }) => this.prepare(scene, src.style));
+    tiles.addEventListener('load-model', ({ scene }: { scene: THREE.Object3D }) => {
+      this.prepare(scene, src.style);
+      if (TilesWorld.boost) {
+        const an = this.renderer.capabilities.getMaxAnisotropy();
+        scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined; if (m?.map && m.map.anisotropy !== an) { m.map.anisotropy = an; m.map.needsUpdate = true; } });
+      }
+    });
     tiles.addEventListener('dispose-model', ({ scene }: { scene: THREE.Object3D }) => {
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
@@ -149,8 +169,16 @@ export class TilesWorld {
     for (const l of this.layers) {
       l.tiles.setCamera(this.camera);
       l.tiles.setResolutionFromRenderer(this.camera, this.renderer);
+      for (const s of this.scouts) { l.tiles.setCamera(s); l.tiles.setResolution(s, 1280, 720); }
       l.tiles.update();
     }
+  }
+
+  /** preload around these spots (scout cameras look from `from` to `to`); [] removes them */
+  setScouts(views: { from: THREE.Vector3; to: THREE.Vector3 }[]) {
+    while (this.scouts.length > views.length) { const c = this.scouts.pop()!; for (const l of this.layers) l.tiles.deleteCamera(c); }
+    while (this.scouts.length < views.length) this.scouts.push(new THREE.PerspectiveCamera(70, 16 / 9, 1, 60000));
+    views.forEach((v, i) => { const c = this.scouts[i]; c.position.copy(v.from); c.lookAt(v.to); c.updateMatrixWorld(); });
   }
 
   /** latitude/longitude (degrees) -> local metres; y is the ellipsoid height 0 (use groundAt for terrain) */
