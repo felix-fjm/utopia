@@ -160,12 +160,12 @@ export class InputController {
   }
 
   /**
-   * Arrow keys only tilt / turn the view (never move): ↑ tips the nose forward/down, ↓ back/up,
+   * Arrow keys only tilt / turn the view (never move): ↑ tilts up/back, ↓ forward/down,
    * ← → turn left/right. Short taps nudge precisely, holding speeds up smoothly.
    */
   private arrowLook(dt: number) {
     const k = this.keys, f = this.flight;
-    const tx = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0), ty = (k.has('ArrowDown') ? 1 : 0) - (k.has('ArrowUp') ? 1 : 0);
+    const tx = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0), ty = (k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0);
     const a = 1 - Math.exp(-(tx || ty ? 5 : 9) * dt);
     this.lookVel.x += (tx * 1.7 - this.lookVel.x) * a;
     this.lookVel.y += (ty * 1.1 - this.lookVel.y) * a;
@@ -181,17 +181,23 @@ export class InputController {
     if (f.autopilot) { if ([...k].some((c) => /Key[WASD]|Arrow/.test(c))) f.stopAutopilot(); else return; }
     const dx = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0), dy = (k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0);
     const fine = k.has('ShiftLeft') || k.has('ShiftRight');
-    const cap = fine ? 0.4 : 1;
+    const cap = fine ? 0.15 : 1;
     if (dx || dy) {
       const m = Math.hypot(dx, dy);
       this.deskDir = { x: dx / m, y: dy / m };
       // ~2.4 s from standstill to full speed (speed scale is exponential, so the first second is fine control)
-      this.throttle = this.throttle > cap ? Math.max(cap, this.throttle - dt * 1.5) : Math.min(cap, this.throttle + dt * (fine ? 0.25 : 0.42));
-    } else this.throttle = Math.max(0, this.throttle - dt * 1.8);
+      // ~2.2 s from standstill to full speed, eased in and out
+      this.throttle = this.throttle > cap ? Math.max(cap, this.throttle - dt * 1.5) : Math.min(cap, this.throttle + dt * (fine ? 0.3 : 0.46));
+    } else this.throttle = Math.max(0, this.throttle - dt * 1.6);
+    // speed should rise evenly: target speed = smoothstep-ish curve of the throttle, converted
+    // back into the stick deflection the exponential speed scale expects
+    const lo = f.minSpeed, hi = f.maxSpeed, t = this.throttle;
+    const want = lo + (hi - lo) * (t * t * (3 - 2 * t) * 0.6 + t * 0.4);
+    const mag = t <= 0 ? 0 : Math.min(1, Math.log(Math.max(want, lo * 1.0001) / lo) / Math.log(hi / lo));
     // touch stick still works (e.g. iPad keyboard + touch)
     const jm = Math.hypot(this.joyVec.x, this.joyVec.y);
-    f.input.x = jm > 0.01 ? this.joyVec.x : this.deskDir.x * this.throttle;
-    f.input.y = jm > 0.01 ? this.joyVec.y : this.deskDir.y * this.throttle;
+    f.input.x = jm > 0.01 ? this.joyVec.x : this.deskDir.x * mag;
+    f.input.y = jm > 0.01 ? this.joyVec.y : this.deskDir.y * mag;
     f.input.v = (k.has('KeyE') ? 1 : 0) - (k.has('KeyQ') ? 1 : 0);
     f.input.boost = false;
     this.arrowLook(dt);

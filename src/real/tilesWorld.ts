@@ -38,6 +38,8 @@ const tint = new THREE.Color(1, 1, 1);
 
 interface Layer { src: TileSource; tiles: TilesRenderer; ready: boolean; error: string; triedFallback: boolean; }
 
+const NO_RAYCAST = () => { /* BVH not built yet */ };
+
 export class TilesWorld {
   readonly group = new THREE.Group();
   private layers: Layer[] = [];
@@ -48,6 +50,13 @@ export class TilesWorld {
    */
   static boost = false;
   private scouts: THREE.PerspectiveCamera[] = [];
+  private frameNo = 0;
+  /** tiles waiting for their collision BVH (newest = nearest fine tiles first) */
+  private bvhQueue: THREE.Mesh[] = [];
+  /** ms per frame for BVH building – keeps frames smooth while many tiles arrive */
+  bvhBudget = 2.5;
+  /** MacBook: tile detail is measured against the native Retina resolution, not the supersampled one */
+  detailRes: (() => [number, number]) | null = null;
   private ray = new THREE.Raycaster();
   private hits: THREE.Intersection[] = [];
   private v = new THREE.Vector3();
@@ -78,15 +87,15 @@ export class TilesWorld {
     // memory budget for streamed tiles: when it is full the renderer stops refining, so dense
     // cities ended up detailed only around the first area in view. Mobile Safari gets less.
     const GB = 2 ** 30, mobile = isIOS() || isTouchDevice();
-    tiles.lruCache.minBytesSize = (TilesWorld.boost ? 6 : mobile ? 0.35 : 0.6) * GB;
-    tiles.lruCache.maxBytesSize = (TilesWorld.boost ? 10 : mobile ? 0.6 : 1.1) * GB;
+    tiles.lruCache.minBytesSize = (TilesWorld.boost ? 5 : mobile ? 0.35 : 0.6) * GB;
+    tiles.lruCache.maxBytesSize = (TilesWorld.boost ? 8 : mobile ? 0.6 : 1.1) * GB;
     if (TilesWorld.boost) {
       const t = tiles as unknown as { downloadQueue: { maxJobsPerOrigin: number; maxJobs: number }; parseQueue: { maxJobs: number }; processNodeQueue: { maxJobs: number }; lruCache: { maxSize: number; minSize: number } };
       t.downloadQueue.maxJobsPerOrigin = 72; t.downloadQueue.maxJobs = 96;
-      t.parseQueue.maxJobs = 16;
-      t.processNodeQueue.maxJobs = 80;
+      t.parseQueue.maxJobs = 8;
+      t.processNodeQueue.maxJobs = 40;
       t.lruCache.maxSize = 30000; t.lruCache.minSize = 18000;
-      (tiles as unknown as { maxTilesProcessed: number }).maxTilesProcessed = 1200;
+      (tiles as unknown as { maxTilesProcessed: number }).maxTilesProcessed = 400;
     }
     tiles.lruCache.unloadPercent = 0.1;
     tiles.setCamera(this.camera);
@@ -130,7 +139,9 @@ export class TilesWorld {
       if (!m.isMesh) return;
       const g = m.geometry;
       if (style !== 'photo' && !g.attributes.normal) g.computeVertexNormals();
-      (g as unknown as { computeBoundsTree: () => void }).computeBoundsTree();
+      // collision BVH is built later in small time slices (see buildBvh); until then the tile is skipped by ray casts
+      m.raycast = NO_RAYCAST;
+      this.bvhQueue.push(m);
       if (style === 'neon') { m.material = neonFacadeMaterial(); return; }
       if (style === 'ground') { m.material = wetGroundMaterial(); m.receiveShadow = false; return; }
       for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as (THREE.MeshBasicMaterial | THREE.MeshStandardMaterial)[]) {
@@ -167,13 +178,31 @@ export class TilesWorld {
 
   update() {
     this.camera.updateMatrixWorld();
+    // scouts only take part every third frame (their traversal costs main-thread time)
+    const withScouts = this.scouts.length > 0 && this.frameNo++ % 3 === 0;
+    const res = this.detailRes?.();
     for (const l of this.layers) {
       l.tiles.setCamera(this.camera);
-      l.tiles.setResolutionFromRenderer(this.camera, this.renderer);
-      for (const s of this.scouts) { l.tiles.setCamera(s); l.tiles.setResolution(s, 1920, 1080); }
+      if (res) l.tiles.setResolution(this.camera, res[0], res[1]); else l.tiles.setResolutionFromRenderer(this.camera, this.renderer);
+      for (const s of this.scouts) { if (withScouts) { l.tiles.setCamera(s); l.tiles.setResolution(s, 1280, 720); } else l.tiles.deleteCamera(s); }
       l.tiles.update();
     }
+    this.buildBvh();
   }
+
+  private buildBvh() {
+    const t0 = performance.now();
+    while (this.bvhQueue.length && performance.now() - t0 < this.bvhBudget) {
+      const m = this.bvhQueue.pop()!;
+      const g = m.geometry as unknown as { computeBoundsTree: () => void; attributes: { position?: unknown } };
+      if (!m.parent || !g.attributes.position) continue; // unloaded meanwhile
+      g.computeBoundsTree();
+      delete (m as unknown as { raycast?: unknown }).raycast; // back to the (accelerated) prototype raycast
+    }
+  }
+
+  /** ray tests during loading: wait until the nearby tiles have their BVH */
+  get bvhPending() { return this.bvhQueue.length; }
 
   /** loaded tiles, cache bytes and tiles still in flight (preload status) */
   loadStats() {

@@ -48,7 +48,7 @@ const MAC = params.get('device') === 'mac' || (params.get('device') !== 'std' &&
 const DESK = MAC || !isTouchDevice();
 let qualityName: QualityName = MAC && !params.get('quality') ? 'ultra' : autoQuality();
 // supersampling: up to 1.5× above the Retina resolution, never below native
-const macQ = (q: QualitySettings): QualitySettings => (MAC && q.name === 'ultra' ? { ...q, maxPixelRatio: Math.max(2, window.devicePixelRatio) * 1.5, minPixelRatio: Math.max(2, window.devicePixelRatio), viewRadius: 9000 } : q);
+const macQ = (q: QualitySettings): QualitySettings => (MAC && q.name === 'ultra' ? { ...q, maxPixelRatio: Math.max(2, window.devicePixelRatio) * 1.25, minPixelRatio: Math.max(2, window.devicePixelRatio), viewRadius: 9000 } : q);
 let Q: QualitySettings = macQ(QUALITY[qualityName]);
 let preset: PresetName = (params.get('preset') as PresetName) || (cityFromEnv(params.get('city'))?.preset as PresetName | undefined) || 'golden';
 /** City-Tour: Challenge+ through 14 real cities, ship / ICE interludes in between (?mode=city&world=N) */
@@ -100,7 +100,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 setAnisotropy(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
-let pixelRatio = MAC ? Math.max(2, window.devicePixelRatio) * 1.25 : Math.min(window.devicePixelRatio, Q.maxPixelRatio);
+let pixelRatio = MAC ? Math.max(2, window.devicePixelRatio) : Math.min(window.devicePixelRatio, Q.maxPixelRatio);
 renderer.setPixelRatio(pixelRatio);
 
 const scene = new THREE.Scene();
@@ -308,12 +308,12 @@ async function prepareWorld(w: number, progress?: (f: number) => void, carry = f
 let scoutAcc = 1;
 function macScouts(dt: number) {
   scoutAcc += dt;
-  if (scoutAcc < 0.35 || !tw || !challenge) return;
+  if (scoutAcc < 0.5 || !tw || !challenge) return;
   scoutAcc = 0;
   const views: { from: THREE.Vector3; to: THREE.Vector3 }[] = [];
   const me = new THREE.Vector3(camera.position.x + origin.x, camera.position.y, camera.position.z + origin.z);
-  // the next three gates, seen on the approach
-  for (let k = challenge.current; k < Math.min(challenge.gates.length, challenge.current + 3); k++) {
+  // the next two gates, seen on the approach
+  for (let k = challenge.current; k < Math.min(challenge.gates.length, challenge.current + 2); k++) {
     const g = challenge.gates[k];
     const to = new THREE.Vector3(g.x, g.y, g.z);
     views.push({ from: to.clone().add(new THREE.Vector3(-g.nx * 450, 140, -g.nz * 450)), to });
@@ -321,8 +321,6 @@ function macScouts(dt: number) {
   // halfway to the next gate, looking ahead
   const g0 = challenge.gates[challenge.current];
   if (g0) { const mid = me.clone().lerp(new THREE.Vector3(g0.x, g0.y, g0.z), 0.5); views.push({ from: mid, to: new THREE.Vector3(g0.x, g0.y, g0.z) }); }
-  // all around me: turning never shows unloaded blocks
-  for (let a = 0; a < 4; a++) views.push({ from: me.clone(), to: me.clone().add(new THREE.Vector3(Math.sin(a * Math.PI / 2) * 1000, -120, Math.cos(a * Math.PI / 2) * 1000)) });
   tw.setScouts(views);
   // preload status on the start card
   const el = document.getElementById('gpreload');
@@ -448,9 +446,9 @@ function applyQuality(q: QualityName) {
   ground.setSize(Q.viewRadius * 4.4);
   traffic.setCapacity(Q.vehicles);
   camera.far = REAL ? (MAC ? 70000 : 30000) : Q.viewRadius * 2.8;
-  if (REAL) { env.setShadows(false, 1024); tw?.setErrorTarget(MAC && q === 'ultra' ? 2 : { performance: 32, balanced: 20, high: 12, ultra: 7 }[q]); }
+  if (REAL) { env.setShadows(false, 1024); tw?.setErrorTarget(MAC && q === 'ultra' ? 2.5 : { performance: 32, balanced: 20, high: 12, ultra: 7 }[q]); }
   camera.updateProjectionMatrix();
-  pixelRatio = MAC && q === 'ultra' ? Math.max(2, window.devicePixelRatio) * 1.25 : Math.min(window.devicePixelRatio, Q.maxPixelRatio);
+  pixelRatio = MAC && q === 'ultra' ? Math.max(2, window.devicePixelRatio) : Math.min(window.devicePixelRatio, Q.maxPixelRatio);
   renderer.setPixelRatio(pixelRatio);
   ui.setQuality(q);
 }
@@ -720,6 +718,8 @@ async function bootReal() {
     ui.loading(0.1, 'Verbinde mit 3D-Kacheln');
     TilesWorld.boost = MAC;
     tw = new TilesWorld(renderer, camera, city0, sourcesFor(auth));
+    if (MAC) { const dpr = Math.max(2, window.devicePixelRatio); tw.detailRes = () => [window.innerWidth * dpr, window.innerHeight * dpr]; }
+    tw.bvhBudget = 12; // loading screen: build collision data fast; in flight it gets small time slices
     scene.add(tw.group);
     applyQuality(qualityName);
     // warm up: stream until the root tileset is there
@@ -758,6 +758,7 @@ async function bootReal() {
     ui.loading(0.9, 'Finale wird aufgebaut');
     await setupChallenge();
     if (simActive) { ui.loaded(); while (simActive) { if (MAC) macScouts(1); tw!.update(); await new Promise((r) => requestAnimationFrame(r)); } }
+    tw!.bvhBudget = MAC ? 3 : 2.5;
     const run = takeRun();
     if (run && challenge) { baseSeed = run.baseSeed; challenge.importRun(run); }
     ui.loading(1, 'Finale über dem Victoria Harbour');
