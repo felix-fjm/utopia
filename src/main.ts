@@ -28,6 +28,7 @@ import { CITIES } from './real/cities';
 import { proceduralWorld } from './game/cityWorld';
 import { Morph, MorphMode, MorphWorld, MorphConfig, carMaxFromSlider, jumpHeight } from './game/morph';
 import { cityFromEnv } from './real/cities';
+import { KatasterWorld } from './kataster/katasterWorld';
 import { TilesWorld, TileSource, TilesAuth } from './real/tilesWorld';
 import { NeonSigns } from './real/neonSigns';
 import { storedAuth, askAuth, forgetAuth } from './real/auth';
@@ -76,9 +77,11 @@ const HK_FINAL = CH2 && !TOURMODE && cityFromEnv(params.get('city'))?.id === 'ho
 const REAL = CHALLENGE ? (TOURMODE ? CITIES[TOURS[TOUR_W].cityId] : HK_FINAL ? cityFromEnv('hongkong') : null) : cityFromEnv(params.get('city'));
 /** an interlude (ship / ICE) is on screen: the game's own rendering pauses */
 let simActive = false;
+/** Frankfurt from the official cadastre (ALKIS parcels + building heights) instead of Google tiles: ?city=frankfurt&source=kataster */
+const KATASTER = !CHALLENGE && REAL?.id === 'frankfurt' && params.get('source') === 'kataster';
 const MORPH = !CHALLENGE && (!!REAL || import.meta.env.VITE_GAME === 'morph' || params.get('mode') === 'morph');
 let morph: Morph | null = null;
-if (MORPH) document.title = REAL ? `UTOPIA Verwandlung – ${REAL.name}` : 'UTOPIA Verwandlung – Auto & Frosch';
+if (MORPH) document.title = KATASTER ? 'UTOPIA Frankfurt · Kataster-Stadt' : REAL ? `UTOPIA Verwandlung – ${REAL.name}` : 'UTOPIA Verwandlung – Auto & Frosch';
 let tw: TilesWorld | null = null;
 let signs: NeonSigns | null = null;
 let osm: OsmIndex | null = null;
@@ -456,7 +459,7 @@ function applyQuality(q: QualityName) {
   ground.setSize(Q.viewRadius * 4.4);
   traffic.setCapacity(Q.vehicles);
   camera.far = REAL ? (MAC ? 70000 : 30000) : Q.viewRadius * 2.8;
-  if (REAL) { env.setShadows(false, 1024); tw?.setErrorTarget(MAC && q === 'ultra' ? 2.5 : { performance: 32, balanced: 20, high: 12, ultra: 7 }[q]); }
+  if (REAL && !KATASTER) { env.setShadows(false, 1024); tw?.setErrorTarget(MAC && q === 'ultra' ? 2.5 : { performance: 32, balanced: 20, high: 12, ultra: 7 }[q]); }
   camera.updateProjectionMatrix();
   pixelRatio = MAC && q === 'ultra' ? Math.max(2, window.devicePixelRatio) : Math.min(window.devicePixelRatio, Q.maxPixelRatio);
   renderer.setPixelRatio(pixelRatio);
@@ -676,6 +679,35 @@ async function boot() {
   requestAnimationFrame(frame);
 }
 
+async function bootKataster(city0: NonNullable<typeof REAL>) {
+  ui.setBadge('Frankfurt · Kataster (ALKIS Hessen)', true);
+  document.getElementById('b-city')!.style.display = 'none';
+  const attr = document.createElement('div');
+  attr.id = 'attr';
+  attr.style.cssText = 'position:absolute;left:calc(var(--sal) + 14px);bottom:calc(var(--sab) + 4px);font:500 9px -apple-system,sans-serif;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000;pointer-events:none;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+  ui.root.appendChild(attr);
+  ui.els.attr = attr;
+  ui.els.assetnote.textContent = 'Stadt aus dem Liegenschaftskataster: Flurstücke, Nutzung und Gebäudegrundrisse © Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG), dl-de/zero-2-0 (ALKIS vereinfacht). Gebäudehöhen aus ALKIS-Geschosszahlen, OSM-Höhen und Schätzungen; Bäume, Straßen & Höhen: © OpenStreetMap-Mitwirkende (ODbL). Kein Google.';
+  const kw = new KatasterWorld(params.get('kataster') ?? './data/ffm/kataster.json', (f, m) => ui.loading(0.05 + f * 0.8, m));
+  tw = kw as unknown as TilesWorld;
+  scene.add(kw.group);
+  applyQuality(qualityName);
+  while (!kw.ready && !kw.error) await new Promise((r) => setTimeout(r, 60));
+  if (kw.error) { ui.loading(0, `Fehler: ${kw.error}`); return; }
+  applyPreset(preset);
+  const osmP = fetchOsm(city0.lat, city0.lon, 3000, params.get('osm') ?? undefined)
+    .then((ways) => { osm = new OsmIndex(ways, (la, lo) => { const v = tw!.toLocal(la, lo); return [v.x, v.z]; }, seed, city0.leftHandTraffic); })
+    .catch((e) => { console.warn('OSM failed', e); osmFailed = true; });
+  realStart();
+  ui.loading(0.9, 'Straßen (OpenStreetMap)');
+  await Promise.race([osmP, new Promise((r) => setTimeout(r, 10000))]);
+  if (osmFailed) osm = null;
+  ui.loading(1, isTouchDevice() ? 'Links: fliegen · Rechts: blicken' : 'WASD fliegen · Maus ziehen: blicken');
+  setTimeout(() => ui.loaded(), 350);
+  last = performance.now();
+  requestAnimationFrame(frame);
+}
+
 async function bootReal() {
   const city0 = REAL!;
   // City-Tour: the leg from the previous city plays while this city streams in
@@ -683,6 +715,7 @@ async function bootReal() {
     void playLeg(TOUR_W - 1);
     try { const u = new URL(location.href); u.searchParams.delete('voyage'); history.replaceState(null, '', u); } catch { /* */ }
   }
+  if (KATASTER) { await bootKataster(city0); return; }
   const plateau = city0.kind === 'plateau';
   ui.setBadge(plateau ? `PLATEAU 3D · ${city0.name}` : `Google Photorealistic 3D · ${city0.name}`, true);
   document.getElementById('b-city')!.style.display = 'none';
@@ -795,5 +828,5 @@ boot();
   get seed() { return seed; },
   get quality() { return qualityName; },
   get pixelRatio() { return pixelRatio; },
-  perf,
+  perf, applyPreset: (p: PresetName) => applyPreset(p),
 };
