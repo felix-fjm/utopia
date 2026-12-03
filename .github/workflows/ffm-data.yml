@@ -2,26 +2,23 @@ name: Frankfurt data
 on:
   workflow_dispatch:
     inputs:
-      task: { description: 'probe | build', default: 'probe', required: false }
+      task: { description: 'script name in tools/ffm (probe, probe2, build, …)', default: 'probe', required: false }
 permissions:
   contents: write
 jobs:
   data:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
-      - if: ${{ inputs.task == 'probe' }}
-        run: node tools/ffm/probe.mjs
-      - if: ${{ inputs.task == 'build' }}
-        run: node tools/ffm/build.mjs
+      - run: node tools/ffm/${{ inputs.task }}.mjs
       # results go to a side branch (artifact storage is not reachable from the dev sandbox)
       - name: publish results branch
         run: |
-          OUT=$([ "${{ inputs.task }}" = build ] && echo ffm-out || echo probe-out)
+          OUT=$([ -d ffm-out ] && echo ffm-out || echo probe-out)
           git config user.name "utopia-bot"; git config user.email "bot@users.noreply.github.com"
           mkdir -p /tmp/pub && cp -r $OUT/. /tmp/pub/
           git checkout --orphan ffm-${{ inputs.task }}
