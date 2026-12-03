@@ -46,6 +46,13 @@ if (!Number.isFinite(seed)) seed = 1337;
 let baseSeed = seed;
 /** MacBook Pro edition (?device=mac): keyboard flight, full Retina resolution, maximum tile detail + preloading */
 const MAC = params.get('device') === 'mac' || (params.get('device') !== 'std' && !isTouchDevice() && /Macintosh/.test(navigator.userAgent) && (navigator.hardwareConcurrency ?? 0) >= 10);
+// a newer version is online → reload past the browser cache (GitHub Pages caches the page ~10 min)
+if (location.protocol.startsWith('http') && !params.has('capture')) {
+  fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((v: { id?: string } | null) => {
+    if (!v?.id || v.id === __BUILD_ID__ || params.get('v') === v.id) return;
+    const u = new URL(location.href); u.searchParams.set('v', v.id); location.replace(u.toString());
+  }).catch(() => { /* offline */ });
+}
 /** "Extended" photoreal edition (?fx=photo): surface-aware shading of the Google tiles + photo post chain */
 const FX = params.get('fx') === 'photo';
 /** keyboard flight (WASD stick, arrows look) on any computer without touch screen */
@@ -241,7 +248,7 @@ const input = new InputController(document.getElementById('touch')!, ui.els.joy,
     if (code === 'KeyG') { flight.collisions = !flight.collisions; ui.setToggle('collisions', flight.collisions); }
     if (code === 'KeyF' || code === 'Backquote') { devOn = !devOn; ui.setToggle('dev', devOn); }
     if (code === 'KeyI') ui.setToggle('immersive', !ui.root.classList.contains('immersive'));
-    if (code === 'KeyX' && photo) { photo.on = !photo.on; const t = document.getElementById('gtoast'); if (t) { t.innerHTML = photo.on ? '📸 Photoreal an' : 'Photoreal aus (Original-Google-Daten)'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1400); } }
+    if (code === 'KeyX' && photo) { photo.on = !photo.on; ui.setBadge(`Google Photorealistic 3D · ${REAL?.name ?? ''}${photo.on ? ' · 📸 Photoreal' : ' · Original'}`, true); const t = document.getElementById('gtoast'); if (t) { t.innerHTML = photo.on ? '📸 Photoreal an' : 'Photoreal aus (Original-Google-Daten)'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1400); } }
     // desktop: Enter presses the main button of the visible start / world / result card
     if (code === 'Enter' && challenge) {
       for (const [ov, btn] of [['gstart', 'gstartbtn'], ['gnext', 'gnextbtn'], ['gwin', 'gagain']]) {
@@ -310,6 +317,23 @@ async function prepareWorld(w: number, progress?: (f: number) => void, carry = f
   const gates = await rb.build(progress);
   const s = startPose(seed);
   return { gates, start: { x: s.x, y: s.y, z: s.z, yaw: s.yaw }, route: rb };
+}
+
+/** photoreal water: sea level = the lowest surface found around the pilot (Google heights are ellipsoidal) */
+let probeAcc = 0, waterSet = false;
+function waterProbe(dt: number) {
+  probeAcc += dt;
+  if (probeAcc < 1 || !tw) return;
+  probeAcc = 0;
+  const x = camera.position.x + origin.x, z = camera.position.z + origin.z;
+  let lo = Infinity;
+  for (let k = 0; k < 9; k++) {
+    const a = k * 0.7, r = k === 0 ? 0 : 250 + k * 160;
+    const y = tw.groundAt(x + Math.cos(a) * r, z + Math.sin(a) * r, 4000);
+    if (y !== null && y < lo) lo = y;
+  }
+  if (!isFinite(lo)) return;
+  if (!waterSet || lo < fxUniforms.uFxWater.value) { fxUniforms.uFxWater.value = lo; waterSet = true; }
 }
 
 /** MacBook edition: preload the tiles around the next two gates (and around the start while a voyage plays) */
@@ -542,7 +566,7 @@ function frame(now: number) {
     duel?.update(dt, origin.x, origin.z);
   }
   env.update(camera);
-  if (photo) photo.render(dt); else renderer.render(scene, camera);
+  if (photo) { waterProbe(dt); photo.render(dt); } else renderer.render(scene, camera);
   adapt(ms, now);
 
   if (now - hudT > 150) {
@@ -686,7 +710,7 @@ async function bootReal() {
     try { const u = new URL(location.href); u.searchParams.delete('voyage'); history.replaceState(null, '', u); } catch { /* */ }
   }
   const plateau = city0.kind === 'plateau';
-  ui.setBadge(plateau ? `PLATEAU 3D · ${city0.name}` : `Google Photorealistic 3D · ${city0.name}`, true);
+  ui.setBadge(plateau ? `PLATEAU 3D · ${city0.name}` : `Google Photorealistic 3D · ${city0.name}${FX ? ' · 📸 Photoreal' : ''}`, true);
   document.getElementById('b-city')!.style.display = 'none';
   // city switcher in the settings
   const row = document.createElement('div');

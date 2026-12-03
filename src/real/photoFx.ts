@@ -50,7 +50,7 @@ if (uFxOn > 0.5) {
   // unsharp mask in texture space (one texel ring at the current footprint)
   vec2 du = dFdx(vMapUv), dv = dFdy(vMapUv);
   vec3 bl = (texture2D(map, vMapUv + du).rgb + texture2D(map, vMapUv - du).rgb + texture2D(map, vMapUv + dv).rgb + texture2D(map, vMapUv - dv).rgb) * 0.25;
-  c = max(c + (c - bl * diffuse) * 0.5, 0.0);
+  c = max(c + (c - bl * diffuse) * 0.7, 0.0);
   vec3 V = normalize(cameraPosition - vFxPos);
   vec3 N = normalize(cross(dFdx(vFxPos), dFdy(vFxPos)));
   if (dot(N, V) < 0.0) N = -N;
@@ -67,7 +67,7 @@ if (uFxOn > 0.5) {
   float glass = smoothstep(0.07, 0.03, lum) * smoothstep(0.0, 0.015, c.b - c.g) * smoothstep(0.0, 0.01, c.b - c.r) * vert * (1.0 - low);
   // gentle relighting from the real geometry (the photos already carry their own light)
   float ndl = max(dot(N, uSunDir), 0.0);
-  c *= mix(1.0, 0.86 + 0.32 * ndl, 0.5 * (1.0 - water));
+  c *= mix(1.0, 0.82 + 0.4 * ndl, 0.65 * (1.0 - water));
   // vegetation: leaf-scale detail, canopy depth, a little wind
   if (veg > 0.01) {
     vec3 vc;

@@ -13,6 +13,9 @@ const env = await page.evaluate(() => { const u = window.__utopia; let patched =
 check('Extended-Edition aktiv (Titel, Foto-Nachbearbeitung)', /Extended/.test(env.title) && env.photo && env.tm === 0, JSON.stringify({ title: env.title, tm: env.tm }));
 check('Alle Google-Kacheln mit Photoreal-Oberflächen', env.mats > 0 && env.patched === env.mats, `${env.patched}/${env.mats}`);
 check('Taste X im Hinweis', /X Photoreal/.test(env.hint));
+const badge = await page.evaluate(() => document.getElementById('badge')?.textContent ?? document.querySelector('.badge')?.textContent ?? '');
+check('Anzeige „Photoreal“ oben sichtbar', /Photoreal/.test(badge), badge);
+check('Kein Neuladen durch Versionsprüfung (aktuelle Version)', !/[?&]v=/.test(page.url()), page.url().replace(/^.*\?/, '?'));
 await page.evaluate(() => { document.getElementById('gstart').classList.remove('show'); const u = window.__utopia; u.flight.collisions = false; u.flight.paused = true; u.origin.x = 0; u.origin.z = 0; u.flight.setPose(-80, 45, 430, 0.25, -0.16); });
 await page.waitForTimeout(5000);
 const shot = async () => PNG.sync.read(await page.screenshot({ clip: { x: 0, y: 380, width: 1280, height: 300 } }));
@@ -24,6 +27,7 @@ const lum = (a) => { let s = 0; for (let i = 0; i < a.data.length; i += 4) s += 
 check('Wasser sieht mit Photoreal anders aus (Himmelsspiegelung)', diff(on1, off1) > 8 && lum(on1) > lum(off1), `Unterschied ${diff(on1, off1).toFixed(1)}, Helligkeit ${lum(off1).toFixed(0)} → ${lum(on1).toFixed(0)}`);
 check('Wasser bewegt sich (Wellen), Original steht still', diff(on1, on2) > 0.4 && diff(off1, off2) < 0.4, `bewegt ${diff(on1, on2).toFixed(2)} vs. ${diff(off1, off2).toFixed(2)}`);
 // interlude still renders with its own tone mapping
+const wl = await page.evaluate(() => window.__utopia.tw && (window.__fxw = 1));
 check('Keine Fehler', errors.length === 0, errors.join(' | '));
 await browser.close();
 console.log(`\n${res.filter(Boolean).length}/${res.length} bestanden`);
