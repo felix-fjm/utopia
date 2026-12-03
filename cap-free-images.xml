@@ -1,0 +1,972 @@
+https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities
+
+<?xml version='1.0' encoding="UTF-8" standalone="no" ?>
+<WMS_Capabilities version="1.3.0"  xmlns="http://www.opengis.net/wms"   xmlns:sld="http://www.opengis.net/sld"   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"   xmlns:ms="http://mapserver.gis.umn.edu/mapserver"   xmlns:inspire_common="http://inspire.ec.europa.eu/schemas/common/1.0"   xmlns:inspire_vs="http://inspire.ec.europa.eu/schemas/inspire_vs/1.0"   xsi:schemaLocation="http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd  http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/sld_capabilities.xsd  http://inspire.ec.europa.eu/schemas/inspire_vs/1.0  http://inspire.ec.europa.eu/schemas/inspire_vs/1.0/inspire_vs.xsd http://mapserver.gis.umn.edu/mapserver https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;service=WMS&amp;version=1.3.0&amp;request=GetSchemaExtension">
+
+<!-- MapServer version 7.6.3 OUTPUT=PNG OUTPUT=JPEG SUPPORTS=PROJ SUPPORTS=AGG SUPPORTS=FREETYPE SUPPORTS=ICONV SUPPORTS=WMS_SERVER SUPPORTS=WMS_CLIENT SUPPORTS=WFS_SERVER SUPPORTS=WFS_CLIENT SUPPORTS=WCS_SERVER SUPPORTS=POINT_Z_M INPUT=JPEG INPUT=ORACLESPATIAL INPUT=OGR INPUT=GDAL INPUT=SHAPEFILE -->
+
+<Service>
+  <Name>WMS</Name>
+  <Title>WMS HE DOP</Title>
+  <Abstract>Geobasisdaten © Hessische Verwaltung für Bodenmanagement und Geoinformation: Digitale Orthophotos</Abstract>
+  <KeywordList>
+      <Keyword>WMS</Keyword>
+      <Keyword>WMS_HE_DOP</Keyword>
+      <Keyword>Geobasisdaten</Keyword>
+      <Keyword>ATKIS DOP</Keyword>
+      <Keyword>DOP</Keyword>
+      <Keyword>Digitales Orthophoto</Keyword>
+      <Keyword>entzerrtes Luftbild</Keyword>
+      <Keyword>HE</Keyword>
+      <Keyword>Hessen</Keyword>
+      <Keyword>GDI-Hessen</Keyword>
+      <Keyword>AdV</Keyword>
+      <Keyword>AdV-OWS-Basisprofil</Keyword>
+      <Keyword>AdV-WMS-Profil 5.0.0</Keyword>
+      <Keyword>infoMapAccessService</Keyword>
+  </KeywordList>
+  <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/>
+  <ContactInformation>
+    <ContactPersonPrimary>
+      <ContactPerson>Angela Pfisterer</ContactPerson>
+      <ContactOrganization>Hessisches Landesamt für Bodenmanagement und Geoinformation</ContactOrganization>
+    </ContactPersonPrimary>
+      <ContactPosition>Sachbearbeiterin</ContactPosition>
+    <ContactAddress>
+        <AddressType>postalisch</AddressType>
+        <Address>Schaperstrasse 16</Address>
+        <City>Wiesbaden</City>
+        <StateOrProvince>DE-HE</StateOrProvince>
+        <PostCode>65195</PostCode>
+        <Country>DE</Country>
+    </ContactAddress>
+      <ContactVoiceTelephone>0049(0)611 535 5480</ContactVoiceTelephone>
+      <ContactFacsimileTelephone>0049(0)611 535 5309</ContactFacsimileTelephone>
+  <ContactElectronicMailAddress>Angela.Pfisterer@hvbg.hessen.de</ContactElectronicMailAddress>
+  </ContactInformation>
+  <Fees>Der automatisierte Abruf und die Nutzung der Geobasisdaten und der zugehörigen Metadaten sind kostenfrei. (§ 24 Hessisches Vermessungs- und Geoinformationsgesetz - HVGG)</Fees>
+  <AccessConstraints>Jede Nutzung der Geobasisdaten und zugehörigen Metadaten ist ohne Einschränkung oder Bedingung erlaubt. Die bereitgestellten Geobasisdaten und Metadaten dürfen für die kommerzielle und nicht kommerzielle Nutzung insbesondere 1. vervielfältigt, ausgedruckt, präsentiert, verändert, bearbeitet sowie an Dritte übermittelt werden, 2. mit eigenen Daten und Daten anderer zusammengeführt und zu selbstständigen neuen Datensätzen verbunden werden, 3. in interne und externe Geschäftsprozesse, Produkte und Anwendungen in öffentlichen und nicht öffentlichen elektronischen Netzwerken eingebunden werden. Wird bei der Nutzung der Geobasisdaten oder deren Metadaten ein Quellenvermerk beigegeben, ist in diesem auf Veränderungen, Bearbeitungen, neue Gestaltungen oder sonstige Abwandlungen der Daten oder Metadaten hinzuweisen. (§ 18 Hessisches Vermessungs- und Geoinformationsgesetz – HVGG).</AccessConstraints>
+  <MaxWidth>3000</MaxWidth>
+  <MaxHeight>3000</MaxHeight>
+</Service>
+
+<Capability>
+  <Request>
+    <GetCapabilities>
+      <Format>text/xml</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </GetCapabilities>
+    <GetMap>
+      <Format>image/jpeg</Format>
+      <Format>image/png</Format>
+      <Format>image/png; mode=8bit</Format>
+      <Format>image/vnd.jpeg-png</Format>
+      <Format>image/vnd.jpeg-png8</Format>
+      <Format>image/tiff</Format>
+      <Format>application/json</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </GetMap>
+    <GetFeatureInfo>
+      <Format>text/html</Format>
+      <Format>application/vnd.ogc.gml</Format>
+      <Format>text/plain</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </GetFeatureInfo>
+    <sld:DescribeLayer>
+      <Format>text/xml</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </sld:DescribeLayer>
+    <sld:GetLegendGraphic>
+      <Format>image/jpeg</Format>
+      <Format>image/png; mode=8bit</Format>
+      <Format>image/png</Format>
+      <Format>image/vnd.jpeg-png</Format>
+      <Format>image/vnd.jpeg-png8</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </sld:GetLegendGraphic>
+    <ms:GetStyles>
+      <Format>text/xml</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </ms:GetStyles>
+  </Request>
+  <Exception>
+    <Format>XML</Format>
+    <Format>INIMAGE</Format>
+    <Format>BLANK</Format>
+  </Exception>
+  <sld:UserDefinedSymbolization SupportSLD="1" UserLayer="0" UserStyle="1" RemoteWFS="0" InlineFeature="0" RemoteWCS="0"/>
+  <inspire_vs:ExtendedCapabilities>
+    <inspire_common:MetadataUrl xsi:type="inspire_common:resourceLocatorType">
+      <inspire_common:URL>http://gdk.geoportal.hessen.de/pycsw/csw.py?Request=GetRecordById&amp;version=2.0.2&amp;Service=CSW&amp;OutputSchema=http://www.isotc211.org/2005/gmd&amp;ElementSetName=full&amp;ID=cca84ddc-dda9-4987-a6d4-4f9ecf783577</inspire_common:URL>
+      <inspire_common:MediaType>application/vnd.ogc.csw.GetRecordByIdResponse_xml</inspire_common:MediaType>
+    </inspire_common:MetadataUrl>
+    <inspire_common:SupportedLanguages>
+      <inspire_common:DefaultLanguage><inspire_common:Language>ger</inspire_common:Language></inspire_common:DefaultLanguage>
+    </inspire_common:SupportedLanguages>
+    <inspire_common:ResponseLanguage><inspire_common:Language>ger</inspire_common:Language></inspire_common:ResponseLanguage>
+  </inspire_vs:ExtendedCapabilities>
+  <Layer queryable="1">
+    <Name>wms_he_dop</Name>
+    <Title>WMS HE DOP</Title>
+    <Abstract>Geobasisdaten © Hessische Verwaltung für Bodenmanagement und Geoinformation: Digitale Orthophotos</Abstract>
+    <KeywordList>
+        <Keyword>WMS</Keyword>
+        <Keyword>WMS_HE_DOP</Keyword>
+        <Keyword>Geobasisdaten</Keyword>
+        <Keyword>ATKIS DOP</Keyword>
+        <Keyword>DOP</Keyword>
+        <Keyword>Digitales Orthophoto</Keyword>
+        <Keyword>entzerrtes Luftbild</Keyword>
+        <Keyword>HE</Keyword>
+        <Keyword>Hessen</Keyword>
+        <Keyword>GDI-Hessen</Keyword>
+        <Keyword>AdV</Keyword>
+        <Keyword>AdV-OWS-Basisprofil</Keyword>
+        <Keyword>AdV-WMS-Profil 5.0.0</Keyword>
+        <Keyword>infoMapAccessService</Keyword>
+    </KeywordList>
+    <CRS>EPSG:25832</CRS>
+    <CRS>EPSG:25833</CRS>
+    <CRS>EPSG:31467</CRS>
+    <CRS>EPSG:31466</CRS>
+    <CRS>EPSG:31468</CRS>
+    <CRS>EPSG:31469</CRS>
+    <CRS>EPSG:4326</CRS>
+    <CRS>EPSG:4258</CRS>
+    <CRS>EPSG:900913</CRS>
+    <CRS>EPSG:3857</CRS>
+    <CRS>EPSG:3038</CRS>
+    <CRS>EPSG:3039</CRS>
+    <CRS>EPSG:3040</CRS>
+    <CRS>EPSG:3041</CRS>
+    <CRS>EPSG:3042</CRS>
+    <CRS>EPSG:3043</CRS>
+    <CRS>EPSG:3044</CRS>
+    <CRS>EPSG:3045</CRS>
+    <CRS>EPSG:3046</CRS>
+    <CRS>EPSG:3047</CRS>
+    <EX_GeographicBoundingBox>
+        <westBoundLongitude>7.41867</westBoundLongitude>
+        <eastBoundLongitude>10.5</eastBoundLongitude>
+        <southBoundLatitude>49.25</southBoundLatitude>
+        <northBoundLatitude>51.7596</northBoundLatitude>
+    </EX_GeographicBoundingBox>
+    <BoundingBox CRS="EPSG:25832"
+                minx="390838" miny="5.45633e+06" maxx="603546" maxy="5.7343e+06" />
+    <BoundingBox CRS="EPSG:25833"
+                minx="-45585.6" miny="5.46544e+06" maxx="189429" maxy="5.76036e+06" />
+    <BoundingBox CRS="EPSG:31467"
+                minx="5.45807e+06" miny="3.39087e+06" maxx="5.73615e+06" maxy="3.60366e+06" />
+    <BoundingBox CRS="EPSG:31466"
+                minx="5.45808e+06" miny="2.59802e+06" maxx="5.74468e+06" maxy="2.822e+06" />
+    <BoundingBox CRS="EPSG:31468"
+                minx="5.45829e+06" miny="4.17253e+06" maxx="5.7449e+06" maxy="4.39652e+06" />
+    <BoundingBox CRS="EPSG:31469"
+                minx="5.46718e+06" miny="4.95433e+06" maxx="5.76221e+06" maxy="5.18944e+06" />
+    <BoundingBox CRS="EPSG:4326"
+                minx="49.25" miny="7.41867" maxx="51.7596" maxy="10.5" />
+    <BoundingBox CRS="EPSG:4258"
+                minx="49.25" miny="7.41867" maxx="51.7596" maxy="10.5" />
+    <BoundingBox CRS="EPSG:900913"
+                minx="825843" miny="6.31739e+06" maxx="1.16886e+06" maxy="6.75677e+06" />
+    <BoundingBox CRS="EPSG:3857"
+                minx="825843" miny="6.31739e+06" maxx="1.16886e+06" maxy="6.75677e+06" />
+    <BoundingBox CRS="EPSG:3038"
+                minx="6.05422e+06" miny="2.83439e+06" maxx="6.42774e+06" maxy="3.18102e+06" />
+    <BoundingBox CRS="EPSG:3039"
+                minx="5.85843e+06" miny="2.43994e+06" maxx="6.21751e+06" maxy="2.76421e+06" />
+    <BoundingBox CRS="EPSG:3040"
+                minx="5.70367e+06" miny="2.0375e+06" maxx="6.04734e+06" maxy="2.33926e+06" />
+    <BoundingBox CRS="EPSG:3041"
+                minx="5.58764e+06" miny="1.62964e+06" maxx="5.91537e+06" maxy="1.90901e+06" />
+    <BoundingBox CRS="EPSG:3042"
+                minx="5.50852e+06" miny="1.2183e+06" maxx="5.81997e+06" maxy="1.47545e+06" />
+    <BoundingBox CRS="EPSG:3043"
+                minx="5.465e+06" miny="804968" maxx="5.75989e+06" maxy="1.03997e+06" />
+    <BoundingBox CRS="EPSG:3044"
+                minx="5.45633e+06" miny="390838" maxx="5.7343e+06" maxy="603546" />
+    <BoundingBox CRS="EPSG:3045"
+                minx="5.46544e+06" miny="-45585.6" maxx="5.76036e+06" maxy="189429" />
+    <BoundingBox CRS="EPSG:3046"
+                minx="5.50942e+06" miny="-481059" maxx="5.82091e+06" maxy="-223874" />
+    <BoundingBox CRS="EPSG:3047"
+                minx="5.58901e+06" miny="-914595" maxx="5.91679e+06" maxy="-635164" />
+    <Style>
+       <Name>inspire_common:DEFAULT</Name>
+       <Title>WMS HE DOP</Title>
+       <LegendURL width="164" height="330">
+          <Format>image/png</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=wms_he_dop&amp;format=image/png&amp;STYLE=inspire_common:DEFAULT"/>
+       </LegendURL>
+    </Style>
+    <Layer queryable="0" opaque="0" cascaded="0">
+        <Name>he_dop20_rgb</Name>
+        <Title>DOP20 rgb</Title>
+        <Abstract>DOP20 rgb</Abstract>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.69883</westBoundLongitude>
+            <eastBoundLongitude>10.2723</eastBoundLongitude>
+            <southBoundLatitude>49.3761</southBoundLatitude>
+            <northBoundLatitude>51.667</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:25832"
+                    minx="410000" miny="5.47e+06" maxx="588000" maxy="5.724e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-25328" miny="5.48032e+06" maxx="173072" maxy="5.74848e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.47175e+06" miny="3.41004e+06" maxx="5.72585e+06" maxy="3.58811e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.4725e+06" miny="2.61759e+06" maxx="5.73374e+06" maxy="2.8059e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.47258e+06" miny="4.19225e+06" maxx="5.73381e+06" maxy="4.38056e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.48207e+06" miny="4.9746e+06" maxx="5.75033e+06" maxy="5.17308e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.2723" />
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.2723" />
+        <BoundingBox CRS="EPSG:900913"
+                    minx="857030" miny="6.33891e+06" maxx="1.1435e+06" maxy="6.74013e+06" />
+        <BoundingBox CRS="EPSG:3857"
+                    minx="857030" miny="6.33891e+06" maxx="1.1435e+06" maxy="6.74013e+06" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.07703e+06" miny="2.85762e+06" maxx="6.40975e+06" maxy="3.159e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.87968e+06" miny="2.46266e+06" maxx="6.2008e+06" maxy="2.74324e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.72336e+06" miny="2.05961e+06" maxx="6.03192e+06" maxy="2.31936e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.60581e+06" miny="1.65108e+06" maxx="5.90124e+06" maxy="1.8902e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.52518e+06" miny="1.23903e+06" maxx="5.80712e+06" maxy="1.45772e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.48017e+06" miny="824933" maxx="5.74832e+06" maxy="1.02333e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.47e+06" miny="410000" maxx="5.724e+06" maxy="588000" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.48032e+06" miny="-25328" maxx="5.74848e+06" maxy="173072" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.5255e+06" miny="-459720" maxx="5.80745e+06" maxy="-241011" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.60629e+06" miny="-892183" maxx="5.90174e+06" maxy="-653050" />
+        <AuthorityURL name="GDI-Hessen">
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://www.geoportal.hessen.de"/>
+        </AuthorityURL>
+        <Identifier authority="GDI-Hessen">ATKIS DOP 20</Identifier>
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="http://gdk.geoportal.hessen.de/pycsw/csw.py?Request=GetRecordById&amp;version=2.0.2&amp;Service=CSW&amp;OutputSchema=http://www.isotc211.org/2005/gmd&amp;ElementSetName=full&amp;ID=bf3ee440-7d07-db5a-f4e9-c6f1fdda7f76"/>
+        </MetadataURL>
+        <Style>
+          <Name>default</Name>
+          <Title>default</Title>
+          <LegendURL width="154" height="30">
+             <Format>image/png</Format>
+             <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=he_dop20_rgb&amp;format=image/png&amp;STYLE=default"/>
+          </LegendURL>
+        </Style>
+        <MinScaleDenominator>1</MinScaleDenominator>
+        <MaxScaleDenominator>9000</MaxScaleDenominator>
+    </Layer>
+    <Layer queryable="0" opaque="0" cascaded="0">
+        <Name>el_dop320_rgb</Name>
+        <Title>el_dop320_rgb</Title>
+        <Abstract>el_dop320_rgb für Maßstabsfolge</Abstract>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.69883</westBoundLongitude>
+            <eastBoundLongitude>10.2723</eastBoundLongitude>
+            <southBoundLatitude>49.3761</southBoundLatitude>
+            <northBoundLatitude>51.667</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:25832"
+                    minx="410000" miny="5.47e+06" maxx="588000" maxy="5.724e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-25328" miny="5.48032e+06" maxx="173072" maxy="5.74848e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.47175e+06" miny="3.41004e+06" maxx="5.72585e+06" maxy="3.58811e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.4725e+06" miny="2.61759e+06" maxx="5.73374e+06" maxy="2.8059e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.47258e+06" miny="4.19225e+06" maxx="5.73381e+06" maxy="4.38056e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.48207e+06" miny="4.9746e+06" maxx="5.75033e+06" maxy="5.17308e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.2723" />
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.2723" />
+        <BoundingBox CRS="EPSG:900913"
+                    minx="857030" miny="6.33891e+06" maxx="1.1435e+06" maxy="6.74013e+06" />
+        <BoundingBox CRS="EPSG:3857"
+                    minx="857030" miny="6.33891e+06" maxx="1.1435e+06" maxy="6.74013e+06" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.07703e+06" miny="2.85762e+06" maxx="6.40975e+06" maxy="3.159e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.87968e+06" miny="2.46266e+06" maxx="6.2008e+06" maxy="2.74324e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.72336e+06" miny="2.05961e+06" maxx="6.03192e+06" maxy="2.31936e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.60581e+06" miny="1.65108e+06" maxx="5.90124e+06" maxy="1.8902e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.52518e+06" miny="1.23903e+06" maxx="5.80712e+06" maxy="1.45772e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.48017e+06" miny="824933" maxx="5.74832e+06" maxy="1.02333e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.47e+06" miny="410000" maxx="5.724e+06" maxy="588000" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.48032e+06" miny="-25328" maxx="5.74848e+06" maxy="173072" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.5255e+06" miny="-459720" maxx="5.80745e+06" maxy="-241011" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.60629e+06" miny="-892183" maxx="5.90174e+06" maxy="-653050" />
+        <AuthorityURL name="GDI-Hessen">
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://www.geoportal.hessen.de"/>
+        </AuthorityURL>
+        <Identifier authority="GDI-Hessen">ATKIS DOP 20</Identifier>
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="http://gdk.geoportal.hessen.de/pycsw/csw.py?Request=GetRecordById&amp;version=2.0.2&amp;Service=CSW&amp;OutputSchema=http://www.isotc211.org/2005/gmd&amp;ElementSetName=full&amp;ID=bf3ee440-7d07-db5a-f4e9-c6f1fdda7f76"/>
+        </MetadataURL>
+        <Style>
+          <Name>default</Name>
+          <Title>default</Title>
+          <LegendURL width="157" height="30">
+             <Format>image/png</Format>
+             <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=el_dop320_rgb&amp;format=image/png&amp;STYLE=default"/>
+          </LegendURL>
+        </Style>
+        <MinScaleDenominator>9000</MinScaleDenominator>
+        <MaxScaleDenominator>80000</MaxScaleDenominator>
+    </Layer>
+    <Layer queryable="0" opaque="0" cascaded="0">
+        <Name>el_dop5000_rgb</Name>
+        <Title>el_dop5000_rgb</Title>
+        <Abstract>el_dop5000_rgb für Maßstabsfolge</Abstract>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.69831</westBoundLongitude>
+            <eastBoundLongitude>10.3595</eastBoundLongitude>
+            <southBoundLatitude>49.3754</southBoundLatitude>
+            <northBoundLatitude>51.685</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:25832"
+                    minx="410000" miny="5.47e+06" maxx="594000" maxy="5.726e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-25328.1" miny="5.47985e+06" maxx="179223" maxy="5.75048e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.47175e+06" miny="3.41004e+06" maxx="5.72785e+06" maxy="3.59411e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.4725e+06" miny="2.61751e+06" maxx="5.73599e+06" maxy="2.8119e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.47234e+06" miny="4.19225e+06" maxx="5.73581e+06" maxy="4.38663e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.48159e+06" miny="4.9746e+06" maxx="5.75233e+06" maxy="5.17923e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.3754" miny="7.69831" maxx="51.685" maxy="10.3595" />
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.3754" miny="7.69831" maxx="51.685" maxy="10.3595" />
+        <BoundingBox CRS="EPSG:900913"
+                    minx="856972" miny="6.33881e+06" maxx="1.15322e+06" maxy="6.74336e+06" />
+        <BoundingBox CRS="EPSG:3857"
+                    minx="856972" miny="6.33881e+06" maxx="1.15322e+06" maxy="6.74336e+06" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.07703e+06" miny="2.85656e+06" maxx="6.41484e+06" maxy="3.16471e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.87968e+06" miny="2.4618e+06" maxx="6.20535e+06" maxy="2.74907e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.72336e+06" miny="2.05894e+06" maxx="6.03594e+06" maxy="2.32528e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.60581e+06" miny="1.65058e+06" maxx="5.90473e+06" maxy="1.89616e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.52518e+06" miny="1.23869e+06" maxx="5.81011e+06" maxy="1.46371e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.48017e+06" miny="824768" maxx="5.75081e+06" maxy="1.02933e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.47e+06" miny="410000" maxx="5.726e+06" maxy="594000" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.47985e+06" miny="-25328.1" maxx="5.75048e+06" maxy="179223" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.52454e+06" miny="-459720" maxx="5.80945e+06" maxy="-234723" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.60484e+06" miny="-892183" maxx="5.90372e+06" maxy="-646641" />
+        <AuthorityURL name="GDI-Hessen">
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://www.geoportal.hessen.de"/>
+        </AuthorityURL>
+        <Identifier authority="GDI-Hessen">ATKIS DOP 20</Identifier>
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="http://gdk.geoportal.hessen.de/pycsw/csw.py?Request=GetRecordById&amp;version=2.0.2&amp;Service=CSW&amp;OutputSchema=http://www.isotc211.org/2005/gmd&amp;ElementSetName=full&amp;ID=bf3ee440-7d07-db5a-f4e9-c6f1fdda7f76"/>
+        </MetadataURL>
+        <Style>
+          <Name>default</Name>
+          <Title>default</Title>
+          <LegendURL width="164" height="30">
+             <Format>image/png</Format>
+             <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=el_dop5000_rgb&amp;format=image/png&amp;STYLE=default"/>
+          </LegendURL>
+        </Style>
+        <MinScaleDenominator>80000</MinScaleDenominator>
+        <MaxScaleDenominator>7.5e+06</MaxScaleDenominator>
+    </Layer>
+    <Layer queryable="0" opaque="0" cascaded="1">
+        <Name>he_dop_rgb</Name>
+        <Title>DOP rgb</Title>
+        <Abstract>DOP rgb</Abstract>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.41867</westBoundLongitude>
+            <eastBoundLongitude>10.5</eastBoundLongitude>
+            <southBoundLatitude>49.25</southBoundLatitude>
+            <northBoundLatitude>51.7596</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:25832"
+                    minx="390838" miny="5.45633e+06" maxx="603546" maxy="5.7343e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-45585.6" miny="5.46544e+06" maxx="189429" maxy="5.76036e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.45807e+06" miny="3.39087e+06" maxx="5.73615e+06" maxy="3.60366e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.45808e+06" miny="2.59802e+06" maxx="5.74468e+06" maxy="2.822e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.45829e+06" miny="4.17253e+06" maxx="5.7449e+06" maxy="4.39652e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.46718e+06" miny="4.95433e+06" maxx="5.76221e+06" maxy="5.18944e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.25" miny="7.41867" maxx="51.7596" maxy="10.5" />
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.25" miny="7.41867" maxx="51.7596" maxy="10.5" />
+        <BoundingBox CRS="EPSG:900913"
+                    minx="825843" miny="6.31739e+06" maxx="1.16886e+06" maxy="6.75677e+06" />
+        <BoundingBox CRS="EPSG:3857"
+                    minx="825843" miny="6.31739e+06" maxx="1.16886e+06" maxy="6.75677e+06" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.05422e+06" miny="2.83439e+06" maxx="6.42774e+06" maxy="3.18102e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.85843e+06" miny="2.43994e+06" maxx="6.21751e+06" maxy="2.76421e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.70367e+06" miny="2.0375e+06" maxx="6.04734e+06" maxy="2.33926e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.58764e+06" miny="1.62964e+06" maxx="5.91537e+06" maxy="1.90901e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.50852e+06" miny="1.2183e+06" maxx="5.81997e+06" maxy="1.47545e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.465e+06" miny="804968" maxx="5.75989e+06" maxy="1.03997e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.45633e+06" miny="390838" maxx="5.7343e+06" maxy="603546" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.46544e+06" miny="-45585.6" maxx="5.76036e+06" maxy="189429" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.50942e+06" miny="-481059" maxx="5.82091e+06" maxy="-223874" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.58901e+06" miny="-914595" maxx="5.91679e+06" maxy="-635164" />
+        <AuthorityURL name="GDI-Hessen">
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://www.geoportal.hessen.de"/>
+        </AuthorityURL>
+        <Identifier authority="GDI-Hessen">ATKIS DOP 20</Identifier>
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="http://gdk.geoportal.hessen.de/pycsw/csw.py?Request=GetRecordById&amp;version=2.0.2&amp;Service=CSW&amp;OutputSchema=http://www.isotc211.org/2005/gmd&amp;ElementSetName=full&amp;ID=bf3ee440-7d07-db5a-f4e9-c6f1fdda7f76"/>
+        </MetadataURL>
+        <MinScaleDenominator>1</MinScaleDenominator>
+        <MaxScaleDenominator>7.5e+06</MaxScaleDenominator>
+    </Layer>
+    <Layer queryable="0" opaque="0" cascaded="1">
+        <Name>el_alk_tk</Name>
+        <Title>el_alk_tk</Title>
+        <Abstract>el_alk_tk</Abstract>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.41867</westBoundLongitude>
+            <eastBoundLongitude>10.5</eastBoundLongitude>
+            <southBoundLatitude>49.25</southBoundLatitude>
+            <northBoundLatitude>51.7596</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:25832"
+                    minx="390838" miny="5.45633e+06" maxx="603546" maxy="5.7343e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-45585.6" miny="5.46544e+06" maxx="189429" maxy="5.76036e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.45807e+06" miny="3.39087e+06" maxx="5.73615e+06" maxy="3.60366e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.45808e+06" miny="2.59802e+06" maxx="5.74468e+06" maxy="2.822e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.45829e+06" miny="4.17253e+06" maxx="5.7449e+06" maxy="4.39652e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.46718e+06" miny="4.95433e+06" maxx="5.76221e+06" maxy="5.18944e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.25" miny="7.41867" maxx="51.7596" maxy="10.5" />
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.25" miny="7.41867" maxx="51.7596" maxy="10.5" />
+        <BoundingBox CRS="EPSG:900913"
+                    minx="825843" miny="6.31739e+06" maxx="1.16886e+06" maxy="6.75677e+06" />
+        <BoundingBox CRS="EPSG:3857"
+                    minx="825843" miny="6.31739e+06" maxx="1.16886e+06" maxy="6.75677e+06" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.05422e+06" miny="2.83439e+06" maxx="6.42774e+06" maxy="3.18102e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.85843e+06" miny="2.43994e+06" maxx="6.21751e+06" maxy="2.76421e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.70367e+06" miny="2.0375e+06" maxx="6.04734e+06" maxy="2.33926e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.58764e+06" miny="1.62964e+06" maxx="5.91537e+06" maxy="1.90901e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.50852e+06" miny="1.2183e+06" maxx="5.81997e+06" maxy="1.47545e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.465e+06" miny="804968" maxx="5.75989e+06" maxy="1.03997e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.45633e+06" miny="390838" maxx="5.7343e+06" maxy="603546" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.46544e+06" miny="-45585.6" maxx="5.76036e+06" maxy="189429" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.50942e+06" miny="-481059" maxx="5.82091e+06" maxy="-223874" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.58901e+06" miny="-914595" maxx="5.91679e+06" maxy="-635164" />
+        <AuthorityURL name="GDI-Hessen">
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://www.geoportal.hessen.de"/>
+        </AuthorityURL>
+        <Identifier authority="GDI-Hessen">ALKIS</Identifier>
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="http://gdk.geoportal.hessen.de/pycsw/csw.py?Request=GetRecordById&amp;version=2.0.2&amp;Service=CSW&amp;OutputSchema=http://www.isotc211.org/2005/gmd&amp;ElementSetName=full&amp;ID=bc203846-ee8f-407e-b693-da567c200720"/>
+        </MetadataURL>
+        <MinScaleDenominator>1</MinScaleDenominator>
+        <MaxScaleDenominator>80000</MaxScaleDenominator>
+    </Layer>
+    <Layer queryable="0" opaque="0" cascaded="1">
+        <Name>he_dop_alk_t</Name>
+        <Title>DOP rgb - ALK t</Title>
+        <Abstract>DOP rgb mit transparenter Liegenschaftskarte</Abstract>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.41867</westBoundLongitude>
+            <eastBoundLongitude>10.5</eastBoundLongitude>
+            <southBoundLatitude>49.25</southBoundLatitude>
+            <northBoundLatitude>51.7596</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:25832"
+                    minx="390838" miny="5.45633e+06" maxx="603546" maxy="5.7343e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-45585.6" miny="5.46544e+06" maxx="189429" maxy="5.76036e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.45807e+06" miny="3.39087e+06" maxx="5.73615e+06" maxy="3.60366e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.45808e+06" miny="2.59802e+06" maxx="5.74468e+06" maxy="2.822e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.45829e+06" miny="4.17253e+06" maxx="5.7449e+06" maxy="4.39652e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.46718e+06" miny="4.95433e+06" maxx="5.76221e+06" maxy="5.18944e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.25" miny="7.41867" maxx="51.7596" maxy="10.5" />
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.25" miny="7.41867" maxx="51.7596" maxy="10.5" />
+        <BoundingBox CRS="EPSG:900913"
+                    minx="825843" miny="6.31739e+06" maxx="1.16886e+06" maxy="6.75677e+06" />
+        <BoundingBox CRS="EPSG:3857"
+                    minx="825843" miny="6.31739e+06" maxx="1.16886e+06" maxy="6.75677e+06" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.05422e+06" miny="2.83439e+06" maxx="6.42774e+06" maxy="3.18102e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.85843e+06" miny="2.43994e+06" maxx="6.21751e+06" maxy="2.76421e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.70367e+06" miny="2.0375e+06" maxx="6.04734e+06" maxy="2.33926e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.58764e+06" miny="1.62964e+06" maxx="5.91537e+06" maxy="1.90901e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.50852e+06" miny="1.2183e+06" maxx="5.81997e+06" maxy="1.47545e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.465e+06" miny="804968" maxx="5.75989e+06" maxy="1.03997e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.45633e+06" miny="390838" maxx="5.7343e+06" maxy="603546" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.46544e+06" miny="-45585.6" maxx="5.76036e+06" maxy="189429" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.50942e+06" miny="-481059" maxx="5.82091e+06" maxy="-223874" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.58901e+06" miny="-914595" maxx="5.91679e+06" maxy="-635164" />
+        <AuthorityURL name="GDI-Hessen">
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://www.geoportal.hessen.de"/>
+        </AuthorityURL>
+        <Identifier authority="GDI-Hessen">ATKIS DOP 20</Identifier>
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="http://gdk.geoportal.hessen.de/pycsw/csw.py?Request=GetRecordById&amp;version=2.0.2&amp;Service=CSW&amp;OutputSchema=http://www.isotc211.org/2005/gmd&amp;ElementSetName=full&amp;ID=bf3ee440-7d07-db5a-f4e9-c6f1fdda7f76"/>
+        </MetadataURL>
+        <MinScaleDenominator>1</MinScaleDenominator>
+        <MaxScaleDenominator>80000</MaxScaleDenominator>
+    </Layer>
+    <Layer queryable="1" opaque="0" cascaded="0">
+        <Name>he_dop_rgb_info</Name>
+        <Title>DOP rgb Info</Title>
+        <Abstract>DOP rgb Info</Abstract>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.69883</westBoundLongitude>
+            <eastBoundLongitude>10.2723</eastBoundLongitude>
+            <southBoundLatitude>49.3761</southBoundLatitude>
+            <northBoundLatitude>51.667</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:25832"
+                    minx="410000" miny="5.47e+06" maxx="588000" maxy="5.724e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-25328" miny="5.48032e+06" maxx="173072" maxy="5.74848e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.47175e+06" miny="3.41004e+06" maxx="5.72585e+06" maxy="3.58811e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.4725e+06" miny="2.61759e+06" maxx="5.73374e+06" maxy="2.8059e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.47258e+06" miny="4.19225e+06" maxx="5.73381e+06" maxy="4.38056e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.48207e+06" miny="4.9746e+06" maxx="5.75033e+06" maxy="5.17308e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.2723" />
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.2723" />
+        <BoundingBox CRS="EPSG:900913"
+                    minx="857030" miny="6.33891e+06" maxx="1.1435e+06" maxy="6.74013e+06" />
+        <BoundingBox CRS="EPSG:3857"
+                    minx="857030" miny="6.33891e+06" maxx="1.1435e+06" maxy="6.74013e+06" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.07703e+06" miny="2.85762e+06" maxx="6.40975e+06" maxy="3.159e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.87968e+06" miny="2.46266e+06" maxx="6.2008e+06" maxy="2.74324e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.72336e+06" miny="2.05961e+06" maxx="6.03192e+06" maxy="2.31936e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.60581e+06" miny="1.65108e+06" maxx="5.90124e+06" maxy="1.8902e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.52518e+06" miny="1.23903e+06" maxx="5.80712e+06" maxy="1.45772e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.48017e+06" miny="824933" maxx="5.74832e+06" maxy="1.02333e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.47e+06" miny="410000" maxx="5.724e+06" maxy="588000" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.48032e+06" miny="-25328" maxx="5.74848e+06" maxy="173072" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.5255e+06" miny="-459720" maxx="5.80745e+06" maxy="-241011" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.60629e+06" miny="-892183" maxx="5.90174e+06" maxy="-653050" />
+        <AuthorityURL name="GDI-Hessen">
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://www.geoportal.hessen.de"/>
+        </AuthorityURL>
+        <Identifier authority="GDI-Hessen">ATKIS DOP 20</Identifier>
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="http://gdk.geoportal.hessen.de/pycsw/csw.py?Request=GetRecordById&amp;version=2.0.2&amp;Service=CSW&amp;OutputSchema=http://www.isotc211.org/2005/gmd&amp;ElementSetName=full&amp;ID=bf3ee440-7d07-db5a-f4e9-c6f1fdda7f76"/>
+        </MetadataURL>
+        <Style>
+          <Name>default</Name>
+          <Title>default</Title>
+          <LegendURL width="108" height="30">
+             <Format>image/png</Format>
+             <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=he_dop_rgb_info&amp;format=image/png&amp;STYLE=default"/>
+          </LegendURL>
+        </Style>
+        <MinScaleDenominator>1</MinScaleDenominator>
+        <MaxScaleDenominator>80000</MaxScaleDenominator>
+    </Layer>
+    <Layer queryable="0" opaque="0" cascaded="0">
+        <Name>he_dop20_cir</Name>
+        <Title>DOP20 cir</Title>
+        <Abstract>DOP20 cir</Abstract>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.69883</westBoundLongitude>
+            <eastBoundLongitude>10.2723</eastBoundLongitude>
+            <southBoundLatitude>49.3761</southBoundLatitude>
+            <northBoundLatitude>51.667</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:25832"
+                    minx="410000" miny="5.47e+06" maxx="588000" maxy="5.724e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-25328" miny="5.48032e+06" maxx="173072" maxy="5.74848e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.47175e+06" miny="3.41004e+06" maxx="5.72585e+06" maxy="3.58811e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.4725e+06" miny="2.61759e+06" maxx="5.73374e+06" maxy="2.8059e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.47258e+06" miny="4.19225e+06" maxx="5.73381e+06" maxy="4.38056e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.48207e+06" miny="4.9746e+06" maxx="5.75033e+06" maxy="5.17308e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.2723" />
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.2723" />
+        <BoundingBox CRS="EPSG:900913"
+                    minx="857030" miny="6.33891e+06" maxx="1.1435e+06" maxy="6.74013e+06" />
+        <BoundingBox CRS="EPSG:3857"
+                    minx="857030" miny="6.33891e+06" maxx="1.1435e+06" maxy="6.74013e+06" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.07703e+06" miny="2.85762e+06" maxx="6.40975e+06" maxy="3.159e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.87968e+06" miny="2.46266e+06" maxx="6.2008e+06" maxy="2.74324e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.72336e+06" miny="2.05961e+06" maxx="6.03192e+06" maxy="2.31936e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.60581e+06" miny="1.65108e+06" maxx="5.90124e+06" maxy="1.8902e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.52518e+06" miny="1.23903e+06" maxx="5.80712e+06" maxy="1.45772e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.48017e+06" miny="824933" maxx="5.74832e+06" maxy="1.02333e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.47e+06" miny="410000" maxx="5.724e+06" maxy="588000" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.48032e+06" miny="-25328" maxx="5.74848e+06" maxy="173072" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.5255e+06" miny="-459720" maxx="5.80745e+06" maxy="-241011" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.60629e+06" miny="-892183" maxx="5.90174e+06" maxy="-653050" />
+        <AuthorityURL name="GDI-Hessen">
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://www.geoportal.hessen.de"/>
+        </AuthorityURL>
+        <Identifier authority="GDI-Hessen">ATKIS DOP 20</Identifier>
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="http://gdk.geoportal.hessen.de/pycsw/csw.py?Request=GetRecordById&amp;version=2.0.2&amp;Service=CSW&amp;OutputSchema=http://www.isotc211.org/2005/gmd&amp;ElementSetName=full&amp;ID=bf3ee440-7d07-db5a-f4e9-c6f1fdda7f76"/>
+        </MetadataURL>
+        <Style>
+          <Name>default</Name>
+          <Title>default</Title>
+          <LegendURL width="149" height="30">
+             <Format>image/png</Format>
+             <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=he_dop20_cir&amp;format=image/png&amp;STYLE=default"/>
+          </LegendURL>
+        </Style>
+        <MinScaleDenominator>1</MinScaleDenominator>
+        <MaxScaleDenominator>9000</MaxScaleDenominator>
+    </Layer>
+    <Layer queryable="0" opaque="0" cascaded="0">
+        <Name>el_dop320_cir</Name>
+        <Title>el_dop320 cir</Title>
+        <Abstract>el_dop320_cir für Maßstabsfolge</Abstract>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.69883</westBoundLongitude>
+            <eastBoundLongitude>10.2723</eastBoundLongitude>
+            <southBoundLatitude>49.3761</southBoundLatitude>
+            <northBoundLatitude>51.667</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:25832"
+                    minx="410000" miny="5.47e+06" maxx="588000" maxy="5.724e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-25328" miny="5.48032e+06" maxx="173072" maxy="5.74848e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.47175e+06" miny="3.41004e+06" maxx="5.72585e+06" maxy="3.58811e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.4725e+06" miny="2.61759e+06" maxx="5.73374e+06" maxy="2.8059e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.47258e+06" miny="4.19225e+06" maxx="5.73381e+06" maxy="4.38056e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.48207e+06" miny="4.9746e+06" maxx="5.75033e+06" maxy="5.17308e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.2723" />
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.2723" />
+        <BoundingBox CRS="EPSG:900913"
+                    minx="857030" miny="6.33891e+06" maxx="1.1435e+06" maxy="6.74013e+06" />
+        <BoundingBox CRS="EPSG:3857"
+                    minx="857030" miny="6.33891e+06" maxx="1.1435e+06" maxy="6.74013e+06" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.07703e+06" miny="2.85762e+06" maxx="6.40975e+06" maxy="3.159e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.87968e+06" miny="2.46266e+06" maxx="6.2008e+06" maxy="2.74324e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.72336e+06" miny="2.05961e+06" maxx="6.03192e+06" maxy="2.31936e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.60581e+06" miny="1.65108e+06" maxx="5.90124e+06" maxy="1.8902e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.52518e+06" miny="1.23903e+06" maxx="5.80712e+06" maxy="1.45772e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.48017e+06" miny="824933" maxx="5.74832e+06" maxy="1.02333e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.47e+06" miny="410000" maxx="5.724e+06" maxy="588000" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.48032e+06" miny="-25328" maxx="5.74848e+06" maxy="173072" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.5255e+06" miny="-459720" maxx="5.80745e+06" maxy="-241011" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.60629e+06" miny="-892183" maxx="5.90174e+06" maxy="-653050" />
+        <AuthorityURL name="GDI-Hessen">
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://www.geoportal.hessen.de"/>
+        </AuthorityURL>
+        <Identifier authority="GDI-Hessen">ATKIS DOP 20</Identifier>
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="http://gdk.geoportal.hessen.de/pycsw/csw.py?Request=GetRecordById&amp;version=2.0.2&amp;Service=CSW&amp;OutputSchema=http://www.isotc211.org/2005/gmd&amp;ElementSetName=full&amp;ID=bf3ee440-7d07-db5a-f4e9-c6f1fdda7f76"/>
+        </MetadataURL>
+        <Style>
+          <Name>default</Name>
+          <Title>default</Title>
+          <LegendURL width="152" height="30">
+             <Format>image/png</Format>
+             <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=el_dop320_cir&amp;format=image/png&amp;STYLE=default"/>
+          </LegendURL>
+        </Style>
+        <MinScaleDenominator>9000</MinScaleDenominator>
+        <MaxScaleDenominator>80000</MaxScaleDenominator>
+    </Layer>
+    <Layer queryable="0" opaque="0" cascaded="1">
+        <Name>he_dop_cir</Name>
+        <Title>DOP cir</Title>
+        <Abstract>DOP cir</Abstract>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.41867</westBoundLongitude>
+            <eastBoundLongitude>10.5</eastBoundLongitude>
+            <southBoundLatitude>49.25</southBoundLatitude>
+            <northBoundLatitude>51.7596</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:25832"
+                    minx="390838" miny="5.45633e+06" maxx="603546" maxy="5.7343e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-45585.6" miny="5.46544e+06" maxx="189429" maxy="5.76036e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.45807e+06" miny="3.39087e+06" maxx="5.73615e+06" maxy="3.60366e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.45808e+06" miny="2.59802e+06" maxx="5.74468e+06" maxy="2.822e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.45829e+06" miny="4.17253e+06" maxx="5.7449e+06" maxy="4.39652e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.46718e+06" miny="4.95433e+06" maxx="5.76221e+06" maxy="5.18944e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.25" miny="7.41867" maxx="51.7596" maxy="10.5" />
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.25" miny="7.41867" maxx="51.7596" maxy="10.5" />
+        <BoundingBox CRS="EPSG:900913"
+                    minx="825843" miny="6.31739e+06" maxx="1.16886e+06" maxy="6.75677e+06" />
+        <BoundingBox CRS="EPSG:3857"
+                    minx="825843" miny="6.31739e+06" maxx="1.16886e+06" maxy="6.75677e+06" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.05422e+06" miny="2.83439e+06" maxx="6.42774e+06" maxy="3.18102e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.85843e+06" miny="2.43994e+06" maxx="6.21751e+06" maxy="2.76421e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.70367e+06" miny="2.0375e+06" maxx="6.04734e+06" maxy="2.33926e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.58764e+06" miny="1.62964e+06" maxx="5.91537e+06" maxy="1.90901e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.50852e+06" miny="1.2183e+06" maxx="5.81997e+06" maxy="1.47545e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.465e+06" miny="804968" maxx="5.75989e+06" maxy="1.03997e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.45633e+06" miny="390838" maxx="5.7343e+06" maxy="603546" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.46544e+06" miny="-45585.6" maxx="5.76036e+06" maxy="189429" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.50942e+06" miny="-481059" maxx="5.82091e+06" maxy="-223874" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.58901e+06" miny="-914595" maxx="5.91679e+06" maxy="-635164" />
+        <AuthorityURL name="GDI-Hessen">
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://www.geoportal.hessen.de"/>
+        </AuthorityURL>
+        <Identifier authority="GDI-Hessen">ATKIS DOP 20</Identifier>
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="http://gdk.geoportal.hessen.de/pycsw/csw.py?Request=GetRecordById&amp;version=2.0.2&amp;Service=CSW&amp;OutputSchema=http://www.isotc211.org/2005/gmd&amp;ElementSetName=full&amp;ID=bf3ee440-7d07-db5a-f4e9-c6f1fdda7f76"/>
+        </MetadataURL>
+        <MinScaleDenominator>1</MinScaleDenominator>
+        <MaxScaleDenominator>80000</MaxScaleDenominator>
+    </Layer>
+    <Layer queryable="1" opaque="0" cascaded="0">
+        <Name>he_dop_cir_info</Name>
+        <Title>DOP cir Info</Title>
+        <Abstract>DOP cir Info</Abstract>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.69883</westBoundLongitude>
+            <eastBoundLongitude>10.2723</eastBoundLongitude>
+            <southBoundLatitude>49.3761</southBoundLatitude>
+            <northBoundLatitude>51.667</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:25832"
+                    minx="410000" miny="5.47e+06" maxx="588000" maxy="5.724e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-25328" miny="5.48032e+06" maxx="173072" maxy="5.74848e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.47175e+06" miny="3.41004e+06" maxx="5.72585e+06" maxy="3.58811e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.4725e+06" miny="2.61759e+06" maxx="5.73374e+06" maxy="2.8059e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.47258e+06" miny="4.19225e+06" maxx="5.73381e+06" maxy="4.38056e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.48207e+06" miny="4.9746e+06" maxx="5.75033e+06" maxy="5.17308e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.2723" />
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.2723" />
+        <BoundingBox CRS="EPSG:900913"
+                    minx="857030" miny="6.33891e+06" maxx="1.1435e+06" maxy="6.74013e+06" />
+        <BoundingBox CRS="EPSG:3857"
+                    minx="857030" miny="6.33891e+06" maxx="1.1435e+06" maxy="6.74013e+06" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.07703e+06" miny="2.85762e+06" maxx="6.40975e+06" maxy="3.159e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.87968e+06" miny="2.46266e+06" maxx="6.2008e+06" maxy="2.74324e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.72336e+06" miny="2.05961e+06" maxx="6.03192e+06" maxy="2.31936e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.60581e+06" miny="1.65108e+06" maxx="5.90124e+06" maxy="1.8902e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.52518e+06" miny="1.23903e+06" maxx="5.80712e+06" maxy="1.45772e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.48017e+06" miny="824933" maxx="5.74832e+06" maxy="1.02333e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.47e+06" miny="410000" maxx="5.724e+06" maxy="588000" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.48032e+06" miny="-25328" maxx="5.74848e+06" maxy="173072" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.5255e+06" miny="-459720" maxx="5.80745e+06" maxy="-241011" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.60629e+06" miny="-892183" maxx="5.90174e+06" maxy="-653050" />
+        <AuthorityURL name="GDI-Hessen">
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://www.geoportal.hessen.de"/>
+        </AuthorityURL>
+        <Identifier authority="GDI-Hessen">ATKIS DOP 20</Identifier>
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="http://gdk.geoportal.hessen.de/pycsw/csw.py?Request=GetRecordById&amp;version=2.0.2&amp;Service=CSW&amp;OutputSchema=http://www.isotc211.org/2005/gmd&amp;ElementSetName=full&amp;ID=bf3ee440-7d07-db5a-f4e9-c6f1fdda7f76"/>
+        </MetadataURL>
+        <Style>
+          <Name>default</Name>
+          <Title>default</Title>
+          <LegendURL width="108" height="30">
+             <Format>image/png</Format>
+             <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?language=ger&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=he_dop_cir_info&amp;format=image/png&amp;STYLE=default"/>
+          </LegendURL>
+        </Style>
+        <MinScaleDenominator>1</MinScaleDenominator>
+        <MaxScaleDenominator>80000</MaxScaleDenominator>
+    </Layer>
+  </Layer>
+</Capability>
+</WMS_Capabilities>

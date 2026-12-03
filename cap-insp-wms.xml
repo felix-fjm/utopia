@@ -1,0 +1,94 @@
+https://inspire-hessen.de/raster/dop20/ows?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities
+
+<?xml version="1.0" encoding="UTF-8"?>
+<WMS_Capabilities version="1.3.0" updateSequence="3" xsi:schemaLocation="http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd" xmlns="http://www.opengis.net/wms" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <Service>
+        <Name>WMS</Name>
+        <Title>INSPIRE-WCS HE Orthofotografie ATKIS DOP 20</Title>
+        <Abstract>Der Dienst enthält die aus dem ATKIS DOP20 abgeleiteten Orthofotos gemäß INSPIRE-Datenspezifikation</Abstract>
+        <KeywordList>
+            <Keyword xmlns="">infoCoverageAccessService</Keyword>
+            <Keyword xmlns="">Geobasisdaten</Keyword>
+            <Keyword xmlns="">inspireidentifiziert</Keyword>
+            <Keyword xmlns="">opendata</Keyword>
+            <Keyword xmlns="">AdV-OWS-Basisprofil</Keyword>
+            <Keyword xmlns="">AdV-INSPIRE-Produktspezifikation (Version 2.0)</Keyword>
+            <Keyword xmlns="">AdV-WMS-Profil 5.0.0</Keyword>
+            <Keyword xmlns="">WMS</Keyword>
+            <Keyword xmlns="">AdV</Keyword>
+            <Keyword xmlns="">Hessen</Keyword>
+            <Keyword xmlns="">HE</Keyword>
+            <Keyword xmlns="">INSPIRE-WMS_HE_Orthofotografie_DOP20</Keyword>
+            <Keyword xmlns="">DOP20</Keyword>
+            <Keyword xmlns="">Digitale Ortophotos Bodenauflösung 20 cm</Keyword>
+        </KeywordList>
+        <OnlineResource xlink:href="https://www.hvbg.hessen.de"/>
+        <ContactInformation>
+            <ContactPersonPrimary>
+                <ContactPerson>Christian Maier</ContactPerson>
+                <ContactOrganization>Hessisches Landesamt für Bodenmanagement und Geoinformation</ContactOrganization>
+            </ContactPersonPrimary>
+            <ContactPosition/>
+            <ContactAddress>
+                <AddressType>postal</AddressType>
+                <Address>Schaperstraße 16</Address>
+                <City>Wiesbaden</City>
+                <StateOrProvince>Wiesbaden</StateOrProvince>
+                <PostCode>65195</PostCode>
+                <Country>Deutschland</Country>
+            </ContactAddress>
+            <ContactVoiceTelephone>+49 (611) 535 5531</ContactVoiceTelephone>
+            <ContactElectronicMailAddress>Christian.Maier@hvbg.hessen.de</ContactElectronicMailAddress>
+        </ContactInformation>
+        <Fees>Datenlizenz Deutschland – Zero – Version 2.0; URL: https://www.govdata.de/dl-de/zero-2-0</Fees>
+    </Service>
+    <Capability>
+        <Request>
+            <GetCapabilities>
+                <Format>text/xml</Format>
+                <DCPType>
+                    <HTTP>
+                        <Get>
+                            <OnlineResource xlink:href="https://inspire-hessen.de/raster/dop20-2026H2/ows" xlink:type="simple"/>
+                        </Get>
+                        <Post>
+                            <OnlineResource xlink:href="https://inspire-hessen.de/raster/dop20-2026H2/ows" xlink:type="simple"/>
+                        </Post>
+                    </HTTP>
+                </DCPType>
+            </GetCapabilities>
+            <GetMap>
+                <Format>image/jpeg</Format>
+                <Format>image/png</Format>
+                <Format>image/tiff</Format>
+                <DCPType>
+                    <HTTP>
+                        <Get>
+                            <OnlineResource xlink:type="simple" xlink:href="https://inspire-hessen.de/raster/dop20-2026H2/ows"/>
+                        </Get>
+                        <Post>
+                            <OnlineResource xlink:href="https://inspire-hessen.de/raster/dop20-2026H2/ows" xlink:type="simple"/>
+                        </Post>
+                    </HTTP>
+                </DCPType>
+            </GetMap>
+        </Request>
+        <Layer>
+            <Title>asdaman Web Map Service</Title>
+            <Abstract>A compliant implementation of WMS 1.3.0 for raster data</Abstract>
+            <Layer queryable="0" cascaded="0" opaque="1" noSubsets="0" fixedWidth="0" fixedHeight="0">
+                <Name>he_dop20</Name>
+                <Title>he_dop20</Title>
+                <Abstract/>
+                <CRS>https://inspire-hessen.de/raster/dop20/def/crs/EPSG/0/25832</CRS>
+                <EX_GeographicBoundingBox>
+                    <westBoundLongitude>7.698827710545455</westBoundLongitude>
+                    <eastBoundLongitude>10.272264546617983977581</eastBoundLongitude>
+                    <southBoundLatitude>49.3760502543275150389115</southBoundLatitude>
+                    <northBoundLatitude>51.666980948319974</northBoundLatitude>
+                </EX_GeographicBoundingBox>
+                <BoundingBox CRS="https://inspire-hessen.de/raster/dop20/def/crs/EPSG/0/25832" minx="410000.0000013411" miny="5470000.000001341" maxx="588000.0000013411" maxy="5724000.000001341"/>
+            </Layer>
+        </Layer>
+    </Capability>
+</WMS_Capabilities>

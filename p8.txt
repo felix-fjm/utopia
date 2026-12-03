@@ -1,0 +1,38 @@
+https://inspire-hessen.de/
+
+<!doctype html>
+<html lang="en">
+
+<head>
+  <!-- Force IE to use the latest rendering engine available -->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta charset="utf-8">
+  <title>hale»connect</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="favicon.png" data-remove="false" />
+<link rel="stylesheet" href="styles.6c5c17ad8797abb68540.css"></head>
+
+<body>
+  <!-- Show while deferred angular bootstrap is loading -->
+  <div id="loading">
+    <div class="sk-circle">
+      <div class="sk-circle1 sk-child"></div>
+      <div class="sk-circle2 sk-child"></div>
+      <div class="sk-circle3 sk-child"></div>
+      <div class="sk-circle4 sk-child"></div>
+      <div class="sk-circle5 sk-child"></div>
+      <div class="sk-circle6 sk-child"></div>
+      <div class="sk-circle7 sk-child"></div>
+      <div class="sk-circle8 sk-child"></div>
+      <div class="sk-circle9 sk-child"></div>
+      <div class="sk-circle10 sk-child"></div>
+      <div class="sk-circle11 sk-child"></div>
+      <div class="sk-circle12 sk-child"></div>
+    </div>
+  </div>
+
+  <ui-view></ui-view>
+<script type="text/javascript" src="runtime.618bcded6741c4c27fdf.js"></script><script type="text/javascript" src="es2015-polyfills.6199e050851b554f9785.js" nomodule></script><script type="text/javascript" src="polyfills.95bea65a966027234965.js"></script><script type="text/javascript" src="scripts.eb223bef7adec01a19d2.js"></script><script type="text/javascript" src="main.f4a428c31abfc4e536fd.js"></script></body>
+
+</html>

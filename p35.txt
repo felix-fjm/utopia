@@ -1,0 +1,1880 @@
+https://inspire-hessen.de/ows/services/org.2.ef07833e-78a6-4c2c-a895-e31de788aac3_wfs?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&typeNames=bu-core3d:Building&outputFormat=application%2Fgml%2Bxml%3B%20version%3D3.2&BBOX=49.494863613957,8.6349379116566,49.600574227914,8.6877932186351&EPSG=//www.opengis.net/def/crs/EPSG/0/4326
+
+<?xml version='1.0' encoding='UTF-8'?>
+<wfs:FeatureCollection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/wfs/2.0 http://schemas.opengis.net/wfs/2.0/wfs.xsd http://www.opengis.net/gml/3.2 http://schemas.opengis.net/gml/3.2.1/gml.xsd http://inspire.ec.europa.eu/schemas/bu-core3d/4.0 https://inspire-hessen.de/ows/services/org.2.ef07833e-78a6-4c2c-a895-e31de788aac3_wfs?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=DescribeFeatureType&amp;OUTPUTFORMAT=application%2Fgml%2Bxml%3B+version%3D3.2&amp;TYPENAME=bu-core3d:Building&amp;NAMESPACES=xmlns(bu-core3d,http%3A%2F%2Finspire.ec.europa.eu%2Fschemas%2Fbu-core3d%2F4.0)" xmlns:wfs="http://www.opengis.net/wfs/2.0" timeStamp="2026-12-03T23:42:09Z" xmlns:gss="http://www.isotc211.org/2005/gss" xmlns:gn="http://inspire.ec.europa.eu/schemas/gn/4.0" xmlns:gsr="http://www.isotc211.org/2005/gsr" xmlns:gts="http://www.isotc211.org/2005/gts" xmlns:ogc="http://www.opengis.net/ogc" xmlns:sc="http://www.interactive-instruments.de/ShapeChange/AppInfo" xmlns:gco="http://www.isotc211.org/2005/gco" xmlns:bu-base="http://inspire.ec.europa.eu/schemas/bu-base/4.0" xmlns:bu-core3d="http://inspire.ec.europa.eu/schemas/bu-core3d/4.0" xmlns:base="http://inspire.ec.europa.eu/schemas/base/3.3" xmlns:gmd="http://www.isotc211.org/2005/gmd" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:gml="http://www.opengis.net/gml/3.2" numberMatched="unknown" numberReturned="0">
+  <!--NOTE: numberReturned attribute should be 'unknown' as well, but this would not validate against the current version of the WFS 2.0 schema (change upcoming). See change request (CR 144): https://portal.opengeospatial.org/files?artifact_id=43925.-->
+  <wfs:member>
+    <bu-core3d:Building gml:id="Building_DEHE06120000pOmZ">
+      <gml:identifier codeSpace="http://inspire.ec.europa.eu/ids">https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2/Building_DEHE06120000pOmZ</gml:identifier>
+      <bu-base:beginLifespanVersion>2020-03-15T23:00:00Z</bu-base:beginLifespanVersion>
+      <bu-base:conditionOfConstruction xsi:nil="true" nilReason="other:unpopulated"/>
+      <bu-base:externalReference>
+        <bu-base:ExternalReference>
+          <bu-base:informationSystem>http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100</bu-base:informationSystem>
+          <bu-base:informationSystemName>
+            <gco:CharacterString>DEHE06120000pOmZ</gco:CharacterString>
+          </bu-base:informationSystemName>
+          <bu-base:reference>urn:adv:oid:DEHE06120000pOmZ</bu-base:reference>
+        </bu-base:ExternalReference>
+      </bu-base:externalReference>
+      <bu-base:heightAboveGround>
+        <bu-base:HeightAboveGround>
+          <bu-base:heightReference xsi:nil="true"/>
+          <bu-base:lowReference xsi:nil="true" nilReason="unknown"/>
+          <bu-base:status xlink:href="http://inspire.ec.europa.eu/codelist/HeightStatusValue/measured"/>
+          <bu-base:value uom="m">3.693</bu-base:value>
+        </bu-base:HeightAboveGround>
+      </bu-base:heightAboveGround>
+      <bu-base:inspireId>
+        <base:Identifier>
+          <base:localId>Building_DEHE06120000pOmZ</base:localId>
+          <base:namespace>https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2</base:namespace>
+        </base:Identifier>
+      </bu-base:inspireId>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/commerceAndServices"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/industrial"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-core3d:geometry3DLoD2>
+        <bu-core3d:BuildingGeometry3DLoD2>
+          <bu-core3d:geometryMultiSurface>
+            <!--Inlined geometry 'GEOMETRY_4da3d074-c4d5-48c7-9caa-0efa06707b0e'-->
+            <gml:MultiSurface gml:id="GEOMETRY_4da3d074-c4d5-48c7-9caa-0efa06707b0e" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_30604c29-2f8b-4ac9-9281-010c104ee5e4" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.583566 8.686917 49.583616 8.687083 49.583649 8.687059 49.583599 8.686894 49.583566 8.686917</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_54ff7ab9-e4ba-4c8f-8d66-d527e4ca8a0e" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.583616 8.687083 49.583566 8.686917 49.583566 8.686917 49.583616 8.687083 49.583616 8.687083</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_31a50d1f-e614-429c-9193-da3ebc27b731" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.583632 8.686870 49.583682 8.687036 49.583616 8.687083 49.583566 8.686917 49.583632 8.686870</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_baba9520-d25a-4296-9e8c-07306312632d" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.583682 8.687036 49.583632 8.686870 49.583599 8.686894 49.583649 8.687059 49.583682 8.687036</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_59217a42-62af-425e-8038-eed06375c902" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.583632 8.686870 49.583682 8.687036 49.583682 8.687036 49.583632 8.686870 49.583632 8.686870</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_b45944ed-40a5-4344-98de-2defa79ae8b0" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.583616 8.687083 49.583682 8.687036 49.583649 8.687059 49.583616 8.687083</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_d662b2db-bd78-4455-9f2e-cd7dc0f7a5cf" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.583566 8.686917 49.583632 8.686870 49.583632 8.686870 49.583566 8.686917 49.583566 8.686917</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_00afbcb4-8be4-4757-af9f-c6e0b5594504" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.583682 8.687036 49.583616 8.687083 49.583616 8.687083 49.583682 8.687036 49.583682 8.687036</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_74b6e3ce-bafa-4270-a0f4-556952d5d9e9" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.583632 8.686870 49.583566 8.686917 49.583599 8.686894 49.583632 8.686870</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+            </gml:MultiSurface>
+          </bu-core3d:geometryMultiSurface>
+          <bu-core3d:terrainIntersection>
+            <!--Inlined geometry 'GEOMETRY_0f9b77be-35a3-49e3-864d-496c9b515093'-->
+            <gml:MultiCurve gml:id="GEOMETRY_0f9b77be-35a3-49e3-864d-496c9b515093" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_6fa0d6a1-d474-471d-9e54-370d07c7f29b" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.583632 8.686870 49.583632 8.686871 49.583633 8.686874 49.583634 8.686878 49.583637 8.686888 49.583639 8.686896 49.583641 8.686902 49.583643 8.686909 49.583645 8.686916 49.583647 8.686922 49.583649 8.686929 49.583652 8.686939 49.583654 8.686943 49.583655 8.686947 49.583658 8.686957 49.583661 8.686969 49.583662 8.686971 49.583662 8.686973 49.583666 8.686985 49.583670 8.686998 49.583670 8.686998 49.583670 8.686999 49.583674 8.687012 49.583678 8.687023 49.583679 8.687026 49.583680 8.687029 49.583682 8.687036</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_2c3f08ec-3a58-4083-9a6b-76f7cc3a5f43" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.583682 8.687036 49.583680 8.687038 49.583679 8.687038 49.583676 8.687040 49.583672 8.687043 49.583671 8.687044 49.583666 8.687047 49.583662 8.687050 49.583660 8.687052 49.583657 8.687054 49.583654 8.687056 49.583653 8.687057 49.583648 8.687060 49.583644 8.687063 49.583642 8.687065 49.583637 8.687068 49.583635 8.687069 49.583635 8.687070 49.583629 8.687073 49.583626 8.687076 49.583623 8.687078 49.583618 8.687082 49.583617 8.687082 49.583617 8.687082 49.583616 8.687083</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_130e931e-9749-4e97-8819-fe0fcfc27162" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.583566 8.686917 49.583569 8.686927 49.583570 8.686930 49.583571 8.686934 49.583574 8.686944 49.583577 8.686952 49.583578 8.686958 49.583580 8.686964 49.583583 8.686971 49.583584 8.686978 49.583587 8.686985 49.583589 8.686994 49.583591 8.686999 49.583592 8.687003 49.583595 8.687013 49.583599 8.687024 49.583599 8.687027 49.583600 8.687029 49.583603 8.687040 49.583608 8.687054 49.583608 8.687054 49.583608 8.687054 49.583612 8.687068 49.583615 8.687080 49.583616 8.687082 49.583616 8.687083</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_c90fa232-0d8b-4a71-a46c-7de4b8e63e4c" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.583632 8.686870 49.583632 8.686870 49.583626 8.686874 49.583625 8.686875 49.583625 8.686875 49.583619 8.686879 49.583616 8.686881 49.583613 8.686883 49.583607 8.686888 49.583607 8.686888 49.583606 8.686888 49.583601 8.686892 49.583598 8.686894 49.583595 8.686897 49.583589 8.686900 49.583588 8.686901 49.583587 8.686902 49.583582 8.686905 49.583580 8.686907 49.583576 8.686910 49.583571 8.686913 49.583570 8.686914 49.583567 8.686916 49.583566 8.686917</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+            </gml:MultiCurve>
+          </bu-core3d:terrainIntersection>
+          <bu-core3d:horizontalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:horizontalGeometryEstimatedAccuracy>
+          <bu-core3d:verticalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:verticalGeometryEstimatedAccuracy>
+        </bu-core3d:BuildingGeometry3DLoD2>
+      </bu-core3d:geometry3DLoD2>
+    </bu-core3d:Building>
+  </wfs:member>
+  <wfs:member>
+    <bu-core3d:Building gml:id="Building_DEHE06120000pOmY">
+      <gml:identifier codeSpace="http://inspire.ec.europa.eu/ids">https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2/Building_DEHE06120000pOmY</gml:identifier>
+      <bu-base:beginLifespanVersion>2020-03-15T23:00:00Z</bu-base:beginLifespanVersion>
+      <bu-base:conditionOfConstruction xsi:nil="true" nilReason="other:unpopulated"/>
+      <bu-base:externalReference>
+        <bu-base:ExternalReference>
+          <bu-base:informationSystem>http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100</bu-base:informationSystem>
+          <bu-base:informationSystemName>
+            <gco:CharacterString>DEHE06120000pOmY</gco:CharacterString>
+          </bu-base:informationSystemName>
+          <bu-base:reference>urn:adv:oid:DEHE06120000pOmY</bu-base:reference>
+        </bu-base:ExternalReference>
+      </bu-base:externalReference>
+      <bu-base:heightAboveGround>
+        <bu-base:HeightAboveGround>
+          <bu-base:heightReference xsi:nil="true"/>
+          <bu-base:lowReference xsi:nil="true" nilReason="unknown"/>
+          <bu-base:status xlink:href="http://inspire.ec.europa.eu/codelist/HeightStatusValue/measured"/>
+          <bu-base:value uom="m">2.673</bu-base:value>
+        </bu-base:HeightAboveGround>
+      </bu-base:heightAboveGround>
+      <bu-base:inspireId>
+        <base:Identifier>
+          <base:localId>Building_DEHE06120000pOmY</base:localId>
+          <base:namespace>https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2</base:namespace>
+        </base:Identifier>
+      </bu-base:inspireId>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/residential"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-core3d:geometry3DLoD2>
+        <bu-core3d:BuildingGeometry3DLoD2>
+          <bu-core3d:geometryMultiSurface>
+            <!--Inlined geometry 'GEOMETRY_b73a9701-2c95-4426-8554-f8b2ab45c428'-->
+            <gml:MultiSurface gml:id="GEOMETRY_b73a9701-2c95-4426-8554-f8b2ab45c428" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_c65b5300-abdf-4fcd-b1a5-43349a15f843" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584275 8.686109 49.584239 8.686154 49.584287 8.686214 49.584321 8.686148 49.584281 8.686098 49.584275 8.686109</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_fa7be03f-c347-4c58-bbbc-e8ad6cda3a46" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584287 8.686214 49.584239 8.686154 49.584239 8.686154 49.584287 8.686214 49.584287 8.686214</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_8fdf8492-cb6f-4f8e-97bb-d5850b216e39" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584275 8.686109 49.584281 8.686098 49.584281 8.686098 49.584275 8.686109 49.584275 8.686109</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_448390aa-c3ff-43a7-9916-63fe6fb73304" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584281 8.686098 49.584321 8.686148 49.584321 8.686148 49.584281 8.686098 49.584281 8.686098</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_e00becc7-158b-497d-be2d-0a2771c9a80d" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584281 8.686098 49.584321 8.686148 49.584287 8.686214 49.584239 8.686154 49.584275 8.686109 49.584281 8.686098</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_971009fa-916b-484f-a0be-5d4afd752c47" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584321 8.686148 49.584287 8.686214 49.584287 8.686214 49.584321 8.686148 49.584321 8.686148</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_04cfc288-f5e9-471e-a72b-8de20a1f0806" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584239 8.686154 49.584275 8.686109 49.584275 8.686109 49.584239 8.686154 49.584239 8.686154</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+            </gml:MultiSurface>
+          </bu-core3d:geometryMultiSurface>
+          <bu-core3d:terrainIntersection>
+            <!--Inlined geometry 'GEOMETRY_b5e7180c-c79d-4897-8298-b943c784f008'-->
+            <gml:MultiCurve gml:id="GEOMETRY_b5e7180c-c79d-4897-8298-b943c784f008" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_ee966c89-1a0a-4900-9b0b-0eca4b8711b4" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584281 8.686098 49.584283 8.686101 49.584289 8.686108 49.584290 8.686109 49.584298 8.686119 49.584301 8.686123 49.584307 8.686130 49.584312 8.686137 49.584316 8.686141 49.584321 8.686148</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_c51950c0-c186-42b1-864e-0c0c6225ea67" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584321 8.686148 49.584320 8.686150 49.584318 8.686154 49.584316 8.686158 49.584314 8.686162 49.584313 8.686164 49.584310 8.686169 49.584307 8.686175 49.584306 8.686177 49.584305 8.686178 49.584302 8.686185 49.584298 8.686192 49.584298 8.686192 49.584298 8.686192 49.584294 8.686200 49.584291 8.686206 49.584290 8.686207 49.584289 8.686209 49.584287 8.686214</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_43c35ae2-de8a-4e2c-aa86-a3c6769264d5" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584239 8.686154 49.584244 8.686160 49.584247 8.686165 49.584253 8.686172 49.584258 8.686178 49.584262 8.686183 49.584269 8.686192 49.584271 8.686194 49.584278 8.686203 49.584280 8.686205 49.584280 8.686206 49.584287 8.686214</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_ee322290-4daa-4e99-a727-248a8fb40217" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584275 8.686109 49.584273 8.686112 49.584271 8.686115 49.584268 8.686118 49.584264 8.686123 49.584263 8.686125 49.584262 8.686126 49.584258 8.686131 49.584253 8.686137 49.584248 8.686143 49.584244 8.686148 49.584243 8.686149 49.584241 8.686151 49.584239 8.686154</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_e8f36fed-e22e-4e43-a523-f4be546ca9bb" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584281 8.686098 49.584280 8.686101 49.584277 8.686105 49.584275 8.686109 49.584275 8.686109</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+            </gml:MultiCurve>
+          </bu-core3d:terrainIntersection>
+          <bu-core3d:horizontalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:horizontalGeometryEstimatedAccuracy>
+          <bu-core3d:verticalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:verticalGeometryEstimatedAccuracy>
+        </bu-core3d:BuildingGeometry3DLoD2>
+      </bu-core3d:geometry3DLoD2>
+    </bu-core3d:Building>
+  </wfs:member>
+  <wfs:member>
+    <bu-core3d:Building gml:id="Building_DEHE06120000pOmU">
+      <gml:identifier codeSpace="http://inspire.ec.europa.eu/ids">https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2/Building_DEHE06120000pOmU</gml:identifier>
+      <gml:name>(2:Weinbergstraße,"Roßhalde")</gml:name>
+      <bu-base:beginLifespanVersion>2020-03-15T23:00:00Z</bu-base:beginLifespanVersion>
+      <bu-base:conditionOfConstruction xsi:nil="true" nilReason="other:unpopulated"/>
+      <bu-base:externalReference>
+        <bu-base:ExternalReference>
+          <bu-base:informationSystem>http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100</bu-base:informationSystem>
+          <bu-base:informationSystemName>
+            <gco:CharacterString>DEHE06120000pOmU</gco:CharacterString>
+          </bu-base:informationSystemName>
+          <bu-base:reference>urn:adv:oid:DEHE06120000pOmU</bu-base:reference>
+        </bu-base:ExternalReference>
+      </bu-base:externalReference>
+      <bu-base:heightAboveGround>
+        <bu-base:HeightAboveGround>
+          <bu-base:heightReference xsi:nil="true"/>
+          <bu-base:lowReference xsi:nil="true" nilReason="unknown"/>
+          <bu-base:status xlink:href="http://inspire.ec.europa.eu/codelist/HeightStatusValue/measured"/>
+          <bu-base:value uom="m">8.618</bu-base:value>
+        </bu-base:HeightAboveGround>
+      </bu-base:heightAboveGround>
+      <bu-base:inspireId>
+        <base:Identifier>
+          <base:localId>Building_DEHE06120000pOmU</base:localId>
+          <base:namespace>https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2</base:namespace>
+        </base:Identifier>
+      </bu-base:inspireId>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/residential"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-core3d:geometry3DLoD2>
+        <bu-core3d:BuildingGeometry3DLoD2>
+          <bu-core3d:geometryMultiSurface>
+            <!--Inlined geometry 'GEOMETRY_05d95710-ef6a-4822-a794-e94494dc3757'-->
+            <gml:MultiSurface gml:id="GEOMETRY_05d95710-ef6a-4822-a794-e94494dc3757" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_71fb3696-12a0-45ba-88fe-8b35d35c16b3" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584239 8.686154 49.584217 8.686181 49.584217 8.686181 49.584239 8.686154 49.584239 8.686154</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_b464d127-eb99-468d-8c5e-e07de99d9eb8" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584163 8.685987 49.584134 8.686023 49.584217 8.686181 49.584239 8.686154 49.584246 8.686145 49.584163 8.685987</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_b23a7764-130d-4e1c-bf13-73729c28ca2d" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584246 8.686145 49.584275 8.686109 49.584193 8.685951 49.584163 8.685987 49.584246 8.686145</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_332c05d8-da5e-4f42-9314-6c93b8605c8e" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584134 8.686023 49.584163 8.685987 49.584193 8.685951 49.584275 8.686109 49.584246 8.686145 49.584239 8.686154 49.584217 8.686181 49.584134 8.686023</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_dbc95032-b027-4c34-9c09-687f09c877d1" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584275 8.686109 49.584246 8.686145 49.584246 8.686145 49.584275 8.686109 49.584275 8.686109</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_dec62171-455e-4e02-a8ac-09e5a7b1eb41" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584246 8.686145 49.584239 8.686154 49.584239 8.686154 49.584246 8.686145 49.584246 8.686145</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_7a6a737a-4a3f-40e9-830f-095dc8aa492d" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584217 8.686181 49.584134 8.686023 49.584134 8.686023 49.584217 8.686181 49.584217 8.686181</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_b75023af-fdb8-4a41-b223-18d12685cba8" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584193 8.685951 49.584275 8.686109 49.584275 8.686109 49.584193 8.685951 49.584193 8.685951</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_c8511e58-5c3c-4ba8-8a20-e943924be2ca" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584163 8.685987 49.584193 8.685951 49.584193 8.685951 49.584163 8.685987 49.584163 8.685987</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_178a3207-48da-485f-ba38-c42cc4e56cf1" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584134 8.686023 49.584163 8.685987 49.584163 8.685987 49.584134 8.686023 49.584134 8.686023</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+            </gml:MultiSurface>
+          </bu-core3d:geometryMultiSurface>
+          <bu-core3d:terrainIntersection>
+            <!--Inlined geometry 'GEOMETRY_0b68b727-c6bc-469a-9d36-9606b8c7cc40'-->
+            <gml:MultiCurve gml:id="GEOMETRY_0b68b727-c6bc-469a-9d36-9606b8c7cc40" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_29eb1288-74e0-4f4d-ac19-4c5c76435cd7" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584163 8.685987 49.584162 8.685988 49.584158 8.685993 49.584153 8.685999 49.584153 8.685999 49.584153 8.685999 49.584148 8.686005 49.584144 8.686010 49.584143 8.686012 49.584142 8.686013 49.584138 8.686018 49.584136 8.686021 49.584134 8.686023</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_acb6bc50-d533-4968-a8c0-93cdc5435fea" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584193 8.685951 49.584189 8.685955 49.584188 8.685956 49.584187 8.685958 49.584183 8.685962 49.584180 8.685966 49.584178 8.685968 49.584176 8.685971 49.584173 8.685975 49.584171 8.685977 49.584168 8.685981 49.584165 8.685985 49.584163 8.685987</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_dae97d0e-ad3c-4f6a-ad37-a01f0b12aad9" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584193 8.685951 49.584196 8.685958 49.584198 8.685962 49.584203 8.685971 49.584207 8.685979 49.584210 8.685985 49.584216 8.685997 49.584218 8.685999 49.584222 8.686008 49.584225 8.686013 49.584225 8.686014 49.584232 8.686026 49.584234 8.686031 49.584239 8.686040 49.584244 8.686049 49.584246 8.686054 49.584253 8.686066 49.584254 8.686068 49.584257 8.686075 49.584261 8.686082 49.584262 8.686083 49.584268 8.686095 49.584271 8.686101 49.584275 8.686109</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_4cf9f3a3-9254-41c3-8047-fac8a0fa9df7" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584275 8.686109 49.584273 8.686112 49.584271 8.686115 49.584268 8.686118 49.584264 8.686123 49.584263 8.686125 49.584262 8.686126 49.584258 8.686131 49.584253 8.686137 49.584248 8.686143 49.584246 8.686145</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_bc13888b-9fdb-4e73-8ae1-79fd44987abb" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584246 8.686145 49.584244 8.686148 49.584243 8.686149 49.584241 8.686151 49.584239 8.686154</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_c10d1cfa-fd83-4fd0-94dd-73122af6075f" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584239 8.686154 49.584238 8.686155 49.584235 8.686159 49.584233 8.686162 49.584230 8.686165 49.584228 8.686168 49.584226 8.686170 49.584223 8.686174 49.584219 8.686179 49.584218 8.686180 49.584217 8.686181 49.584217 8.686181</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_d7061e5e-a4d7-4e77-a2c7-82e7f71494ae" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584134 8.686023 49.584136 8.686026 49.584136 8.686027 49.584139 8.686032 49.584143 8.686041 49.584145 8.686043 49.584151 8.686055 49.584154 8.686060 49.584158 8.686068 49.584163 8.686078 49.584165 8.686082 49.584172 8.686095 49.584172 8.686096 49.584174 8.686100 49.584179 8.686110 49.584181 8.686112 49.584187 8.686124 49.584190 8.686130 49.584194 8.686137 49.584199 8.686147 49.584201 8.686151 49.584208 8.686165 49.584208 8.686165 49.584209 8.686167 49.584215 8.686179 49.584217 8.686181</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+            </gml:MultiCurve>
+          </bu-core3d:terrainIntersection>
+          <bu-core3d:horizontalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:horizontalGeometryEstimatedAccuracy>
+          <bu-core3d:verticalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:verticalGeometryEstimatedAccuracy>
+        </bu-core3d:BuildingGeometry3DLoD2>
+      </bu-core3d:geometry3DLoD2>
+    </bu-core3d:Building>
+  </wfs:member>
+  <wfs:member>
+    <bu-core3d:Building gml:id="Building_DEHE06120000pOmX">
+      <gml:identifier codeSpace="http://inspire.ec.europa.eu/ids">https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2/Building_DEHE06120000pOmX</gml:identifier>
+      <bu-base:beginLifespanVersion>2020-03-15T23:00:00Z</bu-base:beginLifespanVersion>
+      <bu-base:conditionOfConstruction xsi:nil="true" nilReason="other:unpopulated"/>
+      <bu-base:externalReference>
+        <bu-base:ExternalReference>
+          <bu-base:informationSystem>http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100</bu-base:informationSystem>
+          <bu-base:informationSystemName>
+            <gco:CharacterString>DEHE06120000pOmX</gco:CharacterString>
+          </bu-base:informationSystemName>
+          <bu-base:reference>urn:adv:oid:DEHE06120000pOmX</bu-base:reference>
+        </bu-base:ExternalReference>
+      </bu-base:externalReference>
+      <bu-base:heightAboveGround>
+        <bu-base:HeightAboveGround>
+          <bu-base:heightReference xsi:nil="true"/>
+          <bu-base:lowReference xsi:nil="true" nilReason="unknown"/>
+          <bu-base:status xlink:href="http://inspire.ec.europa.eu/codelist/HeightStatusValue/measured"/>
+          <bu-base:value uom="m">6.485</bu-base:value>
+        </bu-base:HeightAboveGround>
+      </bu-base:heightAboveGround>
+      <bu-base:inspireId>
+        <base:Identifier>
+          <base:localId>Building_DEHE06120000pOmX</base:localId>
+          <base:namespace>https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2</base:namespace>
+        </base:Identifier>
+      </bu-base:inspireId>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/commerceAndServices"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/industrial"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-core3d:geometry3DLoD2>
+        <bu-core3d:BuildingGeometry3DLoD2>
+          <bu-core3d:geometryMultiSurface>
+            <!--Inlined geometry 'GEOMETRY_063ff365-70e9-4cb9-9d95-461bbbdc4090'-->
+            <gml:MultiSurface gml:id="GEOMETRY_063ff365-70e9-4cb9-9d95-461bbbdc4090" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_55a9dd95-d8f7-4e01-80bf-369b66e428a0" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584400 8.685990 49.584405 8.685952 49.584405 8.685952 49.584400 8.685990 49.584400 8.685990</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_a080cad0-fc0e-4ef0-a59a-bcd4d7b82120" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584405 8.685952 49.584439 8.685972 49.584435 8.686000 49.584400 8.685990 49.584405 8.685952</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_182e3968-94fc-4a80-8ef2-b901ef170a35" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584439 8.685972 49.584435 8.686000 49.584435 8.686000 49.584439 8.685972 49.584439 8.685972</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_199c086f-317a-42d5-935a-ff1525ccb898" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584405 8.685952 49.584439 8.685972 49.584439 8.685972 49.584405 8.685952 49.584405 8.685952</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_41a769ac-157a-4565-8916-dd7450329ed7" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584435 8.686000 49.584400 8.685990 49.584400 8.685990 49.584435 8.686000 49.584435 8.686000</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_3e09d3bb-7227-4fcd-ad95-33fe6343d5e0" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584400 8.685990 49.584435 8.686000 49.584439 8.685972 49.584405 8.685952 49.584400 8.685990</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+            </gml:MultiSurface>
+          </bu-core3d:geometryMultiSurface>
+          <bu-core3d:terrainIntersection>
+            <!--Inlined geometry 'GEOMETRY_f7ddcbca-20b4-4fd2-bf1b-e76b6954ccbc'-->
+            <gml:MultiCurve gml:id="GEOMETRY_f7ddcbca-20b4-4fd2-bf1b-e76b6954ccbc" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_b38e612d-739f-462b-b7c1-59a23b0cd32d" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584405 8.685952 49.584405 8.685952 49.584412 8.685956 49.584414 8.685957 49.584416 8.685958 49.584423 8.685963 49.584431 8.685968 49.584432 8.685968 49.584434 8.685970 49.584439 8.685972</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_0ef8cc2d-64b1-4ca4-82a0-c84163fc4bc4" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584439 8.685972 49.584438 8.685979 49.584437 8.685984 49.584437 8.685990 49.584436 8.685997 49.584435 8.686000</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_6cf314e1-5071-477b-b04a-d46c2ccb231f" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584400 8.685990 49.584405 8.685991 49.584411 8.685993 49.584414 8.685994 49.584422 8.685996 49.584423 8.685996 49.584428 8.685998 49.584432 8.685999 49.584433 8.685999 49.584435 8.686000</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_06b2575c-6e04-4531-9def-0774b1d0e897" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584405 8.685952 49.584404 8.685955 49.584404 8.685956 49.584403 8.685967 49.584403 8.685970 49.584402 8.685978 49.584401 8.685984 49.584400 8.685990</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+            </gml:MultiCurve>
+          </bu-core3d:terrainIntersection>
+          <bu-core3d:horizontalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:horizontalGeometryEstimatedAccuracy>
+          <bu-core3d:verticalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:verticalGeometryEstimatedAccuracy>
+        </bu-core3d:BuildingGeometry3DLoD2>
+      </bu-core3d:geometry3DLoD2>
+    </bu-core3d:Building>
+  </wfs:member>
+  <wfs:member>
+    <bu-core3d:Building gml:id="Building_DEHE06120000pOqy">
+      <gml:identifier codeSpace="http://inspire.ec.europa.eu/ids">https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2/Building_DEHE06120000pOqy</gml:identifier>
+      <bu-base:beginLifespanVersion>2020-03-15T23:00:00Z</bu-base:beginLifespanVersion>
+      <bu-base:conditionOfConstruction xsi:nil="true" nilReason="other:unpopulated"/>
+      <bu-base:externalReference>
+        <bu-base:ExternalReference>
+          <bu-base:informationSystem>http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100</bu-base:informationSystem>
+          <bu-base:informationSystemName>
+            <gco:CharacterString>DEHE06120000pOqy</gco:CharacterString>
+          </bu-base:informationSystemName>
+          <bu-base:reference>urn:adv:oid:DEHE06120000pOqy</bu-base:reference>
+        </bu-base:ExternalReference>
+      </bu-base:externalReference>
+      <bu-base:heightAboveGround>
+        <bu-base:HeightAboveGround>
+          <bu-base:heightReference xsi:nil="true"/>
+          <bu-base:lowReference xsi:nil="true" nilReason="unknown"/>
+          <bu-base:status xlink:href="http://inspire.ec.europa.eu/codelist/HeightStatusValue/measured"/>
+          <bu-base:value uom="m">3.939</bu-base:value>
+        </bu-base:HeightAboveGround>
+      </bu-base:heightAboveGround>
+      <bu-base:inspireId>
+        <base:Identifier>
+          <base:localId>Building_DEHE06120000pOqy</base:localId>
+          <base:namespace>https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2</base:namespace>
+        </base:Identifier>
+      </bu-base:inspireId>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/residential"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-core3d:geometry3DLoD2>
+        <bu-core3d:BuildingGeometry3DLoD2>
+          <bu-core3d:geometryMultiSurface>
+            <!--Inlined geometry 'GEOMETRY_56b095c7-bf2c-4045-ae28-88cded34bd51'-->
+            <gml:MultiSurface gml:id="GEOMETRY_56b095c7-bf2c-4045-ae28-88cded34bd51" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_7fbfb8b9-8403-4cb3-84a6-0bd599d6c021" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581807 8.686909 49.581848 8.686883 49.581848 8.686883 49.581807 8.686909 49.581807 8.686909</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_a7e18ac5-2cc7-4d70-9341-9523459664ef" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581848 8.686883 49.581807 8.686909 49.581828 8.686896 49.581848 8.686883</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_578b20ef-c92c-464f-9472-0c53d2ccae81" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581827 8.686982 49.581868 8.686955 49.581847 8.686969 49.581827 8.686982</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_b51ed418-f8bd-444b-970d-2141ae99faf3" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581868 8.686955 49.581848 8.686883 49.581828 8.686896 49.581847 8.686969 49.581868 8.686955</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_f150b5cf-147b-4763-994e-31251344224e" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581827 8.686982 49.581807 8.686909 49.581807 8.686909 49.581827 8.686982 49.581827 8.686982</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_6dee02c1-b339-49a8-af5b-3bc06ba1f308" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581848 8.686883 49.581868 8.686955 49.581827 8.686982 49.581807 8.686909 49.581848 8.686883</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_d02748d9-472b-4f94-8085-b11e2ba81377" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581848 8.686883 49.581868 8.686955 49.581868 8.686955 49.581848 8.686883 49.581848 8.686883</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_e1357209-2866-4dc4-880e-2984665b6a78" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581868 8.686955 49.581827 8.686982 49.581827 8.686982 49.581868 8.686955 49.581868 8.686955</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_e4594c58-6277-46fd-ade2-93ef96b664d1" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581807 8.686909 49.581827 8.686982 49.581847 8.686969 49.581828 8.686896 49.581807 8.686909</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+            </gml:MultiSurface>
+          </bu-core3d:geometryMultiSurface>
+          <bu-core3d:terrainIntersection>
+            <!--Inlined geometry 'GEOMETRY_7a465836-5855-4d43-ad84-a49e77219258'-->
+            <gml:MultiCurve gml:id="GEOMETRY_7a465836-5855-4d43-ad84-a49e77219258" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_c92b1085-848f-4260-b56c-7169ad4c2c7c" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581848 8.686883 49.581849 8.686886 49.581852 8.686898 49.581853 8.686899 49.581853 8.686902 49.581856 8.686913 49.581859 8.686921 49.581860 8.686927 49.581862 8.686935 49.581864 8.686941 49.581865 8.686945 49.581868 8.686955 49.581868 8.686955</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_43e2bb67-cf77-4a1e-b47e-1adb8ae33f91" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581868 8.686955 49.581864 8.686958 49.581862 8.686959 49.581858 8.686962 49.581853 8.686965 49.581852 8.686966 49.581847 8.686969 49.581845 8.686970 49.581844 8.686970 49.581839 8.686974 49.581835 8.686976 49.581832 8.686978 49.581827 8.686982</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_f6776d74-618d-4087-af96-08d7713dde92" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581807 8.686909 49.581808 8.686913 49.581808 8.686914 49.581808 8.686914 49.581812 8.686927 49.581815 8.686937 49.581816 8.686941 49.581817 8.686947 49.581819 8.686955 49.581821 8.686960 49.581823 8.686969 49.581826 8.686981 49.581827 8.686982</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_640eff1d-620d-4a3c-b106-e193ab0207cb" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581848 8.686883 49.581844 8.686885 49.581844 8.686885 49.581844 8.686886 49.581838 8.686890 49.581835 8.686891 49.581831 8.686894 49.581826 8.686897 49.581825 8.686898 49.581822 8.686900 49.581819 8.686902 49.581817 8.686903 49.581812 8.686906 49.581808 8.686908 49.581807 8.686909</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+            </gml:MultiCurve>
+          </bu-core3d:terrainIntersection>
+          <bu-core3d:horizontalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:horizontalGeometryEstimatedAccuracy>
+          <bu-core3d:verticalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:verticalGeometryEstimatedAccuracy>
+        </bu-core3d:BuildingGeometry3DLoD2>
+      </bu-core3d:geometry3DLoD2>
+    </bu-core3d:Building>
+  </wfs:member>
+  <wfs:member>
+    <bu-core3d:Building gml:id="Building_DEHE06120000pOqA">
+      <gml:identifier codeSpace="http://inspire.ec.europa.eu/ids">https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2/Building_DEHE06120000pOqA</gml:identifier>
+      <gml:name>(1:"Frische Quelle")</gml:name>
+      <bu-base:beginLifespanVersion>2020-03-15T23:00:00Z</bu-base:beginLifespanVersion>
+      <bu-base:conditionOfConstruction xsi:nil="true" nilReason="other:unpopulated"/>
+      <bu-base:externalReference>
+        <bu-base:ExternalReference>
+          <bu-base:informationSystem>http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100</bu-base:informationSystem>
+          <bu-base:informationSystemName>
+            <gco:CharacterString>DEHE06120000pOqA</gco:CharacterString>
+          </bu-base:informationSystemName>
+          <bu-base:reference>urn:adv:oid:DEHE06120000pOqA</bu-base:reference>
+        </bu-base:ExternalReference>
+      </bu-base:externalReference>
+      <bu-base:heightAboveGround>
+        <bu-base:HeightAboveGround>
+          <bu-base:heightReference xsi:nil="true"/>
+          <bu-base:lowReference xsi:nil="true" nilReason="unknown"/>
+          <bu-base:status xlink:href="http://inspire.ec.europa.eu/codelist/HeightStatusValue/measured"/>
+          <bu-base:value uom="m">13.418</bu-base:value>
+        </bu-base:HeightAboveGround>
+      </bu-base:heightAboveGround>
+      <bu-base:inspireId>
+        <base:Identifier>
+          <base:localId>Building_DEHE06120000pOqA</base:localId>
+          <base:namespace>https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2</base:namespace>
+        </base:Identifier>
+      </bu-base:inspireId>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/commerceAndServices"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/industrial"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-core3d:geometry3DLoD2>
+        <bu-core3d:BuildingGeometry3DLoD2>
+          <bu-core3d:geometryMultiSurface>
+            <!--Inlined geometry 'GEOMETRY_23bf34ce-d34c-4f9a-941d-ed3957098451'-->
+            <gml:MultiSurface gml:id="GEOMETRY_23bf34ce-d34c-4f9a-941d-ed3957098451" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_6af45b82-b464-4f6e-abbb-414abf76d764" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581289 8.687186 49.581260 8.687219 49.581299 8.687302 49.581343 8.687393 49.581372 8.687360 49.581289 8.687186</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_1a70daee-5218-4a07-bcd9-c44600df5d34" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581372 8.687360 49.581343 8.687393 49.581343 8.687393 49.581372 8.687360 49.581372 8.687360</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_66a8bfbb-8343-4aed-8979-a38250ba789e" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581343 8.687393 49.581299 8.687302 49.581299 8.687302 49.581343 8.687393 49.581343 8.687393</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_8aff29f2-5434-4060-80ae-3a2469e6f0ca" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581299 8.687302 49.581260 8.687219 49.581289 8.687186 49.581318 8.687153 49.581366 8.687254 49.581395 8.687316 49.581401 8.687327 49.581372 8.687360 49.581343 8.687393 49.581299 8.687302</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_7e2f12fd-ec31-4043-81d4-1b43b04a9bdb" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581372 8.687360 49.581401 8.687327 49.581395 8.687316 49.581366 8.687254 49.581318 8.687153 49.581289 8.687186 49.581372 8.687360</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_04c7871a-54ca-45fa-baa0-97870a131082" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581299 8.687302 49.581260 8.687219 49.581260 8.687219 49.581299 8.687302 49.581299 8.687302</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_7797ae8e-f98a-4b50-8345-5453b63640aa" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581401 8.687327 49.581372 8.687360 49.581372 8.687360 49.581401 8.687327 49.581401 8.687327</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_8360593c-2f7e-44cc-a482-8b03f18f9d04" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581395 8.687316 49.581401 8.687327 49.581401 8.687327 49.581395 8.687316 49.581395 8.687316</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_b7f2993f-4cf5-445d-a9f5-2cb37e690d15" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581366 8.687254 49.581395 8.687316 49.581395 8.687316 49.581366 8.687254 49.581366 8.687254</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_b80ab0ac-ea9c-4a25-8b22-520aa19258ea" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581289 8.687186 49.581318 8.687153 49.581318 8.687153 49.581289 8.687186 49.581289 8.687186</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_f43b18c2-e27d-4da7-b106-d3c0e91ac5f3" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581260 8.687219 49.581289 8.687186 49.581289 8.687186 49.581260 8.687219 49.581260 8.687219</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_ae424023-cebc-40bf-abda-4fa0ed02e858" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581318 8.687153 49.581366 8.687254 49.581366 8.687254 49.581318 8.687153 49.581318 8.687153</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+            </gml:MultiSurface>
+          </bu-core3d:geometryMultiSurface>
+          <bu-core3d:terrainIntersection>
+            <!--Inlined geometry 'GEOMETRY_dcfa497d-044a-402a-a00a-625dfa4d94c8'-->
+            <gml:MultiCurve gml:id="GEOMETRY_dcfa497d-044a-402a-a00a-625dfa4d94c8" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_952144ac-6d1e-4371-a915-40e6fcc92c2b" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581260 8.687219 49.581260 8.687221 49.581261 8.687221 49.581262 8.687224 49.581267 8.687235 49.581269 8.687239 49.581274 8.687249 49.581279 8.687258 49.581281 8.687263 49.581286 8.687274 49.581287 8.687277 49.581288 8.687277 49.581294 8.687290 49.581297 8.687296 49.581299 8.687302</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_0b639d62-d69f-43c8-a8f5-c270c04bebc3" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581289 8.687186 49.581287 8.687188 49.581285 8.687190 49.581282 8.687194 49.581280 8.687196 49.581278 8.687198 49.581275 8.687202 49.581270 8.687208 49.581270 8.687208 49.581269 8.687208 49.581264 8.687214 49.581260 8.687218 49.581260 8.687219</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_60217da5-6463-4364-bfa3-f7ad0f9ee901" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581318 8.687153 49.581316 8.687155 49.581314 8.687157 49.581311 8.687161 49.581307 8.687166 49.581306 8.687167 49.581305 8.687167 49.581301 8.687173 49.581296 8.687178 49.581296 8.687178 49.581294 8.687180 49.581290 8.687184 49.581289 8.687186</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_7257ec7d-5f43-464c-b319-a4e98202b37f" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581318 8.687153 49.581323 8.687165 49.581324 8.687166 49.581325 8.687168 49.581330 8.687179 49.581332 8.687184 49.581337 8.687193 49.581341 8.687203 49.581343 8.687207 49.581349 8.687219 49.581350 8.687221 49.581350 8.687222 49.581357 8.687235 49.581359 8.687241 49.581363 8.687248 49.581366 8.687254</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_9f75c5ea-b41e-490c-bddf-56c3f93f5048" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581366 8.687254 49.581368 8.687260 49.581370 8.687262 49.581373 8.687269 49.581376 8.687276 49.581378 8.687278 49.581383 8.687290 49.581387 8.687297 49.581390 8.687304 49.581395 8.687316</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_3917a3e6-36f1-4107-9046-a013d62ee525" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581395 8.687316 49.581396 8.687316 49.581396 8.687317 49.581398 8.687320 49.581401 8.687327</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_be57c280-5a4c-4103-b14b-24d496631f09" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581401 8.687327 49.581397 8.687331 49.581396 8.687332 49.581396 8.687333 49.581391 8.687338 49.581387 8.687343 49.581386 8.687344 49.581385 8.687345 49.581381 8.687350 49.581378 8.687353 49.581375 8.687355 49.581372 8.687359 49.581372 8.687360</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_34a1da4b-131c-48f8-8b78-5a8f3ad4da75" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581372 8.687360 49.581370 8.687361 49.581369 8.687363 49.581365 8.687367 49.581360 8.687373 49.581360 8.687373 49.581355 8.687379 49.581351 8.687383 49.581349 8.687385 49.581348 8.687387 49.581344 8.687391 49.581343 8.687393</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_4e301164-1d77-4ead-936c-b0acc9894dd0" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581299 8.687302 49.581300 8.687304 49.581306 8.687315 49.581307 8.687318 49.581310 8.687325 49.581314 8.687332 49.581315 8.687334 49.581320 8.687346 49.581324 8.687353 49.581327 8.687359 49.581333 8.687372 49.581333 8.687373 49.581335 8.687376 49.581340 8.687387 49.581342 8.687391 49.581343 8.687393</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+            </gml:MultiCurve>
+          </bu-core3d:terrainIntersection>
+          <bu-core3d:horizontalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:horizontalGeometryEstimatedAccuracy>
+          <bu-core3d:verticalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:verticalGeometryEstimatedAccuracy>
+        </bu-core3d:BuildingGeometry3DLoD2>
+      </bu-core3d:geometry3DLoD2>
+    </bu-core3d:Building>
+  </wfs:member>
+  <wfs:member>
+    <bu-core3d:Building gml:id="Building_DEHE06120000pOqD">
+      <gml:identifier codeSpace="http://inspire.ec.europa.eu/ids">https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2/Building_DEHE06120000pOqD</gml:identifier>
+      <bu-base:beginLifespanVersion>2020-03-15T23:00:00Z</bu-base:beginLifespanVersion>
+      <bu-base:conditionOfConstruction xsi:nil="true" nilReason="other:unpopulated"/>
+      <bu-base:externalReference>
+        <bu-base:ExternalReference>
+          <bu-base:informationSystem>http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100</bu-base:informationSystem>
+          <bu-base:informationSystemName>
+            <gco:CharacterString>DEHE06120000pOqD</gco:CharacterString>
+          </bu-base:informationSystemName>
+          <bu-base:reference>urn:adv:oid:DEHE06120000pOqD</bu-base:reference>
+        </bu-base:ExternalReference>
+      </bu-base:externalReference>
+      <bu-base:heightAboveGround>
+        <bu-base:HeightAboveGround>
+          <bu-base:heightReference xsi:nil="true"/>
+          <bu-base:lowReference xsi:nil="true" nilReason="unknown"/>
+          <bu-base:status xlink:href="http://inspire.ec.europa.eu/codelist/HeightStatusValue/measured"/>
+          <bu-base:value uom="m">11.776</bu-base:value>
+        </bu-base:HeightAboveGround>
+      </bu-base:heightAboveGround>
+      <bu-base:inspireId>
+        <base:Identifier>
+          <base:localId>Building_DEHE06120000pOqD</base:localId>
+          <base:namespace>https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2</base:namespace>
+        </base:Identifier>
+      </bu-base:inspireId>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/commerceAndServices"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/industrial"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-core3d:geometry3DLoD2>
+        <bu-core3d:BuildingGeometry3DLoD2>
+          <bu-core3d:geometryMultiSurface>
+            <!--Inlined geometry 'GEOMETRY_27960687-6087-4fcc-9411-5344aa66e5ee'-->
+            <gml:MultiSurface gml:id="GEOMETRY_27960687-6087-4fcc-9411-5344aa66e5ee" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_6dc79fe6-54d8-4937-a88f-475adeb3b307" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581299 8.687302 49.581260 8.687219 49.581276 8.687254 49.581299 8.687302</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_9b716d8d-342d-4c5c-8bf0-445b0b1d0f73" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581231 8.687251 49.581260 8.687219 49.581260 8.687219 49.581231 8.687251 49.581231 8.687251</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_ceeef18f-536d-49cc-a74a-9ee47a599d78" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581275 8.687329 49.581231 8.687251 49.581231 8.687251 49.581275 8.687329 49.581275 8.687329</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_d343b47a-359c-4693-807a-0607904fb31a" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581275 8.687329 49.581299 8.687302 49.581276 8.687254 49.581250 8.687284 49.581275 8.687329</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_6b98daa8-6f94-4812-b3e4-6551fe616786" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581299 8.687302 49.581275 8.687329 49.581275 8.687329 49.581299 8.687302 49.581299 8.687302</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_05dd99e8-a25b-4bf4-ab17-7f404571371f" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581260 8.687219 49.581231 8.687251 49.581250 8.687284 49.581276 8.687254 49.581260 8.687219</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_e7fde380-1706-446d-8020-701c11113f5c" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581231 8.687251 49.581260 8.687219 49.581299 8.687302 49.581275 8.687329 49.581231 8.687251</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_1f2bac37-8fcd-4cde-bdfb-1b6816c73da7" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581260 8.687219 49.581299 8.687302 49.581299 8.687302 49.581260 8.687219 49.581260 8.687219</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_56f90233-eb99-467d-ba4f-5bfc47fbee5c" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581231 8.687251 49.581275 8.687329 49.581250 8.687284 49.581231 8.687251</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+            </gml:MultiSurface>
+          </bu-core3d:geometryMultiSurface>
+          <bu-core3d:terrainIntersection>
+            <!--Inlined geometry 'GEOMETRY_f38b1055-387f-4831-a8e3-3722639122cb'-->
+            <gml:MultiCurve gml:id="GEOMETRY_f38b1055-387f-4831-a8e3-3722639122cb" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_23dfd499-5864-499b-9ed0-902fbdd40a23" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581260 8.687219 49.581259 8.687219 49.581257 8.687221 49.581254 8.687225 49.581251 8.687228 49.581249 8.687231 49.581245 8.687235 49.581244 8.687237 49.581243 8.687238 49.581238 8.687243 49.581234 8.687248 49.581233 8.687249 49.581233 8.687249 49.581231 8.687251</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_a3195faa-eb06-4249-82f6-f7051c2f90d1" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581260 8.687219 49.581260 8.687221 49.581261 8.687221 49.581262 8.687224 49.581267 8.687235 49.581269 8.687239 49.581274 8.687249 49.581279 8.687258 49.581281 8.687263 49.581286 8.687274 49.581287 8.687277 49.581288 8.687277 49.581294 8.687290 49.581297 8.687296 49.581299 8.687302</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_aee26db4-0da6-4d71-b7b0-2032ec656d56" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581299 8.687302 49.581297 8.687304 49.581297 8.687305 49.581297 8.687305 49.581292 8.687310 49.581288 8.687315 49.581286 8.687316 49.581285 8.687318 49.581281 8.687322 49.581279 8.687325 49.581276 8.687328 49.581275 8.687329</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_2dc333f6-acc9-4c72-8ca6-2e931001f154" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581231 8.687251 49.581234 8.687255 49.581238 8.687263 49.581243 8.687271 49.581246 8.687277 49.581252 8.687287 49.581253 8.687291 49.581261 8.687304 49.581261 8.687304 49.581263 8.687308 49.581269 8.687318 49.581270 8.687320 49.581275 8.687329</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+            </gml:MultiCurve>
+          </bu-core3d:terrainIntersection>
+          <bu-core3d:horizontalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:horizontalGeometryEstimatedAccuracy>
+          <bu-core3d:verticalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:verticalGeometryEstimatedAccuracy>
+        </bu-core3d:BuildingGeometry3DLoD2>
+      </bu-core3d:geometry3DLoD2>
+    </bu-core3d:Building>
+  </wfs:member>
+  <wfs:member>
+    <bu-core3d:Building gml:id="Building_DEHE06120000pOqx">
+      <gml:identifier codeSpace="http://inspire.ec.europa.eu/ids">https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2/Building_DEHE06120000pOqx</gml:identifier>
+      <bu-base:beginLifespanVersion>2020-03-15T23:00:00Z</bu-base:beginLifespanVersion>
+      <bu-base:conditionOfConstruction xsi:nil="true" nilReason="other:unpopulated"/>
+      <bu-base:externalReference>
+        <bu-base:ExternalReference>
+          <bu-base:informationSystem>http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100</bu-base:informationSystem>
+          <bu-base:informationSystemName>
+            <gco:CharacterString>DEHE06120000pOqx</gco:CharacterString>
+          </bu-base:informationSystemName>
+          <bu-base:reference>urn:adv:oid:DEHE06120000pOqx</bu-base:reference>
+        </bu-base:ExternalReference>
+      </bu-base:externalReference>
+      <bu-base:heightAboveGround>
+        <bu-base:HeightAboveGround>
+          <bu-base:heightReference xsi:nil="true"/>
+          <bu-base:lowReference xsi:nil="true" nilReason="unknown"/>
+          <bu-base:status xlink:href="http://inspire.ec.europa.eu/codelist/HeightStatusValue/measured"/>
+          <bu-base:value uom="m">7.217</bu-base:value>
+        </bu-base:HeightAboveGround>
+      </bu-base:heightAboveGround>
+      <bu-base:inspireId>
+        <base:Identifier>
+          <base:localId>Building_DEHE06120000pOqx</base:localId>
+          <base:namespace>https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2</base:namespace>
+        </base:Identifier>
+      </bu-base:inspireId>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/commerceAndServices"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/industrial"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-core3d:geometry3DLoD2>
+        <bu-core3d:BuildingGeometry3DLoD2>
+          <bu-core3d:geometryMultiSurface>
+            <!--Inlined geometry 'GEOMETRY_14cf4782-bed5-49e0-8fd0-09a61fefeb74'-->
+            <gml:MultiSurface gml:id="GEOMETRY_14cf4782-bed5-49e0-8fd0-09a61fefeb74" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_1d7b7c8e-9d83-47f1-89d7-90d7acde2b91" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581496 8.687280 49.581565 8.687212 49.581531 8.687246 49.581496 8.687280</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_4b540b4e-fbe2-479e-84ea-540186c08d61" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581565 8.687212 49.581496 8.687280 49.581496 8.687280 49.581565 8.687212 49.581565 8.687212</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_c3b01de1-d912-4c0f-8652-e6ecd30d7ead" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581418 8.686865 49.581350 8.686933 49.581384 8.686899 49.581418 8.686865</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_3472b6ca-93ec-476a-848e-181c8874102d" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581418 8.686865 49.581565 8.687212 49.581565 8.687212 49.581418 8.686865 49.581418 8.686865</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_25290812-1528-438b-ba7c-0506bb707863" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581350 8.686933 49.581418 8.686865 49.581418 8.686865 49.581350 8.686933 49.581350 8.686933</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_2c279cfb-0d69-4833-8109-78aad5da693c" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581350 8.686933 49.581496 8.687280 49.581531 8.687246 49.581384 8.686899 49.581350 8.686933</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_a8d87191-dab5-461f-a35e-a1c34857210b" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581565 8.687212 49.581418 8.686865 49.581384 8.686899 49.581531 8.687246 49.581565 8.687212</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_5f87bdb0-520a-444f-9aba-c5bea32c49ba" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581418 8.686865 49.581565 8.687212 49.581496 8.687280 49.581350 8.686933 49.581418 8.686865</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_a67e85b9-9afb-43d2-8bbc-bd008a68c2ae" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581496 8.687280 49.581350 8.686933 49.581350 8.686933 49.581496 8.687280 49.581496 8.687280</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+            </gml:MultiSurface>
+          </bu-core3d:geometryMultiSurface>
+          <bu-core3d:terrainIntersection>
+            <!--Inlined geometry 'GEOMETRY_99ed4978-2a50-4284-8a1b-d1693c0d3ff8'-->
+            <gml:MultiCurve gml:id="GEOMETRY_99ed4978-2a50-4284-8a1b-d1693c0d3ff8" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_17478c4e-92db-48f2-b97a-814f26f7dee6" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581418 8.686865 49.581421 8.686874 49.581422 8.686875 49.581422 8.686876 49.581428 8.686888 49.581430 8.686895 49.581433 8.686902 49.581439 8.686914 49.581439 8.686916 49.581440 8.686917 49.581445 8.686930 49.581449 8.686938 49.581451 8.686944 49.581455 8.686953 49.581457 8.686957 49.581458 8.686960 49.581463 8.686971 49.581467 8.686981 49.581468 8.686985 49.581471 8.686992 49.581474 8.686999 49.581476 8.687002 49.581480 8.687012 49.581485 8.687024 49.581486 8.687026 49.581488 8.687031 49.581492 8.687040 49.581494 8.687045 49.581498 8.687054 49.581503 8.687067 49.581503 8.687068 49.581504 8.687070 49.581509 8.687081 49.581512 8.687088 49.581515 8.687095 49.581521 8.687108 49.581521 8.687109 49.581521 8.687109 49.581527 8.687123 49.581530 8.687131 49.581532 8.687137 49.581537 8.687147 49.581538 8.687150 49.581539 8.687152 49.581544 8.687164 49.581548 8.687174 49.581550 8.687178 49.581553 8.687186 49.581556 8.687192 49.581557 8.687195 49.581562 8.687206 49.581565 8.687212</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_5b4d20a0-2a8c-47e8-953a-25c0a60aa567" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581565 8.687212 49.581563 8.687214 49.581557 8.687220 49.581557 8.687220 49.581557 8.687220 49.581552 8.687225 49.581548 8.687229 49.581546 8.687231 49.581544 8.687233 49.581541 8.687236 49.581539 8.687238 49.581536 8.687241 49.581530 8.687247 49.581530 8.687247 49.581530 8.687247 49.581525 8.687252 49.581521 8.687256 49.581519 8.687258 49.581516 8.687261 49.581514 8.687263 49.581512 8.687265 49.581508 8.687269 49.581503 8.687274 49.581503 8.687274 49.581502 8.687275 49.581497 8.687280 49.581496 8.687280</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_7e8fcd89-61d1-4233-b9d4-7c41bfada468" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581350 8.686933 49.581350 8.686933 49.581354 8.686944 49.581359 8.686955 49.581360 8.686958 49.581363 8.686964 49.581366 8.686972 49.581368 8.686976 49.581372 8.686986 49.581377 8.686997 49.581378 8.686999 49.581379 8.687003 49.581383 8.687013 49.581386 8.687019 49.581389 8.687027 49.581395 8.687040 49.581395 8.687041 49.581395 8.687042 49.581401 8.687054 49.581404 8.687062 49.581407 8.687068 49.581412 8.687080 49.581413 8.687082 49.581413 8.687083 49.581418 8.687096 49.581422 8.687104 49.581424 8.687110 49.581428 8.687119 49.581430 8.687123 49.581431 8.687126 49.581436 8.687137 49.581440 8.687147 49.581442 8.687151 49.581445 8.687158 49.581448 8.687165 49.581449 8.687169 49.581453 8.687179 49.581458 8.687190 49.581459 8.687192 49.581461 8.687197 49.581465 8.687206 49.581467 8.687211 49.581471 8.687220 49.581476 8.687233 49.581477 8.687234 49.581478 8.687236 49.581483 8.687248 49.581485 8.687254 49.581488 8.687261 49.581494 8.687274 49.581494 8.687275 49.581494 8.687276 49.581496 8.687280</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_3ddacc84-48f5-4eaf-ae72-6d90bdb71cd5" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581418 8.686865 49.581416 8.686866 49.581412 8.686870 49.581411 8.686872 49.581408 8.686875 49.581405 8.686877 49.581403 8.686879 49.581400 8.686883 49.581394 8.686888 49.581394 8.686888 49.581394 8.686889 49.581389 8.686894 49.581385 8.686897 49.581383 8.686899 49.581380 8.686902 49.581378 8.686905 49.581377 8.686906 49.581372 8.686910 49.581368 8.686915 49.581367 8.686916 49.581366 8.686916 49.581362 8.686921 49.581359 8.686924 49.581356 8.686926 49.581352 8.686930 49.581351 8.686932 49.581350 8.686933</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+            </gml:MultiCurve>
+          </bu-core3d:terrainIntersection>
+          <bu-core3d:horizontalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:horizontalGeometryEstimatedAccuracy>
+          <bu-core3d:verticalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:verticalGeometryEstimatedAccuracy>
+        </bu-core3d:BuildingGeometry3DLoD2>
+      </bu-core3d:geometry3DLoD2>
+    </bu-core3d:Building>
+  </wfs:member>
+  <wfs:member>
+    <bu-core3d:Building gml:id="Building_DEHE06120000pOqC">
+      <gml:identifier codeSpace="http://inspire.ec.europa.eu/ids">https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2/Building_DEHE06120000pOqC</gml:identifier>
+      <bu-base:beginLifespanVersion>2020-03-15T23:00:00Z</bu-base:beginLifespanVersion>
+      <bu-base:conditionOfConstruction xsi:nil="true" nilReason="other:unpopulated"/>
+      <bu-base:externalReference>
+        <bu-base:ExternalReference>
+          <bu-base:informationSystem>http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100</bu-base:informationSystem>
+          <bu-base:informationSystemName>
+            <gco:CharacterString>DEHE06120000pOqC</gco:CharacterString>
+          </bu-base:informationSystemName>
+          <bu-base:reference>urn:adv:oid:DEHE06120000pOqC</bu-base:reference>
+        </bu-base:ExternalReference>
+      </bu-base:externalReference>
+      <bu-base:heightAboveGround>
+        <bu-base:HeightAboveGround>
+          <bu-base:heightReference xsi:nil="true"/>
+          <bu-base:lowReference xsi:nil="true" nilReason="unknown"/>
+          <bu-base:status xlink:href="http://inspire.ec.europa.eu/codelist/HeightStatusValue/measured"/>
+          <bu-base:value uom="m">5.484</bu-base:value>
+        </bu-base:HeightAboveGround>
+      </bu-base:heightAboveGround>
+      <bu-base:inspireId>
+        <base:Identifier>
+          <base:localId>Building_DEHE06120000pOqC</base:localId>
+          <base:namespace>https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2</base:namespace>
+        </base:Identifier>
+      </bu-base:inspireId>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/commerceAndServices"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/industrial"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-core3d:geometry3DLoD2>
+        <bu-core3d:BuildingGeometry3DLoD2>
+          <bu-core3d:geometryMultiSurface>
+            <!--Inlined geometry 'GEOMETRY_257d82fa-b97f-4d97-996e-bfc7abef74ff'-->
+            <gml:MultiSurface gml:id="GEOMETRY_257d82fa-b97f-4d97-996e-bfc7abef74ff" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_6f975392-0f84-494d-a622-5baed4d96e71" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581401 8.687214 49.581431 8.687276 49.581431 8.687276 49.581401 8.687214 49.581401 8.687214</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_df43aed6-dac7-45f0-964e-21e2e2b88ee5" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581366 8.687254 49.581401 8.687214 49.581401 8.687214 49.581366 8.687254 49.581366 8.687254</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_a6b43c25-c1a0-406a-9ebf-2fd0a5e8b5e7" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581366 8.687254 49.581395 8.687316 49.581431 8.687276 49.581401 8.687214 49.581366 8.687254</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_3c721acd-4ffa-43bd-a02c-0bd7af5a4661" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581395 8.687316 49.581366 8.687254 49.581366 8.687254 49.581395 8.687316 49.581395 8.687316</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_cce6c5c3-2297-4794-8905-e7f304d0323c" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581431 8.687276 49.581395 8.687316 49.581395 8.687316 49.581431 8.687276 49.581431 8.687276</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_9f0a57fa-6cf9-44c5-aada-c9b4e72fb984" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581401 8.687214 49.581431 8.687276 49.581395 8.687316 49.581366 8.687254 49.581401 8.687214</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+            </gml:MultiSurface>
+          </bu-core3d:geometryMultiSurface>
+          <bu-core3d:terrainIntersection>
+            <!--Inlined geometry 'GEOMETRY_00662273-d85e-4325-9e2c-3dfbea8288ea'-->
+            <gml:MultiCurve gml:id="GEOMETRY_00662273-d85e-4325-9e2c-3dfbea8288ea" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_b1bbe58f-ebf0-42f7-bd42-081d3465fd25" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581401 8.687214 49.581404 8.687220 49.581405 8.687220 49.581405 8.687222 49.581411 8.687234 49.581413 8.687239 49.581418 8.687248 49.581422 8.687258 49.581424 8.687262 49.581429 8.687273 49.581431 8.687276 49.581431 8.687276</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_c461121a-58df-4816-9203-866bf27f6256" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581431 8.687276 49.581426 8.687281 49.581423 8.687285 49.581421 8.687287 49.581419 8.687290 49.581416 8.687293 49.581414 8.687295 49.581411 8.687299 49.581406 8.687303 49.581405 8.687305 49.581405 8.687306 49.581400 8.687311 49.581396 8.687316 49.581395 8.687316</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_5a4fd657-2ae1-40de-9411-ea83dfa767c7" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581366 8.687254 49.581368 8.687260 49.581370 8.687262 49.581373 8.687269 49.581376 8.687276 49.581378 8.687278 49.581383 8.687290 49.581387 8.687297 49.581390 8.687304 49.581395 8.687316</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_64ccbdbc-8228-4055-be12-a39772140b55" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581401 8.687214 49.581401 8.687215 49.581396 8.687221 49.581395 8.687221 49.581395 8.687221 49.581390 8.687227 49.581386 8.687231 49.581385 8.687232 49.581383 8.687234 49.581380 8.687238 49.581377 8.687241 49.581375 8.687244 49.581371 8.687248 49.581370 8.687250 49.581368 8.687251 49.581366 8.687254</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+            </gml:MultiCurve>
+          </bu-core3d:terrainIntersection>
+          <bu-core3d:horizontalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:horizontalGeometryEstimatedAccuracy>
+          <bu-core3d:verticalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:verticalGeometryEstimatedAccuracy>
+        </bu-core3d:BuildingGeometry3DLoD2>
+      </bu-core3d:geometry3DLoD2>
+    </bu-core3d:Building>
+  </wfs:member>
+  <wfs:member>
+    <bu-core3d:Building gml:id="Building_DEHE06120000pOqz">
+      <gml:identifier codeSpace="http://inspire.ec.europa.eu/ids">https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2/Building_DEHE06120000pOqz</gml:identifier>
+      <bu-base:beginLifespanVersion>2020-03-15T23:00:00Z</bu-base:beginLifespanVersion>
+      <bu-base:conditionOfConstruction xsi:nil="true" nilReason="other:unpopulated"/>
+      <bu-base:externalReference>
+        <bu-base:ExternalReference>
+          <bu-base:informationSystem>http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100</bu-base:informationSystem>
+          <bu-base:informationSystemName>
+            <gco:CharacterString>DEHE06120000pOqz</gco:CharacterString>
+          </bu-base:informationSystemName>
+          <bu-base:reference>urn:adv:oid:DEHE06120000pOqz</bu-base:reference>
+        </bu-base:ExternalReference>
+      </bu-base:externalReference>
+      <bu-base:heightAboveGround>
+        <bu-base:HeightAboveGround>
+          <bu-base:heightReference xsi:nil="true"/>
+          <bu-base:lowReference xsi:nil="true" nilReason="unknown"/>
+          <bu-base:status xlink:href="http://inspire.ec.europa.eu/codelist/HeightStatusValue/measured"/>
+          <bu-base:value uom="m">4.856</bu-base:value>
+        </bu-base:HeightAboveGround>
+      </bu-base:heightAboveGround>
+      <bu-base:inspireId>
+        <base:Identifier>
+          <base:localId>Building_DEHE06120000pOqz</base:localId>
+          <base:namespace>https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2</base:namespace>
+        </base:Identifier>
+      </bu-base:inspireId>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/commerceAndServices"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/industrial"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-core3d:geometry3DLoD2>
+        <bu-core3d:BuildingGeometry3DLoD2>
+          <bu-core3d:geometryMultiSurface>
+            <!--Inlined geometry 'GEOMETRY_9f48db5b-4826-4ae5-aa52-ba2d5f537619'-->
+            <gml:MultiSurface gml:id="GEOMETRY_9f48db5b-4826-4ae5-aa52-ba2d5f537619" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_e3afe79b-f27b-49ee-a6c2-10a0ed539ea9" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581223 8.687133 49.581218 8.687028 49.581218 8.687028 49.581223 8.687133 49.581223 8.687133</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_dd8a55b2-d34b-4a44-a2c8-e5cd598728e8" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581239 8.687131 49.581223 8.687133 49.581223 8.687133 49.581239 8.687131 49.581239 8.687131</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_4ae56c32-daa1-4a03-aad7-c81d23cefab5" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581239 8.687131 49.581223 8.687133 49.581218 8.687028 49.581234 8.687026 49.581239 8.687131</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_5bd5570e-2661-4ff9-a1a2-f2dcf1533151" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581223 8.687133 49.581239 8.687131 49.581237 8.687079 49.581221 8.687081 49.581223 8.687133</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_85f98bdd-6913-4bdb-b325-a23d07063614" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581234 8.687026 49.581239 8.687131 49.581239 8.687131 49.581234 8.687026 49.581234 8.687026</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_f9cafbad-0705-472a-9f1f-2220b05d3c9a" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581218 8.687028 49.581223 8.687133 49.581221 8.687081 49.581218 8.687028</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_e0c5ef9f-3883-4172-bcc7-9850281996c5" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581234 8.687026 49.581218 8.687028 49.581221 8.687081 49.581237 8.687079 49.581234 8.687026</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_7638fc34-2835-4c1d-8e4c-797318c15064" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581239 8.687131 49.581234 8.687026 49.581237 8.687079 49.581239 8.687131</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_00ba6361-449e-4dcf-9728-16e1d8fd5d8b" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581218 8.687028 49.581234 8.687026 49.581234 8.687026 49.581218 8.687028 49.581218 8.687028</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+            </gml:MultiSurface>
+          </bu-core3d:geometryMultiSurface>
+          <bu-core3d:terrainIntersection>
+            <!--Inlined geometry 'GEOMETRY_0e38d4f2-cbeb-4e93-b6a1-456446bf4f52'-->
+            <gml:MultiCurve gml:id="GEOMETRY_0e38d4f2-cbeb-4e93-b6a1-456446bf4f52" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_5378c206-4a3c-4c59-97a2-60d2f5d75bb7" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581239 8.687131 49.581238 8.687131 49.581233 8.687132 49.581229 8.687132 49.581224 8.687133 49.581223 8.687133</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_d184cb63-4711-4c58-9547-3fbddfe2a63c" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581218 8.687028 49.581219 8.687034 49.581219 8.687042 49.581219 8.687049 49.581220 8.687056 49.581220 8.687063 49.581220 8.687069 49.581221 8.687078 49.581221 8.687083 49.581221 8.687093 49.581222 8.687097 49.581222 8.687108 49.581222 8.687111 49.581223 8.687123 49.581223 8.687125 49.581223 8.687133</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_c4ac91a4-c7f4-46a0-b7d7-ae17b4dc774a" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581234 8.687026 49.581233 8.687026 49.581232 8.687027 49.581224 8.687027 49.581224 8.687027 49.581218 8.687028</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_fc47443d-8442-4246-a9dc-29298fa9bb8a" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581234 8.687026 49.581234 8.687028 49.581235 8.687030 49.581235 8.687042 49.581235 8.687045 49.581236 8.687056 49.581236 8.687060 49.581236 8.687069 49.581237 8.687075 49.581237 8.687083 49.581237 8.687089 49.581238 8.687097 49.581238 8.687104 49.581238 8.687111 49.581238 8.687119 49.581239 8.687125 49.581239 8.687131</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+            </gml:MultiCurve>
+          </bu-core3d:terrainIntersection>
+          <bu-core3d:horizontalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:horizontalGeometryEstimatedAccuracy>
+          <bu-core3d:verticalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:verticalGeometryEstimatedAccuracy>
+        </bu-core3d:BuildingGeometry3DLoD2>
+      </bu-core3d:geometry3DLoD2>
+    </bu-core3d:Building>
+  </wfs:member>
+  <wfs:member>
+    <bu-core3d:Building gml:id="Building_DEHE06120000pOqE">
+      <gml:identifier codeSpace="http://inspire.ec.europa.eu/ids">https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2/Building_DEHE06120000pOqE</gml:identifier>
+      <bu-base:beginLifespanVersion>2020-03-15T23:00:00Z</bu-base:beginLifespanVersion>
+      <bu-base:conditionOfConstruction xsi:nil="true" nilReason="other:unpopulated"/>
+      <bu-base:externalReference>
+        <bu-base:ExternalReference>
+          <bu-base:informationSystem>http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100</bu-base:informationSystem>
+          <bu-base:informationSystemName>
+            <gco:CharacterString>DEHE06120000pOqE</gco:CharacterString>
+          </bu-base:informationSystemName>
+          <bu-base:reference>urn:adv:oid:DEHE06120000pOqE</bu-base:reference>
+        </bu-base:ExternalReference>
+      </bu-base:externalReference>
+      <bu-base:heightAboveGround>
+        <bu-base:HeightAboveGround>
+          <bu-base:heightReference xsi:nil="true"/>
+          <bu-base:lowReference xsi:nil="true" nilReason="unknown"/>
+          <bu-base:status xlink:href="http://inspire.ec.europa.eu/codelist/HeightStatusValue/measured"/>
+          <bu-base:value uom="m">4.428</bu-base:value>
+        </bu-base:HeightAboveGround>
+      </bu-base:heightAboveGround>
+      <bu-base:inspireId>
+        <base:Identifier>
+          <base:localId>Building_DEHE06120000pOqE</base:localId>
+          <base:namespace>https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2</base:namespace>
+        </base:Identifier>
+      </bu-base:inspireId>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/commerceAndServices"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/industrial"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-core3d:geometry3DLoD2>
+        <bu-core3d:BuildingGeometry3DLoD2>
+          <bu-core3d:geometryMultiSurface>
+            <!--Inlined geometry 'GEOMETRY_a25fd4f7-5828-4c38-80ec-a27f8951c839'-->
+            <gml:MultiSurface gml:id="GEOMETRY_a25fd4f7-5828-4c38-80ec-a27f8951c839" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_7ae9db41-d8fa-46c4-9f22-4c42542321ae" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581568 8.687642 49.581485 8.687545 49.581485 8.687545 49.581568 8.687642 49.581568 8.687642</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_63a27203-5b22-479f-aee0-df00a998313f" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581536 8.687440 49.581485 8.687545 49.581568 8.687642 49.581619 8.687537 49.581536 8.687440</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_30ce1aec-61ba-444b-bce4-2980e6f19fda" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581536 8.687440 49.581619 8.687537 49.581619 8.687537 49.581536 8.687440 49.581536 8.687440</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_6f403283-3a78-4e1e-8d11-2a16acb5660e" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581619 8.687537 49.581568 8.687642 49.581485 8.687545 49.581536 8.687440 49.581619 8.687537</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_87d3e54d-7df8-4361-9543-df71db6f35e9" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581485 8.687545 49.581536 8.687440 49.581536 8.687440 49.581485 8.687545 49.581485 8.687545</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_e30fa1b1-cf19-4c57-8734-5719e7fb0314" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.581619 8.687537 49.581568 8.687642 49.581568 8.687642 49.581619 8.687537 49.581619 8.687537</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+            </gml:MultiSurface>
+          </bu-core3d:geometryMultiSurface>
+          <bu-core3d:terrainIntersection>
+            <!--Inlined geometry 'GEOMETRY_2eaa9b08-2c9d-4440-99a4-94d2e6526cde'-->
+            <gml:MultiCurve gml:id="GEOMETRY_2eaa9b08-2c9d-4440-99a4-94d2e6526cde" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_ab26b93c-fe9a-4fc6-b7a9-60407c10a63d" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581619 8.687537 49.581619 8.687537 49.581616 8.687543 49.581612 8.687551 49.581612 8.687551 49.581612 8.687552 49.581608 8.687559 49.581606 8.687565 49.581605 8.687567 49.581603 8.687570 49.581601 8.687575 49.581599 8.687579 49.581597 8.687583 49.581594 8.687588 49.581593 8.687591 49.581592 8.687593 49.581589 8.687599 49.581585 8.687606 49.581585 8.687606 49.581585 8.687607 49.581581 8.687614 49.581578 8.687621 49.581577 8.687622 49.581576 8.687624 49.581573 8.687630 49.581571 8.687634 49.581570 8.687638 49.581568 8.687642</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_8abc7310-c730-491f-bc05-70497f6eb295" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581485 8.687545 49.581486 8.687547 49.581491 8.687552 49.581495 8.687557 49.581502 8.687566 49.581504 8.687568 49.581510 8.687575 49.581513 8.687578 49.581514 8.687579 49.581522 8.687589 49.581526 8.687593 49.581531 8.687599 49.581538 8.687607 49.581540 8.687610 49.581549 8.687620 49.581549 8.687620 49.581550 8.687621 49.581558 8.687631 49.581561 8.687634 49.581567 8.687642 49.581568 8.687642</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_00df9826-8d3c-4260-b8e2-fde86c28121c" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581536 8.687440 49.581536 8.687441 49.581534 8.687445 49.581531 8.687451 49.581530 8.687453 49.581529 8.687455 49.581526 8.687461 49.581522 8.687469 49.581522 8.687469 49.581522 8.687469 49.581518 8.687477 49.581515 8.687483 49.581514 8.687485 49.581513 8.687487 49.581511 8.687493 49.581509 8.687496 49.581507 8.687500 49.581504 8.687506 49.581503 8.687508 49.581502 8.687510 49.581499 8.687516 49.581495 8.687524 49.581495 8.687524 49.581495 8.687524 49.581491 8.687532 49.581488 8.687538 49.581487 8.687540 49.581486 8.687542 49.581485 8.687545</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_dedfe0a7-919c-4fef-8aab-0e9878adce1f" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.581536 8.687440 49.581537 8.687441 49.581540 8.687445 49.581549 8.687455 49.581549 8.687455 49.581550 8.687456 49.581558 8.687466 49.581560 8.687468 49.581567 8.687476 49.581572 8.687482 49.581576 8.687487 49.581584 8.687496 49.581585 8.687497 49.581588 8.687501 49.581594 8.687508 49.581596 8.687510 49.581603 8.687518 49.581608 8.687524 49.581612 8.687529 49.581619 8.687537</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+            </gml:MultiCurve>
+          </bu-core3d:terrainIntersection>
+          <bu-core3d:horizontalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:horizontalGeometryEstimatedAccuracy>
+          <bu-core3d:verticalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:verticalGeometryEstimatedAccuracy>
+        </bu-core3d:BuildingGeometry3DLoD2>
+      </bu-core3d:geometry3DLoD2>
+    </bu-core3d:Building>
+  </wfs:member>
+  <wfs:member>
+    <bu-core3d:Building gml:id="Building_DEHE06120000pOmT">
+      <gml:identifier codeSpace="http://inspire.ec.europa.eu/ids">https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2/Building_DEHE06120000pOmT</gml:identifier>
+      <bu-base:beginLifespanVersion>2020-03-15T23:00:00Z</bu-base:beginLifespanVersion>
+      <bu-base:conditionOfConstruction xsi:nil="true" nilReason="other:unpopulated"/>
+      <bu-base:externalReference>
+        <bu-base:ExternalReference>
+          <bu-base:informationSystem>http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100</bu-base:informationSystem>
+          <bu-base:informationSystemName>
+            <gco:CharacterString>DEHE06120000pOmT</gco:CharacterString>
+          </bu-base:informationSystemName>
+          <bu-base:reference>urn:adv:oid:DEHE06120000pOmT</bu-base:reference>
+        </bu-base:ExternalReference>
+      </bu-base:externalReference>
+      <bu-base:heightAboveGround>
+        <bu-base:HeightAboveGround>
+          <bu-base:heightReference xsi:nil="true"/>
+          <bu-base:lowReference xsi:nil="true" nilReason="unknown"/>
+          <bu-base:status xlink:href="http://inspire.ec.europa.eu/codelist/HeightStatusValue/measured"/>
+          <bu-base:value uom="m">4.149</bu-base:value>
+        </bu-base:HeightAboveGround>
+      </bu-base:heightAboveGround>
+      <bu-base:inspireId>
+        <base:Identifier>
+          <base:localId>Building_DEHE06120000pOmT</base:localId>
+          <base:namespace>https://registry.gdi-de.org/id/de.he.0462.de7.bu-3d.lod2</base:namespace>
+        </base:Identifier>
+      </bu-base:inspireId>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/commerceAndServices"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-base:currentUse>
+        <bu-base:CurrentUse>
+          <bu-base:currentUse xlink:href="http://inspire.ec.europa.eu/codelist/CurrentUseValue/industrial"/>
+          <bu-base:percentage xsi:nil="true"/>
+        </bu-base:CurrentUse>
+      </bu-base:currentUse>
+      <bu-core3d:geometry3DLoD2>
+        <bu-core3d:BuildingGeometry3DLoD2>
+          <bu-core3d:geometryMultiSurface>
+            <!--Inlined geometry 'GEOMETRY_6ecb29e6-ba69-4925-b5e3-76e5a2deb606'-->
+            <gml:MultiSurface gml:id="GEOMETRY_6ecb29e6-ba69-4925-b5e3-76e5a2deb606" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_04b96bc7-84b0-4966-974b-a297144bb28b" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584280 8.685050 49.584242 8.685434 49.584261 8.685438 49.584298 8.685054 49.584280 8.685050</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_b12beccb-4bc1-4180-942a-1b31d3302571" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584317 8.685059 49.584280 8.685442 49.584242 8.685434 49.584280 8.685050 49.584317 8.685059</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_96d466d1-9f76-48d9-a21d-7204ebf0b8c7" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584280 8.685442 49.584317 8.685059 49.584298 8.685054 49.584261 8.685438 49.584280 8.685442</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_1540b6e8-0858-4815-a4d2-e8130204a8ec" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584317 8.685059 49.584280 8.685442 49.584280 8.685442 49.584317 8.685059 49.584317 8.685059</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_b698e90e-8dfa-42c6-9dc4-cce49e234a35" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584242 8.685434 49.584280 8.685050 49.584280 8.685050 49.584242 8.685434 49.584242 8.685434</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_8ebb3e2c-77e8-47ec-ae45-5e28d67e7a18" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584280 8.685050 49.584317 8.685059 49.584317 8.685059 49.584280 8.685050 49.584280 8.685050</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_47dbd3bc-826b-4581-8301-14a41651e560" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584280 8.685442 49.584242 8.685434 49.584242 8.685434 49.584280 8.685442 49.584280 8.685442</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_c3d21845-913f-4bfd-bec1-96146ce01d7c" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584317 8.685059 49.584280 8.685050 49.584298 8.685054 49.584317 8.685059</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+              <gml:surfaceMember>
+                <gml:Polygon gml:id="GEOMETRY_46a397cb-c03c-4e82-8ee5-7712654470af" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>49.584242 8.685434 49.584280 8.685442 49.584261 8.685438 49.584242 8.685434</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </gml:surfaceMember>
+            </gml:MultiSurface>
+          </bu-core3d:geometryMultiSurface>
+          <bu-core3d:terrainIntersection>
+            <!--Inlined geometry 'GEOMETRY_291654a6-8302-4d34-9999-1ecdf10f477a'-->
+            <gml:MultiCurve gml:id="GEOMETRY_291654a6-8302-4d34-9999-1ecdf10f477a" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_aedb1d6c-e36d-423e-a060-d1c452e27f42" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584317 8.685059 49.584317 8.685063 49.584316 8.685071 49.584315 8.685075 49.584314 8.685085 49.584314 8.685087 49.584313 8.685099 49.584313 8.685099 49.584313 8.685101 49.584312 8.685111 49.584312 8.685113 49.584311 8.685123 49.584310 8.685127 49.584310 8.685135 49.584309 8.685141 49.584308 8.685147 49.584308 8.685154 49.584307 8.685159 49.584306 8.685168 49.584306 8.685171 49.584305 8.685182 49.584305 8.685183 49.584304 8.685191 49.584304 8.685195 49.584304 8.685196 49.584303 8.685207 49.584302 8.685210 49.584301 8.685219 49.584301 8.685224 49.584300 8.685231 49.584300 8.685237 49.584299 8.685243 49.584298 8.685251 49.584298 8.685255 49.584297 8.685265 49.584297 8.685267 49.584296 8.685279 49.584296 8.685279 49.584295 8.685282 49.584294 8.685291 49.584294 8.685293 49.584293 8.685303 49.584293 8.685307 49.584292 8.685315 49.584292 8.685321 49.584291 8.685327 49.584290 8.685334 49.584290 8.685339 49.584289 8.685348 49.584289 8.685351 49.584288 8.685362 49.584287 8.685363 49.584287 8.685372 49.584286 8.685375 49.584286 8.685376 49.584285 8.685387 49.584285 8.685390 49.584284 8.685399 49.584284 8.685404 49.584283 8.685411 49.584282 8.685417 49.584282 8.685423 49.584281 8.685431 49.584281 8.685435 49.584280 8.685442</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_83092dd3-6459-4912-9a22-c08f10a81d46" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584242 8.685434 49.584243 8.685434 49.584251 8.685436 49.584254 8.685436 49.584260 8.685438 49.584265 8.685439 49.584269 8.685440 49.584275 8.685441 49.584278 8.685442 49.584280 8.685442</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_c3ff11df-3721-4f34-98df-4845a80ee097" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584280 8.685050 49.584279 8.685058 49.584279 8.685060 49.584277 8.685072 49.584277 8.685072 49.584277 8.685077 49.584276 8.685084 49.584276 8.685085 49.584275 8.685096 49.584275 8.685099 49.584274 8.685108 49.584273 8.685113 49.584273 8.685120 49.584272 8.685127 49.584271 8.685132 49.584271 8.685141 49.584270 8.685144 49.584269 8.685155 49.584269 8.685156 49.584268 8.685167 49.584268 8.685168 49.584268 8.685168 49.584267 8.685180 49.584267 8.685182 49.584266 8.685192 49.584265 8.685196 49.584264 8.685204 49.584264 8.685210 49.584263 8.685216 49.584263 8.685224 49.584262 8.685228 49.584261 8.685238 49.584261 8.685240 49.584260 8.685252 49.584260 8.685252 49.584259 8.685256 49.584259 8.685264 49.584258 8.685265 49.584257 8.685276 49.584257 8.685279 49.584256 8.685288 49.584256 8.685293 49.584255 8.685300 49.584254 8.685307 49.584254 8.685312 49.584253 8.685321 49.584253 8.685324 49.584252 8.685335 49.584252 8.685336 49.584251 8.685346 49.584250 8.685348 49.584250 8.685348 49.584249 8.685360 49.584249 8.685362 49.584248 8.685372 49.584248 8.685376 49.584247 8.685384 49.584246 8.685390 49.584246 8.685396 49.584245 8.685404 49.584244 8.685408 49.584244 8.685418 49.584243 8.685420 49.584242 8.685432 49.584242 8.685432 49.584242 8.685434</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+              <gml:curveMember>
+                <gml:LineString gml:id="GEOMETRY_9df81120-abbb-471a-87fe-31eed71146d7" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                  <gml:posList>49.584280 8.685050 49.584281 8.685051 49.584286 8.685052 49.584292 8.685053 49.584295 8.685054 49.584302 8.685055 49.584304 8.685056 49.584312 8.685058 49.584313 8.685058 49.584313 8.685058 49.584317 8.685059</gml:posList>
+                </gml:LineString>
+              </gml:curveMember>
+            </gml:MultiCurve>
+          </bu-core3d:terrainIntersection>
+          <bu-core3d:horizontalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:horizontalGeometryEstimatedAccuracy>
+          <bu-core3d:verticalGeometryEstimatedAccuracy uom="m">0.5</bu-core3d:verticalGeometryEstimatedAccuracy>
+        </bu-core3d:BuildingGeometry3DLoD2>
+      </bu-core3d:geometry3DLoD2>
+    </bu-core3d:Building>
+  </wfs:member>
+</wfs:FeatureCollection>

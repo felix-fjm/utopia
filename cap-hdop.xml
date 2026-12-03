@@ -1,0 +1,436 @@
+https://www.gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities
+
+<?xml version='1.0' encoding="UTF-8" standalone="no" ?>
+<WMS_Capabilities version="1.3.0"  xmlns="http://www.opengis.net/wms"   xmlns:sld="http://www.opengis.net/sld"   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"   xmlns:ms="http://mapserver.gis.umn.edu/mapserver"   xsi:schemaLocation="http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd  http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/sld_capabilities.xsd  http://mapserver.gis.umn.edu/mapserver https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;service=WMS&amp;version=1.3.0&amp;request=GetSchemaExtension">
+
+<!-- MapServer version 7.6.3 OUTPUT=PNG OUTPUT=JPEG SUPPORTS=PROJ SUPPORTS=AGG SUPPORTS=FREETYPE SUPPORTS=ICONV SUPPORTS=WMS_SERVER SUPPORTS=WMS_CLIENT SUPPORTS=WFS_SERVER SUPPORTS=WFS_CLIENT SUPPORTS=WCS_SERVER SUPPORTS=POINT_Z_M INPUT=JPEG INPUT=ORACLESPATIAL INPUT=OGR INPUT=GDAL INPUT=SHAPEFILE -->
+
+<Service>
+  <Name>WMS</Name>
+  <Title>WMS_HE_HistDOP</Title>
+  <Abstract>Geobasisdaten © Hessische Verwaltung für Bodenmanagement und Geoinformation: Historische Digitale Orthofotos</Abstract>
+  <KeywordList>
+      <Keyword>WMS</Keyword>
+      <Keyword>Geobasisdaten</Keyword>
+      <Keyword>Historische DOP</Keyword>
+      <Keyword>historische Digitale Orthofotos</Keyword>
+      <Keyword>DE-HE</Keyword>
+      <Keyword>Hessen</Keyword>
+      <Keyword>GDI-Hessen</Keyword>
+  </KeywordList>
+  <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/>
+  <ContactInformation>
+    <ContactPersonPrimary>
+      <ContactPerson>Angela Pfisterer</ContactPerson>
+      <ContactOrganization>Hessisches Landesamt für Bodenmanagement und Geoinformation</ContactOrganization>
+    </ContactPersonPrimary>
+      <ContactPosition>Sachbearbeiterin</ContactPosition>
+    <ContactAddress>
+        <AddressType>postalisch</AddressType>
+        <Address>Schaperstrasse 16</Address>
+        <City>Wiesbaden</City>
+        <StateOrProvince>DE-HE</StateOrProvince>
+        <PostCode>65195</PostCode>
+        <Country>DE</Country>
+    </ContactAddress>
+      <ContactVoiceTelephone>0049(0)611 535 5480</ContactVoiceTelephone>
+      <ContactFacsimileTelephone>0049(0)611 535 5309</ContactFacsimileTelephone>
+  <ContactElectronicMailAddress>Angela.Pfisterer@hvbg.hessen.de</ContactElectronicMailAddress>
+  </ContactInformation>
+  <Fees>Der automatisierte Abruf und die Nutzung der Geobasisdaten und der zugehörigen Metadaten sind kostenfrei. (§ 24 Hessisches Vermessungs- und Geoinformationsgesetz - HVGG)</Fees>
+  <AccessConstraints>Jede Nutzung der Geobasisdaten und zugehörigen Metadaten ist ohne Einschränkung oder Bedingung erlaubt. Die bereitgestellten Geobasisdaten und Metadaten dürfen für die kommerzielle und nicht kommerzielle Nutzung insbesondere 1. vervielfältigt, ausgedruckt, präsentiert, verändert, bearbeitet sowie an Dritte übermittelt werden, 2. mit eigenen Daten und Daten anderer zusammengeführt und zu selbstständigen neuen Datensätzen verbunden werden, 3. in interne und externe Geschäftsprozesse, Produkte und Anwendungen in öffentlichen und nicht öffentlichen elektronischen Netzwerken eingebunden werden. Wird bei der Nutzung der Geobasisdaten oder deren Metadaten ein Quellenvermerk beigegeben, ist in diesem auf Veränderungen, Bearbeitungen, neue Gestaltungen oder sonstige Abwandlungen der Daten oder Metadaten hinzuweisen. (§ 18 Hessisches Vermessungs- und Geoinformationsgesetz – HVGG).</AccessConstraints>
+  <MaxWidth>3000</MaxWidth>
+  <MaxHeight>3000</MaxHeight>
+</Service>
+
+<Capability>
+  <Request>
+    <GetCapabilities>
+      <Format>text/xml</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </GetCapabilities>
+    <GetMap>
+      <Format>image/jpeg</Format>
+      <Format>image/png</Format>
+      <Format>image/png; mode=8bit</Format>
+      <Format>image/vnd.jpeg-png</Format>
+      <Format>image/vnd.jpeg-png8</Format>
+      <Format>image/tiff</Format>
+      <Format>application/json</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </GetMap>
+    <GetFeatureInfo>
+      <Format>text/html</Format>
+      <Format>application/vnd.ogc.gml</Format>
+      <Format>text/plain</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </GetFeatureInfo>
+    <sld:DescribeLayer>
+      <Format>text/xml</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </sld:DescribeLayer>
+    <sld:GetLegendGraphic>
+      <Format>image/jpeg</Format>
+      <Format>image/png; mode=8bit</Format>
+      <Format>image/png</Format>
+      <Format>image/vnd.jpeg-png</Format>
+      <Format>image/vnd.jpeg-png8</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </sld:GetLegendGraphic>
+    <ms:GetStyles>
+      <Format>text/xml</Format>
+      <DCPType>
+        <HTTP>
+          <Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/></Get>
+          <Post><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;"/></Post>
+        </HTTP>
+      </DCPType>
+    </ms:GetStyles>
+  </Request>
+  <Exception>
+    <Format>XML</Format>
+    <Format>INIMAGE</Format>
+    <Format>BLANK</Format>
+  </Exception>
+  <sld:UserDefinedSymbolization SupportSLD="1" UserLayer="0" UserStyle="1" RemoteWFS="0" InlineFeature="0" RemoteWCS="0"/>
+  <Layer queryable="1">
+    <Name>WMS_HE_HistDOP</Name>
+    <Title>WMS_HE_HistDOP</Title>
+    <Abstract>Geobasisdaten © Hessische Verwaltung für Bodenmanagement und Geoinformation: Historische Digitale Orthofotos</Abstract>
+    <KeywordList>
+        <Keyword>WMS</Keyword>
+        <Keyword>Geobasisdaten</Keyword>
+        <Keyword>Historische DOP</Keyword>
+        <Keyword>historische Digitale Orthofotos</Keyword>
+        <Keyword>DE-HE</Keyword>
+        <Keyword>Hessen</Keyword>
+        <Keyword>GDI-Hessen</Keyword>
+    </KeywordList>
+    <CRS>EPSG:4258</CRS>
+    <CRS>EPSG:25832</CRS>
+    <CRS>EPSG:25833</CRS>
+    <CRS>EPSG:31466</CRS>
+    <CRS>EPSG:31467</CRS>
+    <CRS>EPSG:31468</CRS>
+    <CRS>EPSG:31469</CRS>
+    <CRS>EPSG:4326</CRS>
+    <CRS>EPSG:3038</CRS>
+    <CRS>EPSG:3039</CRS>
+    <CRS>EPSG:3040</CRS>
+    <CRS>EPSG:3041</CRS>
+    <CRS>EPSG:3042</CRS>
+    <CRS>EPSG:3043</CRS>
+    <CRS>EPSG:3044</CRS>
+    <CRS>EPSG:3045</CRS>
+    <CRS>EPSG:3046</CRS>
+    <CRS>EPSG:3047</CRS>
+    <EX_GeographicBoundingBox>
+        <westBoundLongitude>7.41867</westBoundLongitude>
+        <eastBoundLongitude>10.5</eastBoundLongitude>
+        <southBoundLatitude>49.25</southBoundLatitude>
+        <northBoundLatitude>51.7596</northBoundLatitude>
+    </EX_GeographicBoundingBox>
+    <BoundingBox CRS="EPSG:4258"
+                minx="49.25" miny="7.41867" maxx="51.7596" maxy="10.5" />
+    <BoundingBox CRS="EPSG:25832"
+                minx="390838" miny="5.45633e+06" maxx="603546" maxy="5.7343e+06" />
+    <BoundingBox CRS="EPSG:25833"
+                minx="-45585.6" miny="5.46544e+06" maxx="189429" maxy="5.76036e+06" />
+    <BoundingBox CRS="EPSG:31466"
+                minx="5.45808e+06" miny="2.59802e+06" maxx="5.74468e+06" maxy="2.822e+06" />
+    <BoundingBox CRS="EPSG:31467"
+                minx="5.45807e+06" miny="3.39087e+06" maxx="5.73615e+06" maxy="3.60366e+06" />
+    <BoundingBox CRS="EPSG:31468"
+                minx="5.45829e+06" miny="4.17253e+06" maxx="5.7449e+06" maxy="4.39652e+06" />
+    <BoundingBox CRS="EPSG:31469"
+                minx="5.46718e+06" miny="4.95433e+06" maxx="5.76221e+06" maxy="5.18944e+06" />
+    <BoundingBox CRS="EPSG:4326"
+                minx="49.25" miny="7.41867" maxx="51.7596" maxy="10.5" />
+    <BoundingBox CRS="EPSG:3038"
+                minx="6.05422e+06" miny="2.83439e+06" maxx="6.42774e+06" maxy="3.18102e+06" />
+    <BoundingBox CRS="EPSG:3039"
+                minx="5.85843e+06" miny="2.43994e+06" maxx="6.21751e+06" maxy="2.76421e+06" />
+    <BoundingBox CRS="EPSG:3040"
+                minx="5.70367e+06" miny="2.0375e+06" maxx="6.04734e+06" maxy="2.33926e+06" />
+    <BoundingBox CRS="EPSG:3041"
+                minx="5.58764e+06" miny="1.62964e+06" maxx="5.91537e+06" maxy="1.90901e+06" />
+    <BoundingBox CRS="EPSG:3042"
+                minx="5.50852e+06" miny="1.2183e+06" maxx="5.81997e+06" maxy="1.47545e+06" />
+    <BoundingBox CRS="EPSG:3043"
+                minx="5.465e+06" miny="804968" maxx="5.75989e+06" maxy="1.03997e+06" />
+    <BoundingBox CRS="EPSG:3044"
+                minx="5.45633e+06" miny="390838" maxx="5.7343e+06" maxy="603546" />
+    <BoundingBox CRS="EPSG:3045"
+                minx="5.46544e+06" miny="-45585.6" maxx="5.76036e+06" maxy="189429" />
+    <BoundingBox CRS="EPSG:3046"
+                minx="5.50942e+06" miny="-481059" maxx="5.82091e+06" maxy="-223874" />
+    <BoundingBox CRS="EPSG:3047"
+                minx="5.58901e+06" miny="-914595" maxx="5.91679e+06" maxy="-635164" />
+    <Layer queryable="0" opaque="0" cascaded="0">
+        <Name>he_hdop</Name>
+        <Title>Hist. DOP 1952-67</Title>
+        <Abstract>Historische DOP 1952-67</Abstract>
+        <KeywordList>
+            <Keyword>WMS</Keyword>
+            <Keyword>Geobasisdaten</Keyword>
+            <Keyword>Historische DOP</Keyword>
+            <Keyword>Historische Digitale Orthofotos</Keyword>
+            <Keyword>DE-HE</Keyword>
+            <Keyword>Hessen</Keyword>
+            <Keyword>GDI-Hessen</Keyword>
+        </KeywordList>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.59535</westBoundLongitude>
+            <eastBoundLongitude>10.4307</eastBoundLongitude>
+            <southBoundLatitude>49.3531</southBoundLatitude>
+            <northBoundLatitude>51.6949</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:25832"
+                    minx="402900" miny="5.4676e+06" maxx="598900" maxy="5.7271e+06" />
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;request=GetMetadata&amp;layer=he_hdop"/>
+        </MetadataURL>
+      <Layer queryable="0" opaque="0" cascaded="0">
+        <Name>hdop040</Name>
+        <Title>HDOP 040</Title>
+        <Abstract>HDOP 040</Abstract>
+        <KeywordList>
+            <Keyword>WMS</Keyword>
+            <Keyword>Geobasisdaten</Keyword>
+            <Keyword>Historische DOP</Keyword>
+            <Keyword>Historische Digitale Orthofotos</Keyword>
+            <Keyword>DE-HE</Keyword>
+            <Keyword>Hessen</Keyword>
+            <Keyword>GDI-Hessen</Keyword>
+        </KeywordList>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.69883</westBoundLongitude>
+            <eastBoundLongitude>10.0121</eastBoundLongitude>
+            <southBoundLatitude>49.3761</southBoundLatitude>
+            <northBoundLatitude>51.667</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.0121" />
+        <BoundingBox CRS="EPSG:25832"
+                    minx="410000" miny="5.47e+06" maxx="570000" maxy="5.724e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-25328.1" miny="5.48176e+06" maxx="155109" maxy="5.74848e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.4725e+06" miny="2.61759e+06" maxx="5.733e+06" maxy="2.78788e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.47175e+06" miny="3.41004e+06" maxx="5.72585e+06" maxy="3.5701e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.47329e+06" miny="4.19225e+06" maxx="5.73381e+06" maxy="4.36256e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.4835e+06" miny="4.9746e+06" maxx="5.75033e+06" maxy="5.15511e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.0121" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.07703e+06" miny="2.85762e+06" maxx="6.40009e+06" maxy="3.14189e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.87968e+06" miny="2.46266e+06" maxx="6.19293e+06" maxy="2.72574e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.72336e+06" miny="2.05961e+06" maxx="6.02575e+06" maxy="2.30163e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.60581e+06" miny="1.65108e+06" maxx="5.89668e+06" maxy="1.87231e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.52518e+06" miny="1.23902e+06" maxx="5.80413e+06" maxy="1.43976e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.48017e+06" miny="824933" maxx="5.74683e+06" maxy="1.00533e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.47e+06" miny="410000" maxx="5.724e+06" maxy="570000" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.48176e+06" miny="-25328.1" maxx="5.74848e+06" maxy="155109" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.52839e+06" miny="-459720" maxx="5.80745e+06" maxy="-258888" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.61067e+06" miny="-892183" maxx="5.90174e+06" maxy="-670784" />
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;request=GetMetadata&amp;layer=hdop040"/>
+        </MetadataURL>
+        <Style>
+          <Name>default</Name>
+          <Title>default</Title>
+          <LegendURL width="146" height="30">
+             <Format>image/png</Format>
+             <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=hdop040&amp;format=image/png&amp;STYLE=default"/>
+          </LegendURL>
+        </Style>
+        <MinScaleDenominator>1</MinScaleDenominator>
+        <MaxScaleDenominator>9000</MaxScaleDenominator>
+      </Layer>
+      <Layer queryable="0" opaque="0" cascaded="0">
+        <Name>hdop320</Name>
+        <Title>HDOP 320</Title>
+        <Abstract>HDOP 320</Abstract>
+        <KeywordList>
+            <Keyword>WMS</Keyword>
+            <Keyword>Geobasisdaten</Keyword>
+            <Keyword>Historische DOP</Keyword>
+            <Keyword>Historische Digitale Orthofotos</Keyword>
+            <Keyword>DE-HE</Keyword>
+            <Keyword>Hessen</Keyword>
+            <Keyword>GDI-Hessen</Keyword>
+        </KeywordList>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.69831</westBoundLongitude>
+            <eastBoundLongitude>10.0125</eastBoundLongitude>
+            <southBoundLatitude>49.3761</southBoundLatitude>
+            <northBoundLatitude>51.685</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.3761" miny="7.69831" maxx="51.685" maxy="10.0125" />
+        <BoundingBox CRS="EPSG:25832"
+                    minx="410000" miny="5.47e+06" maxx="570000" maxy="5.726e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-25328.1" miny="5.48176e+06" maxx="155273" maxy="5.75048e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.4725e+06" miny="2.61751e+06" maxx="5.735e+06" maxy="2.78788e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.47175e+06" miny="3.41004e+06" maxx="5.72785e+06" maxy="3.5701e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.47329e+06" miny="4.19225e+06" maxx="5.73581e+06" maxy="4.36264e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.4835e+06" miny="4.9746e+06" maxx="5.75233e+06" maxy="5.15527e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.3761" miny="7.69831" maxx="51.685" maxy="10.0125" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.07703e+06" miny="2.85656e+06" maxx="6.40196e+06" maxy="3.14189e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.87968e+06" miny="2.4618e+06" maxx="6.19485e+06" maxy="2.72574e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.72336e+06" miny="2.05894e+06" maxx="6.0277e+06" maxy="2.30163e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.60581e+06" miny="1.65058e+06" maxx="5.89866e+06" maxy="1.87231e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.52518e+06" miny="1.23869e+06" maxx="5.80612e+06" maxy="1.43976e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.48017e+06" miny="824768" maxx="5.74883e+06" maxy="1.00533e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.47e+06" miny="410000" maxx="5.726e+06" maxy="570000" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.48176e+06" miny="-25328.1" maxx="5.75048e+06" maxy="155273" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.52839e+06" miny="-459720" maxx="5.80945e+06" maxy="-258557" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.61067e+06" miny="-892183" maxx="5.90372e+06" maxy="-670283" />
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;request=GetMetadata&amp;layer=hdop320"/>
+        </MetadataURL>
+        <Style>
+          <Name>default</Name>
+          <Title>default</Title>
+          <LegendURL width="153" height="30">
+             <Format>image/png</Format>
+             <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=hdop320&amp;format=image/png&amp;STYLE=default"/>
+          </LegendURL>
+        </Style>
+        <MinScaleDenominator>9001</MinScaleDenominator>
+        <MaxScaleDenominator>80000</MaxScaleDenominator>
+      </Layer>
+    </Layer>
+    <Layer queryable="1" opaque="0" cascaded="0">
+        <Name>he_hdop_info</Name>
+        <Title>Hist. DOP Info 1952-67</Title>
+        <Abstract>Historische DOP Info 1952-67</Abstract>
+        <KeywordList>
+            <Keyword>WMS</Keyword>
+            <Keyword>Geobasisdaten</Keyword>
+            <Keyword>Historische DOP</Keyword>
+            <Keyword>Historische Digitale Orthofotos</Keyword>
+            <Keyword>DE-HE</Keyword>
+            <Keyword>Hessen</Keyword>
+            <Keyword>GDI-Hessen</Keyword>
+        </KeywordList>
+        <CRS>EPSG:25832</CRS>
+        <EX_GeographicBoundingBox>
+            <westBoundLongitude>7.69883</westBoundLongitude>
+            <eastBoundLongitude>10.0121</eastBoundLongitude>
+            <southBoundLatitude>49.3761</southBoundLatitude>
+            <northBoundLatitude>51.667</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:4258"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.0121" />
+        <BoundingBox CRS="EPSG:25832"
+                    minx="410000" miny="5.47e+06" maxx="570000" maxy="5.724e+06" />
+        <BoundingBox CRS="EPSG:25833"
+                    minx="-25328.1" miny="5.48176e+06" maxx="155109" maxy="5.74848e+06" />
+        <BoundingBox CRS="EPSG:31466"
+                    minx="5.4725e+06" miny="2.61759e+06" maxx="5.733e+06" maxy="2.78788e+06" />
+        <BoundingBox CRS="EPSG:31467"
+                    minx="5.47175e+06" miny="3.41004e+06" maxx="5.72585e+06" maxy="3.5701e+06" />
+        <BoundingBox CRS="EPSG:31468"
+                    minx="5.47329e+06" miny="4.19225e+06" maxx="5.73381e+06" maxy="4.36256e+06" />
+        <BoundingBox CRS="EPSG:31469"
+                    minx="5.4835e+06" miny="4.9746e+06" maxx="5.75033e+06" maxy="5.15511e+06" />
+        <BoundingBox CRS="EPSG:4326"
+                    minx="49.3761" miny="7.69883" maxx="51.667" maxy="10.0121" />
+        <BoundingBox CRS="EPSG:3038"
+                    minx="6.07703e+06" miny="2.85762e+06" maxx="6.40009e+06" maxy="3.14189e+06" />
+        <BoundingBox CRS="EPSG:3039"
+                    minx="5.87968e+06" miny="2.46266e+06" maxx="6.19293e+06" maxy="2.72574e+06" />
+        <BoundingBox CRS="EPSG:3040"
+                    minx="5.72336e+06" miny="2.05961e+06" maxx="6.02575e+06" maxy="2.30163e+06" />
+        <BoundingBox CRS="EPSG:3041"
+                    minx="5.60581e+06" miny="1.65108e+06" maxx="5.89668e+06" maxy="1.87231e+06" />
+        <BoundingBox CRS="EPSG:3042"
+                    minx="5.52518e+06" miny="1.23902e+06" maxx="5.80413e+06" maxy="1.43976e+06" />
+        <BoundingBox CRS="EPSG:3043"
+                    minx="5.48017e+06" miny="824933" maxx="5.74683e+06" maxy="1.00533e+06" />
+        <BoundingBox CRS="EPSG:3044"
+                    minx="5.47e+06" miny="410000" maxx="5.724e+06" maxy="570000" />
+        <BoundingBox CRS="EPSG:3045"
+                    minx="5.48176e+06" miny="-25328.1" maxx="5.74848e+06" maxy="155109" />
+        <BoundingBox CRS="EPSG:3046"
+                    minx="5.52839e+06" miny="-459720" maxx="5.80745e+06" maxy="-258888" />
+        <BoundingBox CRS="EPSG:3047"
+                    minx="5.61067e+06" miny="-892183" maxx="5.90174e+06" maxy="-670784" />
+        <MetadataURL type="TC211">
+          <Format>text/xml</Format>
+          <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;request=GetMetadata&amp;layer=he_hdop_info"/>
+        </MetadataURL>
+        <Style>
+          <Name>default</Name>
+          <Title>default</Title>
+          <LegendURL width="154" height="30">
+             <Format>image/png</Format>
+             <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://gds-srv.hessen.de/cgi-bin/hdop/he-hdop.ows?language=ger&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=he_hdop_info&amp;format=image/png&amp;STYLE=default"/>
+          </LegendURL>
+        </Style>
+        <MinScaleDenominator>1</MinScaleDenominator>
+        <MaxScaleDenominator>80000</MaxScaleDenominator>
+    </Layer>
+  </Layer>
+</Capability>
+</WMS_Capabilities>

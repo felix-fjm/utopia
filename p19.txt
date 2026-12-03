@@ -1,0 +1,79 @@
+https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-ViewHelp?TemplateName=help%2Fhelp_downloadcenter&SelectedMenuItem=Hilfe
+
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geodaten online</title><link rel="icon" type="image/x-icon" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/images/favicon.ico" />
+<link rel="shortcut icon" type="image/x-icon" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/images/favicon.ico" /><link rel="stylesheet" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/stylesheets/style.css" type="text/css" media="screen" />
+<script src="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/js/geo.js"></script></head>
+<body id="popup">
+<main id="content" class="content">
+
+
+
+
+<div id="tophelp" class="row mb-4 mx-0">
+    <div class="col-4">
+        <a href="https:&#47;&#47;gds.hessen.de&#47;INTERSHOP&#47;web&#47;WFS&#47;HLBG-Geodaten-Site&#47;de_DE&#47;-&#47;EUR&#47;ViewTemplate-ViewHelp?TemplateName=help%2Fhelp_main">
+            Hilfe-Übersicht
+        </a>
+    </div>
+    <div class="col-4 text-center">
+        Shopversion: Inspiration - 4.2.110
+    </div>
+</div>
+
+
+
+
+
+
+
+ 
+<div id="hilfe-downloadcenter">
+
+
+<h1>Downloadcenter</h1>
+<p>Ein Klick auf „Downloadcenter“ im Hauptmenü führt zur Downloadcenterübersicht.</p>
+<p>Im Downloadcenter bietet GEODATEN ONLINE allen Besuchern kostenfrei und ohne Anmeldung Zugriff auf Dateidownloads.<br>Des Weiteren finden Sie hier Links zu externen Anwendungen, die nicht Teil von GEODATEN ONLINE sind und die das Angebot von GEODATEN ONLINE ergänzen.</p>
+<p>Die Seite Downloadcenter besteht aus dem <a href="#dbrowse">Verzeichnis-Browser</a> und dem <a href="#fbrowse">Datei-Browser</a>.<br>
+Solange Sie sich in einem Verzeichnis ohne Download-Dateien oder Links zu externen Anwendungen befinden, bietet der Datei-Browser die Möglichkeit zum <a href="#quickaccess">Schnelleinstieg über Themengebiete oder besondere Downloadprodukte</a>.</p>
+<h2 id="dbrowse">Verzeichnis-Browser</h2>
+<p>Der Verzeichnis-Browser ermöglicht die Navigation im Downloadcenter. Die oberste Verzeichnisebene gliedert das Angebot im Downloadcenter in Form von Themengebieten (z.B. Immobilienwerte oder Liegenschaftskataster).</p>
+<p>Unterhalb der Themengebiete finden Sie in der Verzeichnisebene 2 die Produkte zum Themengebiet (z.B. Immobilienmarktbericht oder Bestandsdatenausgabe Grundriss).</p>
+<p>Weitere Verzeichnisebenen darunter gliedern das Angebot logisch, damit Sie schnell und selbsterklärend zu den für Sie relevanten Download-Angeboten gelangen können (z.B. geografisch: Hessen > Lahn-Dill-Kreis).</p>
+<p>Der Verzeichnis-Browser ermöglicht die Navigation in den Verzeichnisstrukturen. Verzeichnisse können geöffnet und geschlossen werden.</p>
+<h2 id="fbrowse">Datei-Browser</h2>
+<p>Der Datei-Browser ermöglicht den Zugriff auf <a href="#pack">Downloadpakete</a>, <a href="#file">Download-Dateien</a> und <a href="#link">Links zu externen Anwendungen</a>.</p>
+<p>Für die Darstellung können Sie zwischen <a href="#view">Listen- und Kacheldarstellung</a> wählen.</p>
+<p>Wenn sich in einem Downloadverzeichnis sehr viele Downloadprodukte befinden, werden diese auf mehrere Seiten aufgeteilt. Sie können zwischen den <a href="#page">Seiten blättern</a>.</p>
+<h3 id="pack">Downloadpakete</h3>
+<p>Für manche Produkte bietet GEODATEN ONLINE die Möglichkeit, alle Downloadprodukte aus dem aktuell gewählten Verzeichnispfad mit einem Klick als Downloadpaket herunterzuladen.</p>
+<p>Downloadpakete werden immer oben im Datei-Browser angezeigt. Sie haben das Datei-Format ZIP.</p>
+<p>In der Downloadkachel finden Sie Hinweise auf die Dateigröße und das Erstellungsdatum des Downloadpakets.</p>
+<h3 id="file">Download-Dateien</h3>
+<p>Download-Dateien werden unterhalb der Downloadpakete im Datei-Browser angezeigt. </p>
+<p>In der Downloadkachel finden Sie Hinweise auf den Namen der Downloaddatei, das Dateiformat (z.B. ZIP), die Dateigröße und das Erstellungsdatum der Downloaddatei.</p>
+<p>Downloaddateien werden alphabetisch nach Namen sortiert dargestellt.</p>
+<h3 id="link">Links zu externen Anwendungen</h3>
+<p>Links zu externen Anwendungen werden unterhalb der Downloadpakete im Datei-Browser angezeigt.</p>
+<p>In der Downloadkachel finden Sie Hinweise auf den Namen der externen Anwendung und bei Bedarf eine Kurzbeschreibung zur externen Anwendung.</p>
+<p>Links zu externen Anwendungen werden alphabetisch nach Namen sortiert dargestellt.</p>
+<p>Die externe Anwendung wird durch Klick auf „Link in neuem Fenster öffnen“ in einem neuen Browserfenster geöffnet.</p>
+<h3 id="view">Listen- und Kacheldarstellung</h3>
+<p>Für die Darstellung der Downloaddateien und Links zu externen Anwendungen können Sie zwischen Kachel- und Listenansicht wählen.</p>
+<p>Ihre Auswahl wird für die Zeit des aktuellen Aufenthalts bei GEODATEN ONLINE gespeichert und auch für die Darstellung in der Produktsuche verwendet. Mit dem Schließen des Browsers werden Informationen zu Ihrer gewählten Darstellungspräferenz gelöscht.</p>
+<h3 id="page">Seiten blättern</h3>
+<p>Wenn sich in einem Downloadverzeichnis sehr viele Downloadprodukte befinden, werden diese auf mehrere Seiten aufgeteilt. Am Seitenende erhalten Sie die Möglichkeit, zwischen verschiedenen Seiten zu blättern.</p>
+<h2 id="quickaccess">Schnelleinstieg über Themengebiete oder besondere Downloadprodukte</h2>
+<p>Solange Sie sich in einem Verzeichnis ohne Downloadpaketen, Download-Dateien oder Links zu externen Anwendungen befinden, bietet der Datei-Browser die Möglichkeit zum Schnelleinstieg über Themengebiete oder besondere Downloadprodukte.</p>
+
+</div>
+
+</main>
+</body>
+</html>
+

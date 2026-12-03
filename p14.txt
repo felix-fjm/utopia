@@ -1,0 +1,385 @@
+https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fgebaerdensprache&SelectedMenuItem=Geb%C3%A4rdensprache
+
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+	
+	
+	
+	
+	
+	
+	
+
+
+
+
+
+	
+	
+
+
+
+
+
+ 
+	
+	
+
+
+<title>Geodaten online - Hilfe in Geb&auml;rdensprache</title>
+
+
+
+<link rel="icon" type="image/x-icon" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/images/favicon.ico" />
+<link rel="shortcut icon" type="image/x-icon" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/images/favicon.ico" /><style>
+body {
+opacity: 0;
+}
+</style>
+
+
+<link id="standard-style" rel="stylesheet" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/stylesheets/style.css?version=e4a7ab705c3000c61d9ba2360f28086b" type="text/css" />
+<link id="contrast-style" rel="disabled" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/stylesheets/contrastStyle.css" type="text/css" />
+
+<link rel="stylesheet" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/stylesheets/print.css?version=e4a7ab705c3000c61d9ba2360f28086b" type="text/css" media="print" />
+<script src="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/js/geo.js?version=e4a7ab705c3000c61d9ba2360f28086b"></script>
+</head>
+
+
+
+
+ 
+ 
+ 
+  	
+  	
+  	  		
+  		
+
+
+
+
+
+  		
+  	
+  		
+           
+
+
+
+
+<body class="">
+
+
+<header id="top" class="header">
+<a class="skip-to-content-link" href="#content" tabindex="0">
+Zum Hauptinhalt wechseln
+</a>
+<div class="header__bar">
+</div>
+<div class="header__container container container--large">
+<h1 id="logo">
+<a href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/Default-Start"><img src="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/images/logo_hessen.svg" width="109" height="134" alt="Logo Land Hessen" /></a>
+</h1>
+<div class="header__claim">
+Hessische Verwaltung f&uuml;r Bodenmanagement und Geoinformation
+</div>
+<div class="header__meta-nav"><a href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Feinfachesprache&SelectedMenuItem=Einfache+Sprache" class="header__meta-link header__meta-link--book">
+Leichte Sprache
+</a><a href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fgebaerdensprache&SelectedMenuItem=Geb%C3%A4rdensprache" class="header__meta-link header__meta-link--accessibility">
+Gebärdensprache
+</a><a data-js="style-toggle" href="#" class="header__meta-link header__meta-link--style">
+<span class="show-standard-style">Hoher Kontrast</span>
+<span class="show-contrast-style">Normaler Kontrast</span>
+</a>
+</div>
+</div>
+</header>
+
+
+
+
+ 
+
+
+
+
+ 
+<div id="top_menu">
+	
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+ 
+ 
+ 
+  	
+  	
+  	  		
+  		
+
+
+
+
+
+  		
+  	
+  		
+           
+
+
+
+
+
+
+<div class="container container--large">
+    <nav id="nav" aria-label="Haupt-Navigation">
+      <ul class="main-navigation" role="menubar">
+
+       	
+       	
+
+        
+       	
+       		<li role="none" class="main-navigation__item">
+       			<a role="menuitem" class="main-navigation__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewSearch-Start;pgid=NIZSrncl7gBSRpNPt1AR16YC0000hHNQ3iCb">Produkte</a>
+   			</li>
+       	
+
+        
+        
+	    	<li role="none" class="main-navigation__item">
+	           <a role="menuitem" class="main-navigation__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start;pgid=NIZSrncl7gBSRpNPt1AR16YC0000hHNQ3iCb">Downloadcenter</a>
+	       </li>
+	    
+
+        
+        <li role="none" class="main-navigation__item">
+        	<a role="menuitem" href="https://hvbg.hessen.de" target="_blank" class="main-navigation__link">Über uns</a>
+        </li>
+
+        
+        <li role="none" class="main-navigation__item main-navigation__item--content-link">
+            
+
+
+ 
+<div id="aktuelles-link">
+
+
+<a href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/HLBG-Geodaten/-/downloads/NewsGeodatenonline.pdf" target="_blank">Aktuelles</a>
+
+</div>
+
+
+        </li>
+
+        
+        
+	       	<li role="none" class="main-navigation__item main-navigation__item--right">
+                
+                     <div class="dropdown">
+                         <button class="main-navigation__link" type="button" id="loginDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                             Anmelden/Registrieren
+                         </button>
+                         <div class="dropdown-menu" aria-labelledby="loginDropdown">
+                             <a class="dropdown-item main-navigation__link main-navigation__link--sublink" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-Private;pgid=NIZSrncl7gBSRpNPt1AR16YC0000hHNQ3iCb?Template=content%2Fmeine_daten&SelectedMenuItem=Meine+Daten&Anmeldeprozess=true">Anmelden</a>
+                             <a class="dropdown-item main-navigation__link main-navigation__link--sublink" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewRegistration-View;pgid=NIZSrncl7gBSRpNPt1AR16YC0000hHNQ3iCb?SelectedMenuItem=Geb%C3%A4rdensprache">Registrieren</a>
+                         </div>
+                     </div>
+                 
+       		</li>
+        
+        
+        
+        
+        
+            <li role="none" class="main-navigation__item">
+                <a role="menuitem" class="main-navigation__link main-navigation__link--decoration-none" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewRequisition-ViewStandard;pgid=NIZSrncl7gBSRpNPt1AR16YC0000hHNQ3iCb">
+                    <svg class="main-navigation__icon" aria-hidden="true" focusable="false" >  
+                        <use xlink:href="#cart"></use>
+                    </svg>
+                    <span class="sr-only">Warenkorb</span>
+                    
+                </a>
+            </li>
+        
+      </ul>
+    </nav>
+</div>
+
+
+
+   
+</div>
+
+
+
+
+<nav id="ariadne" aria-label="Ariadne">
+<div class="container container--large">
+<ol class="breadcrumb">
+<li>
+<a href="https:&#47;&#47;gds.hessen.de&#47;INTERSHOP&#47;web&#47;WFS&#47;HLBG-Geodaten-Site&#47;de_DE&#47;-&#47;EUR&#47;Default-Start">
+<svg class="breadcrumb__icon" aria-hidden="true" focusable="false" > 
+<use xlink:href="#home"></use>
+</svg>
+<span class="sr-only">Startseite</span></a>
+</li>
+<li>
+<strong aria-current="page">Hilfe in Gebärdensprache</strong>
+</li>
+</ol>
+</div>
+</nav>
+<div id="main">
+<div class="container">
+<main id="content" class="content">
+<div id="hilfetext-gebaerdensprache"> 
+
+
+
+<h1>Hilfe in Gebärdensprache</h1>
+<p>Herzlich willkommen in Geodaten online. Über das Portal Geodaten online haben Sie kosten- und lizenzfreien Zugang zu allen amtlichen Geobasisdaten der Hessischen Verwaltung für Bodenmanagement und Geoinformation (HVBG).<br /><br />Für Menschen mit Hörbehinderung stellen wir für Sie auf dieser Seite ein <b>Video in Gebärdensprache</b> bereit, das die neuen Funktionalitäten und Angebote von Geodaten online erklärt.</p>
+<h2>Startseite</h2>
+<video controls="controls" width="320" height="240">
+<source src="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/Geodaten/HLBG-Geodaten/de_DE/downloads/Gebaerdensprache/Navigation.mp4" type="video/mp4" />
+<br />Ihr Browser unterstützt das Abspielen dieses Videos leider nicht</video>
+<h2>Downloadcenter</h2>
+<video controls="controls" width="320" height="240">
+<source src="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/Geodaten/HLBG-Geodaten/de_DE/downloads/Gebaerdensprache/Downloadcenter.mp4" type="video/mp4" />
+<br />Ihr Browser unterstützt das Abspielen dieses Videos leider nicht</video>
+<p>Über das Navigationsmenü lassen sich die Geobasisdaten über vorkonfigurierte Such- und Filtereinstellungen finden oder Sie entscheiden sich die vorkonfigurierten Daten direkt im Downloadcenter herunterzuladen.<br /><br />Sofern Sie hinsichtlich der Geobasisdaten besondere Wünsche hinsichtlich der räumlichen Abgrenzung, der Formatierung oder des Datenbezugs allgemein haben, erstellen wir Ihnen gerne ein Angebot über diese kostenpflichtigen Serviceleitungen.<br /> Unser Serviceteam freut sich über Ihre Kontaktaufnahme über unsere Service-Nr.: +49(0)611-535-5526 oder per E-Mail <a href="mailto:gds@hvbg.hessen.de"> gds@hvbg.hessen.de </a>. <br /><br /> Viele Grüße<br /> Ihr Team Geodaten online</p>
+
+</div>
+</main>
+</div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer id="footer" class="footer">
+<div class="footer__container container container--large">
+<a class="home-link footer__link footer-link--no-padding" href="#">Zum Seitenanfang</a>
+<ul class="footer__list"><li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fmain_kontakt&SelectedMenuItem=Kontakt">Kontakt</a></li><li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-ViewHelp?TemplateName=help%2Fhelp_main&SelectedMenuItem=Hilfe" data-external="true" data-toggle="modal" data-target="#layerModal">Hilfe</a></li> 
+<li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fmain_agb&SelectedMenuItem=Nutzungsbedingungen">Nutzungsbedingungen</a></li> 
+<li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fdatenschutz&SelectedMenuItem=Datenschutz">Datenschutz</a></li> 
+<li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fbarrierefreiheit&SelectedMenuItem=Barrierefreiheit">Barrierefreiheit</a></li><li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fmain_impressum&SelectedMenuItem=Impressum">Impressum</a></li> 
+<li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fsitemap&SelectedMenuItem=Inhalts%C3%BCbersicht">Inhaltsübersicht</a></li> 
+</ul>
+</div>
+</footer>
+
+
+
+
+<div class="modal fade" id="layerModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal-dialog" role="document">
+<div class="modal-content">
+<div class="modal-header">
+<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+<svg class="close-icon"> 
+<use xlink:href="#close-circle"></use>
+</svg>
+</button>
+</div>
+<div class="modal-body" data-js="inline-content">
+...
+</div>
+</div>
+</div>
+</div>
+
+<script src="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/js/generated/global.js?version=e4a7ab705c3000c61d9ba2360f28086b"></script>
+</body>
+</html>
+

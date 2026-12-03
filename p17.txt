@@ -1,0 +1,607 @@
+https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewRegistration-View;pgid=NIZSrncl7gBSRpNPt1AR16YC0000KOkZ8s4w?SelectedMenuItem=Downloadcenter
+
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+	
+	
+	
+	
+	
+	
+	
+
+
+
+
+
+	
+	
+
+
+
+
+
+ 
+	
+	
+
+
+<title>Geodaten online - Neuregistrierung</title>
+
+
+
+<link rel="icon" type="image/x-icon" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/images/favicon.ico" />
+<link rel="shortcut icon" type="image/x-icon" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/images/favicon.ico" /><style>
+body {
+opacity: 0;
+}
+</style>
+
+
+<link id="standard-style" rel="stylesheet" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/stylesheets/style.css?version=e4a7ab705c3000c61d9ba2360f28086b" type="text/css" />
+<link id="contrast-style" rel="disabled" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/stylesheets/contrastStyle.css" type="text/css" />
+
+<link rel="stylesheet" href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/stylesheets/print.css?version=e4a7ab705c3000c61d9ba2360f28086b" type="text/css" media="print" />
+<script src="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/js/geo.js?version=e4a7ab705c3000c61d9ba2360f28086b"></script>
+</head>
+
+
+
+
+ 
+ 
+ 
+  	
+  	
+  	  		
+  		
+
+
+
+
+
+  		
+  	
+  		
+           
+
+
+
+
+<body class="">
+
+
+<header id="top" class="header">
+<a class="skip-to-content-link" href="#content" tabindex="0">
+Zum Hauptinhalt wechseln
+</a>
+<div class="header__bar">
+</div>
+<div class="header__container container container--large">
+<h1 id="logo">
+<a href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/Default-Start"><img src="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/images/logo_hessen.svg" width="109" height="134" alt="Logo Land Hessen" /></a>
+</h1>
+<div class="header__claim">
+Hessische Verwaltung f&uuml;r Bodenmanagement und Geoinformation
+</div>
+<div class="header__meta-nav"><a href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Feinfachesprache&SelectedMenuItem=Einfache+Sprache" class="header__meta-link header__meta-link--book">
+Leichte Sprache
+</a><a href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fgebaerdensprache&SelectedMenuItem=Geb%C3%A4rdensprache" class="header__meta-link header__meta-link--accessibility">
+Gebärdensprache
+</a><a data-js="style-toggle" href="#" class="header__meta-link header__meta-link--style">
+<span class="show-standard-style">Hoher Kontrast</span>
+<span class="show-contrast-style">Normaler Kontrast</span>
+</a>
+</div>
+</div>
+</header>
+
+
+
+
+ 
+
+
+
+ 
+<div id="top_menu">
+	
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+ 
+ 
+ 
+  	
+  	
+  	  		
+  		
+
+
+
+
+
+  		
+  	
+  		
+           
+
+
+
+
+
+
+<div class="container container--large">
+    <nav id="nav" aria-label="Haupt-Navigation">
+      <ul class="main-navigation" role="menubar">
+
+       	
+       	
+
+        
+       	
+       		<li role="none" class="main-navigation__item">
+       			<a role="menuitem" class="main-navigation__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewSearch-Start;pgid=NIZSrncl7gBSRpNPt1AR16YC0000U4qZI2GV">Produkte</a>
+   			</li>
+       	
+
+        
+        
+	    	<li role="none" class="main-navigation__item">
+	           <a role="menuitem" class="main-navigation__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start;pgid=NIZSrncl7gBSRpNPt1AR16YC0000U4qZI2GV">Downloadcenter</a>
+	       </li>
+	    
+
+        
+        <li role="none" class="main-navigation__item">
+        	<a role="menuitem" href="https://hvbg.hessen.de" target="_blank" class="main-navigation__link">Über uns</a>
+        </li>
+
+        
+        <li role="none" class="main-navigation__item main-navigation__item--content-link">
+            
+
+
+ 
+<div id="aktuelles-link">
+
+
+<a href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/HLBG-Geodaten/-/downloads/NewsGeodatenonline.pdf" target="_blank">Aktuelles</a>
+
+</div>
+
+
+        </li>
+
+        
+        
+	       	<li role="none" class="main-navigation__item main-navigation__item--right">
+                
+                     <div class="dropdown">
+                         <button class="main-navigation__link" type="button" id="loginDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                             Anmelden/Registrieren
+                         </button>
+                         <div class="dropdown-menu" aria-labelledby="loginDropdown">
+                             <a class="dropdown-item main-navigation__link main-navigation__link--sublink" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-Private;pgid=NIZSrncl7gBSRpNPt1AR16YC0000U4qZI2GV?Template=content%2Fmeine_daten&SelectedMenuItem=Meine+Daten&Anmeldeprozess=true">Anmelden</a>
+                             <a class="dropdown-item main-navigation__link main-navigation__link--sublink" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewRegistration-View;pgid=NIZSrncl7gBSRpNPt1AR16YC0000U4qZI2GV?SelectedMenuItem=Neuregistrierung">Registrieren</a>
+                         </div>
+                     </div>
+                 
+       		</li>
+        
+        
+        
+        
+        
+            <li role="none" class="main-navigation__item">
+                <a role="menuitem" class="main-navigation__link main-navigation__link--decoration-none" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewRequisition-ViewStandard;pgid=NIZSrncl7gBSRpNPt1AR16YC0000U4qZI2GV">
+                    <svg class="main-navigation__icon" aria-hidden="true" focusable="false" >  
+                        <use xlink:href="#cart"></use>
+                    </svg>
+                    <span class="sr-only">Warenkorb</span>
+                    
+                </a>
+            </li>
+        
+      </ul>
+    </nav>
+</div>
+
+
+
+   
+</div>
+
+
+
+
+<nav id="ariadne" aria-label="Ariadne">
+<div class="container container--large">
+<ol class="breadcrumb">
+<li>
+<a href="https:&#47;&#47;gds.hessen.de&#47;INTERSHOP&#47;web&#47;WFS&#47;HLBG-Geodaten-Site&#47;de_DE&#47;-&#47;EUR&#47;Default-Start">
+<svg class="breadcrumb__icon" aria-hidden="true" focusable="false"> 
+<use xlink:href="#home"></use>
+</svg>
+<span class="sr-only">
+<svg class="breadcrumb__icon" aria-hidden="true" focusable="false"> 
+<use xlink:href="#home"></use>
+</svg>
+<span class="sr-only">Startseite</span></span></a>
+</li>
+<li>
+<strong aria-current="page">Registrierung</strong>
+</li>
+</ol>
+</div>
+</nav>
+<div id="main">
+<div class="container">
+<main id="content" class="content">
+<div class="row">
+<div class="col-6 offset-3">
+<h1 class="text-center">Registrierung</h1><p>Um sich bei Geodaten online zu registrieren f&uuml;llen Sie bitte das nachfolgende Formular vollst&auml;ndig aus.</p>
+<p>Datenschutzrechtlicher Hinweis: Ihre Angaben werden gespeichert. Eine weitere Verwendung (z.B. f&uuml;r Werbezwecke) wird ausgeschlossen.</p> 
+<form method="post" action="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewRegistration-Process" name="form"><input type="hidden" name="SynchronizerToken" value="8cde70070b4b9d46b3eb348fa6629878c32f14a721b7cc0dddc3c088a43c8c22"/><input type="hidden" name="LocaleID" value="de_DE"/>
+<fieldset class="formset mb-4">
+<legend class="formset__legend">Sicherheitsdaten</legend>
+<div class="form-group">
+<label for="Login">Benutzername *</label>
+<input type="text" 
+class="form-control " 
+name="Login" 
+id="Login" 
+aria-describedby="LoginHint"
+value=""
+/>
+<input type="hidden" name="Input_Login_Mandatory" value="Yes"/>
+<small id="LoginHint">
+Mindestens 5 Zeichen, keine Leerzeichen, Groß- und Kleinschreibung werden unterschieden.
+</small>
+</div>
+<div class="form-group">
+<label for="Password">Passwort *</label>
+<input type="password" 
+data-js="passwordcheck" 
+autocomplete="off" 
+class="form-control " 
+name="Password" 
+id="Password" 
+aria-describedby="PasswordHint"
+/>
+<small id="PasswordHint">
+
+
+Das gewählte Passwort muss aus mindestens 8 Zeichen bestehen und mindestens einen Kleinbuchstaben, einen Großbuchstaben, ein Sonderzeichen und eine Zahl beinhalten und darf nicht mit dem Benutzernamen übereinstimmen. Groß- und Kleinschreibung werden unterschieden.
+
+</small>
+</div>
+<div class="form-group">
+<label for="PasswordConfirmation">Passwort wiederholen *</label>
+<input type="password" 
+data-js="passwordcheck" 
+autocomplete="off" 
+class="form-control "
+name="PasswordConfirmation" 
+id="PasswordConfirmation" 
+/>
+<input type="hidden" name = "Input_PasswordConfirmation_Mandatory" value = "Yes"/>
+</div>
+<div class="form-group">
+<label for="SecurityQuestion">Beschreibung *</label>
+<input type="text" 
+class="form-control " 
+name="SecurityQuestion" 
+id="SecurityQuestion" 
+
+/>
+<input type="hidden" name="Input_SecurityQuestion_Mandatory" value="Yes"/>
+<small>
+F&uuml;r den Fall, dass Sie Ihr Passwort vergessen sollten, k&ouml;nnen Sie mit dieser Eingabe eine Erinnerungshilfe erzeugen.
+</small>
+</div>
+</fieldset>
+<p>
+
+
+
+<div id="hilfe-adresseingabe">
+
+
+<p><strong>wichtig:</strong></p>
+<p>Ihre Kontaktdaten werden für die Auftragsbearbeitung und den Kundensupport benötigt. Sie sind deshalb sorgfältig und korrekt in die vorgesehenen Felder einzugeben. Hilfe finden Sie hier: <a href="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/HLBG-Geodaten/-/downloads/HilfeAdresseingabe.pdf">Beispiele für die korrekte Eingabe von Adressdaten</a></p>
+
+</div>
+
+</p>
+<fieldset class="formset">
+<legend class="formset__legend">Kontaktinformationen</legend>
+
+
+<div class="form-group" role="radiogroup" aria-labelledby="titleLabel">
+<input type="hidden" name="Input_Title_Mandatory" value="Yes"/>
+<label id="titleLabel">
+Anrede *
+</label>
+<div>
+<div class="custom-control custom-control--inline custom-radio ">
+<input type="radio" id="anrede_frau" class="custom-control-input" name="Title" value="Frau" />
+<label for="anrede_frau" class="custom-control-label">Frau</label>
+</div>
+<div class="custom-control custom-control--inline custom-radio ">
+<input type="radio" id="anrede_herr" class="custom-control-input" name="Title" value="Herr" />
+<label for="anrede_herr" class="custom-control-label">Herr</label>
+</div>
+<div class="custom-control custom-control--inline custom-radio ">
+<input type="radio" id="anrede_firma" class="custom-control-input" name="Title" value="Firma" />
+<label for="anrede_firma" class="custom-control-label">Firma</label>
+</div>
+<div class="custom-control custom-control--inline custom-radio ">
+<input type="radio" id="anrede_keineangabe" class="custom-control-input" name="Title" value="keine Angabe" />
+<label for="anrede_keineangabe" class="custom-control-label">keine Angabe</label>
+</div>
+</div>
+</div>
+<div class="form-group">
+<label for="Honorific">Titel</label>
+<input type="text" class="form-control" name="Honorific" id="Honorific" value=""/>
+<input type ="hidden" name="Input_Honorific_Mandatory" value="No"/>
+</div>
+<div class="form-group">
+<label for="FirstName">Vorname *</label>
+<input type="text" 
+class="form-control " 
+name="FirstName" 
+id="FirstName" 
+value=""
+/>
+<input type="hidden" name="Input_FirstName_Mandatory" value="Yes"/> 
+</div>
+<div class="form-group">
+<label for="LastName">Nachname *</label>
+<input type="text" 
+class="form-control " 
+name="LastName" 
+id="LastName" 
+value=""
+/>
+<input type="hidden" name="Input_LastName_Mandatory" value="Yes"/> 
+</div>
+<div class="form-group">
+<label for="Company">Firma&nbsp;/&nbsp;Organisation</label>
+<input type="text" class="form-control" name="Company" id="Company" value=""/>
+<input type="hidden" name="Input_Company_Mandatory" value="No"/> 
+</div>
+<div class="form-group">
+<label for="Street">Stra&szlig;e Hausnr. *</label>
+<input type="text" 
+class="form-control " 
+name="Street" 
+id="Street" 
+value=""
+/>
+<input type="hidden" name="Input_Street_Mandatory" value="Yes"/> 
+</div>
+<div class="form-group">
+<label for="PostalCode">PLZ</label>/<label for="City">Ort *</label>
+<div class="form-row">
+<div class="col-4">
+<input type="text" 
+class="form-control " 
+name="PostalCode" 
+id="PostalCode" 
+maxlength="5" 
+value=""
+/>
+<input type="hidden" name="Input_PostalCode_Mandatory" value="Yes"/>
+</div>
+<div class="col-8">
+<input type="text" 
+class="form-control " 
+name="City" 
+id="City" 
+value=""
+/> 
+<input type="hidden" name="Input_City_Mandatory" value="Yes"/>
+</div>
+</div>
+</div>
+<div class="form-group">
+<label for="Country">Land *</label>
+<select name="CountryValue" id="Country" class="form-control"> 
+<option value="&Auml;gypten|EG">&Auml;gypten</option><option value="Albanien|AL">Albanien</option><option value="Algerien|DZ">Algerien</option><option value="Argentinien|AR">Argentinien</option><option value="Australien|AU">Australien</option><option value="Bahrain|BH">Bahrain</option><option value="Belarus|BY">Belarus</option><option value="Belgien|BE">Belgien</option><option value="Bolivien|BO">Bolivien</option><option value="Bosnien und Herzegowina|BA">Bosnien und Herzegowina</option><option value="Brasilien|BR">Brasilien</option><option value="Bulgarien|BG">Bulgarien</option><option value="Chile|CL">Chile</option><option value="China|CN">China</option><option value="Costa Rica|CR">Costa Rica</option><option value="D&auml;nemark|DK">D&auml;nemark</option><option value="Deutschland|DE" selected="selected">Deutschland</option><option value="Dominikanische Republik|DO">Dominikanische Republik</option><option value="Ecuador|EC">Ecuador</option><option value="El Salvador|SV">El Salvador</option><option value="Estland|EE">Estland</option><option value="Finnland|FI">Finnland</option><option value="Frankreich|FR">Frankreich</option><option value="Griechenland|GR">Griechenland</option><option value="Guatemala|GT">Guatemala</option><option value="Honduras|HN">Honduras</option><option value="Hongkong|HK">Hongkong</option><option value="Indien|IN">Indien</option><option value="Indonesien|ID">Indonesien</option><option value="Irak|IQ">Irak</option><option value="Irland|IE">Irland</option><option value="Island|IS">Island</option><option value="Israel|IL">Israel</option><option value="Italien|IT">Italien</option><option value="Japan|JP">Japan</option><option value="Jemen|YE">Jemen</option><option value="Jordanien|JO">Jordanien</option><option value="Kanada|CA">Kanada</option><option value="Katar|QA">Katar</option><option value="Kolumbien|CO">Kolumbien</option><option value="Kroatien|HR">Kroatien</option><option value="Kuba|CU">Kuba</option><option value="Kuwait|KW">Kuwait</option><option value="Lettland|LV">Lettland</option><option value="Libanon|LB">Libanon</option><option value="Libyen|LY">Libyen</option><option value="Litauen|LT">Litauen</option><option value="Luxemburg|LU">Luxemburg</option><option value="Malaysia|MY">Malaysia</option><option value="Malta|MT">Malta</option><option value="Marokko|MA">Marokko</option><option value="Mazedonien|MK">Mazedonien</option><option value="Mexiko|MX">Mexiko</option><option value="Montenegro|ME">Montenegro</option><option value="Neuseeland|NZ">Neuseeland</option><option value="Nicaragua|NI">Nicaragua</option><option value="Niederlande|NL">Niederlande</option><option value="Norwegen|NO">Norwegen</option><option value="Oman|OM">Oman</option><option value="&Ouml;sterreich|AT">&Ouml;sterreich</option><option value="Panama|PA">Panama</option><option value="Paraguay|PY">Paraguay</option><option value="Peru|PE">Peru</option><option value="Philippinen|PH">Philippinen</option><option value="Polen|PL">Polen</option><option value="Portugal|PT">Portugal</option><option value="Puerto Rico|PR">Puerto Rico</option><option value="Rum&auml;nien|RO">Rum&auml;nien</option><option value="Russland|RU">Russland</option><option value="Saudi-Arabien|SA">Saudi-Arabien</option><option value="Schweden|SE">Schweden</option><option value="Schweiz|CH">Schweiz</option><option value="Serbien|RS">Serbien</option><option value="Serbien und Montenegro|CS">Serbien und Montenegro</option><option value="Singapur|SG">Singapur</option><option value="Slowakei|SK">Slowakei</option><option value="Slowenien|SI">Slowenien</option><option value="Spanien|ES">Spanien</option><option value="S&uuml;dafrika|ZA">S&uuml;dafrika</option><option value="Sudan|SD">Sudan</option><option value="S&uuml;dkorea|KR">S&uuml;dkorea</option><option value="Syrien|SY">Syrien</option><option value="Taiwan|TW">Taiwan</option><option value="Thailand|TH">Thailand</option><option value="Tschechische Republik|CZ">Tschechische Republik</option><option value="Tunesien|TN">Tunesien</option><option value="T&uuml;rkei|TR">T&uuml;rkei</option><option value="Ukraine|UA">Ukraine</option><option value="Ungarn|HU">Ungarn</option><option value="Uruguay|UY">Uruguay</option><option value="Venezuela|VE">Venezuela</option><option value="Vereinigte Arabische Emirate|AE">Vereinigte Arabische Emirate</option><option value="Vereinigtes K&ouml;nigreich|GB">Vereinigtes K&ouml;nigreich</option><option value="Vereinigte Staaten von Amerika|US">Vereinigte Staaten von Amerika</option><option value="Vietnam|VN">Vietnam</option><option value="Zypern|CY">Zypern</option></select>
+<div class="form-control-trigger">
+<svg aria-hidden="true" focusable="false" class="svg-inline" >
+<use xlink:href="#caret"></use>
+</svg>
+</div>
+<input type="hidden" name="Input_CountryValue_Mandatory" value="Yes"/>
+</div> 
+<div class="form-group">
+<label for="PhoneBusiness">Telefon *</label>
+<input type="text" 
+class="form-control " 
+name="PhoneBusiness" 
+id="PhoneBusiness" 
+value=""
+/>
+<input type ="hidden" name="Input_PhoneBusiness_Mandatory" value="Yes"/> 
+</div>
+<div class="form-group">
+<label for="Fax">Fax</label>
+<input type="text" 
+class="form-control" 
+name="Fax" 
+id="Fax" 
+value="" 
+/>
+<input type="hidden" name="Input_Fax_Mandatory" value="No"/> 
+</div>
+<div class="form-group">
+<label for="email">E-Mail *</label>
+<input type="email" 
+class="form-control " 
+name="Email" 
+id="email" 
+value=""
+/>
+<input type="hidden" name="Input_Email_Mandatory" value="Yes"/>
+</div><div class="form-group">
+<div class="select-wrapper">
+<label for="UserGroup">Benutzergruppe</label>
+<select name="UserGroup" id="UserGroup" class="form-control" aria-describedby="UserGroupHint"> 
+<option  value="CG_BAUAUFSICHTSBEHOERDE">Bauaufsichtsbeh&ouml;rde</option><option  value="CG_FED_AUTHORITY">Bundesbeh&ouml;rde</option><option  value="CG_DAUERKUNDE_IPK">Dauerkunde IPK</option><option  value="CG_DAUERKUNDE_MIKA">Dauerkunde MIKA</option><option  value="CG_ENERGIEVERSORGER">Energieversorger</option><option  value="CG_GAA">GAA</option><option  value="CG_BODENM_GEOINF">Hess.Verw.f&uuml;r Bodenmanagement u.Geoinformation</option><option  value="CG_REG_AUTHORITY_HESSEN">Hessische Landesbeh&ouml;rde, Gericht</option><option  value="CG_DIENSTLEISTER">IT-Dienstleister</option><option  value="CG_KMSZI">KMSZI</option><option  value="CG_KMSZIM">KMSZIM</option><option  value="CG_LOCAL_AUTHORITY">Kommunalbeh&ouml;rde</option><option  value="CG_NOTARY">Notar</option><option selected="selected" value="CG_PRIVATE_CUSTOMER">Privatkunde</option><option  value="CG_MISC_JOB">Sonstige Stelle</option><option  value="CG_MISC_PUBLIC_JOB">Sonstige &ouml;ffentliche Stelle</option><option  value="CG_VB">VB</option><option  value="CG_VERM_BUERO">Vermessungsb&uuml;ro</option><option  value="CG_VM15BB">Vermessungsstelle einer Bundesbeh&ouml;rde</option><option  value="CG_VM15KB">Vermessungsstelle einer Kommunalbeh&ouml;rde</option><option  value="CG_VM15LH">Vermessungsstelle einer Landesbeh&ouml;rde</option><option  value="CG_VERMESSUNGSSTELLE_KOOPERATION">Vermessungsstelle in Kooperation</option><option  value="CG_VERTRAGSPARTNER">Vertragspartner</option><option  value="CG_OEBVI">&Ouml;bVI in Hessen</option> 
+</select>
+<div class="form-control-trigger">
+<svg aria-hidden="true" focusable="false" class="svg-inline" >
+<use xlink:href="#caret"></use>
+</svg>
+</div>
+</div>
+<small id="UserGroupHint">
+<strong>Hinweis</strong>: In Abh&auml;ngigkeit der gew&auml;hlten Benutzergruppe kann eine Pr&uuml;fung notwendig sein, bis dahin gelten Sie als kostenpflichtiger Privatkunde.
+Einige Shopfunktionen sind geringf&uuml;gig eingeschr&auml;nkt.
+</small>
+</div>
+
+<div class="my-2">
+<div class="custom-control custom-control--inline custom-checkbox">
+<input type="checkbox" id="accept_agb" class="custom-control-input" name="nutzung_bedingung_akzeptiert" value="true" />
+<label for="accept_agb" class="custom-control-label"> Ja, ich akzeptiere die</label>
+<a href="https:&#47;&#47;gds.hessen.de&#47;INTERSHOP&#47;web&#47;WFS&#47;HLBG-Geodaten-Site&#47;de_DE&#47;-&#47;EUR&#47;ViewTemplate-ViewPopup?Template=hlbg_content%2Fmain_agb&amp;SelectedMenuItem=Nutzungsbedingungen" data-toggle="modal" data-target="#layerModal">Nutzungsbedingungen</a> *
+</div>
+<div class="custom-control custom-control--inline custom-checkbox">
+<input type="checkbox" id="confirm_mail" class="custom-control-input" name="ConfirmMail" value="true" checked="checked"/>
+<label for="confirm_mail" class="custom-control-label">Ja, ich m&ouml;chte eine Bestellbest&auml;tigung per E-Mail erhalten.</label>
+</div>
+</div> 
+<input type="hidden" name="IsOnlineBasket" value=""/>
+</fieldset> 
+<p class="my-2 text-center">
+<input type="submit" name="submitRegistration" class="btn" value="Registrierung abschicken" />
+</p></form></div>
+</div>
+</main>
+</div> 
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer id="footer" class="footer">
+<div class="footer__container container container--large">
+<a class="home-link footer__link footer-link--no-padding" href="#">Zum Seitenanfang</a>
+<ul class="footer__list"><li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fmain_kontakt&SelectedMenuItem=Kontakt">Kontakt</a></li><li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-ViewHelp?TemplateName=help%2Fhelp_neuregistrierung&SelectedMenuItem=Hilfe" data-external="true" data-toggle="modal" data-target="#layerModal">Hilfe</a></li> 
+<li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fmain_agb&SelectedMenuItem=Nutzungsbedingungen">Nutzungsbedingungen</a></li> 
+<li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fdatenschutz&SelectedMenuItem=Datenschutz">Datenschutz</a></li> 
+<li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fbarrierefreiheit&SelectedMenuItem=Barrierefreiheit">Barrierefreiheit</a></li><li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fmain_impressum&SelectedMenuItem=Impressum">Impressum</a></li> 
+<li><a class="footer__link" href="https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewTemplate-View?Template=content%2Fsitemap&SelectedMenuItem=Inhalts%C3%BCbersicht">Inhaltsübersicht</a></li> 
+</ul>
+</div>
+</footer>
+
+
+
+
+<div class="modal fade" id="layerModal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal-dialog" role="document">
+<div class="modal-content">
+<div class="modal-header">
+<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+<svg class="close-icon"> 
+<use xlink:href="#close-circle"></use>
+</svg>
+</button>
+</div>
+<div class="modal-body" data-js="inline-content">
+...
+</div>
+</div>
+</div>
+</div>
+
+<script src="/INTERSHOP/static/WFS/HLBG-Geodaten-Site/-/-/de_DE/js/generated/global.js?version=e4a7ab705c3000c61d9ba2360f28086b"></script>
+</body>
+</html>
+
