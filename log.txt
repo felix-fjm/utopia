@@ -1,0 +1,14 @@
+LoD2 tiles 20/195, buildings 4903
+LoD2 tiles 40/195, buildings 9650
+LoD2 tiles 60/195, buildings 15115
+LoD2 tiles 80/195, buildings 21091
+LoD2 tiles 100/195, buildings 29461
+LoD2 tiles 120/195, buildings 37531
+LoD2 tiles 140/195, buildings 45468
+LoD2 tiles 160/195, buildings 50732
+LoD2 tiles 180/195, buildings 55435
+LoD2 buildings 58600
+LoD2 in area 56841, matched to ALKIS 55754, flat roofs 34310, surfaces 787420, vertices 3417684
+lod2.bin 23.7 MB, gzip 8.7 MB
+overview 3000 2500 1536120
+ortho chunks 208, 27.6 MB
