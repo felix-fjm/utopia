@@ -1,0 +1,26 @@
+ave:Flurstueck 20 tiles 4408 features
+ave:Flurstueck 40 tiles 8197 features
+ave:Flurstueck 60 tiles 14307 features
+ave:Flurstueck 80 tiles 22205 features
+ave:Flurstueck 100 tiles 29609 features
+ave:Flurstueck 120 tiles 33789 features
+ave:Flurstueck total 33789
+ave:GebaeudeBauwerk 20 tiles 8852 features
+ave:GebaeudeBauwerk 40 tiles 17844 features
+ave:GebaeudeBauwerk 60 tiles 30160 features
+ave:GebaeudeBauwerk 80 tiles 44945 features
+ave:GebaeudeBauwerk 100 tiles 55340 features
+ave:GebaeudeBauwerk 120 tiles 62598 features
+ave:GebaeudeBauwerk total 62598
+ave:Nutzung 20 tiles 1394 features
+ave:Nutzung 40 tiles 2903 features
+ave:Nutzung 60 tiles 4907 features
+ave:Nutzung 80 tiles 7349 features
+ave:Nutzung 100 tiles 9060 features
+ave:Nutzung 120 tiles 10128 features
+ave:Nutzung total 10128
+osm elements 39496
+osm joined 29387 trees 8212
+height sources {"osmH":258,"gs":22210,"osmL":1872,"est":38258}
+nutzart {"Wohnbaufläche":2834,"Industrie- und Gewerbefläche":1075,"Fläche gemischter Nutzung":1988,"Straßenverkehr":2442,"Bahnverkehr":120,"Fläche besonderer funktionaler Prägung":608,"Platz":115,"Sport-, Freizeit- und Erholungsfläche":414,"Weg":280,"Fließgewässer":54,"Schiffsverkehr":10,"Landwirtschaft":135,"Unland/Vegetationslose Fläche":5,"Gehölz":8,"Friedhof":4,"Wald":17,"Hafenbecken":11,"Stehendes Gewässer":8}
+buildings 62598 parcels 33789 landuse 10128 trees 8212 bytes 12084817
