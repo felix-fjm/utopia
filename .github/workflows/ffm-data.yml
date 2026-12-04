@@ -8,7 +8,7 @@ permissions:
 jobs:
   data:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,6 +16,8 @@ jobs:
       - run: npm ci
       - if: ${{ inputs.task == 'lod2' }}
         run: npm i --no-save sharp
+      - if: ${{ inputs.task == 'era' || inputs.task == 'era-smoke' }}
+        run: npm i --no-save sharp @huggingface/transformers
       - run: node tools/ffm/${{ inputs.task }}.mjs
         env:
           MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
