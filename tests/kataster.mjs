@@ -54,6 +54,8 @@ await E(() => { window.__utopia.applyPreset('night'); });
 await E((p) => window.__utopia.flight.setPose(...p), [-700, 160, 900, -0.65, -0.12]); await frames(12);
 await page.screenshot({ path: '/tmp/kat-night.png' });
 const ui = await E(() => { const v = (id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none' && e.offsetParent !== null; }; return { v2: document.querySelector('.v2') !== null, speedbar: v('speed'), up: v('b-up'), boost: v('boost'), vv: window.__utopia.flight.viewVector, morph: !!window.__morph }; });
+const ph = await E(async () => { await new Promise((r) => setTimeout(r, 4000)); return window.__utopia.tw.photoStatus; });
+check('LoD2-Dächer & Luftbilder geladen (scharfe Fotos rund um die Kamera)', ph.lod2 > 15000 && ph.sharp >= 2, JSON.stringify(ph));
 check('Neue Steuerung: ein Knüppel, Flug entlang der Blickrichtung, keine Leiste/▲▼/Boost, keine Verwandlung', ui.v2 && ui.vv && !ui.speedbar && !ui.up && !ui.boost && !ui.morph, JSON.stringify(ui));
 check('Keine JS-Fehler', errors.length === 0, errors.slice(0, 3).join(' | '));
 console.log(`${res.filter(Boolean).length}/${res.length} bestanden`);

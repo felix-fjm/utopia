@@ -18,11 +18,15 @@ interface Data {
   p: Ring[][]; // parcels: polygons (outer ring)
   n: [number, Ring[][]][]; // land use
   t: [number, number, number][]; // trees x dm, y dm, height m
+  lod2?: { buildings: number; matched: number }; // LoD2 roofs + orthophotos available (stage 2)
 }
+/** LoD2 surface: local x / y (up) / z triplets */
+interface Surf { type: number; p: Float32Array }
+interface ChunkTex { cx: number; cz: number; mat: THREE.MeshStandardMaterial; ov: THREE.Texture; tex: THREE.Texture | null; loading: boolean }
 interface Bld { h: number; min: number; cls: number; rings: Float32Array[]; bb: [number, number, number, number]; name: string | null }
 
 const CELL = 25;
-const CHUNK = 400;
+const CHUNK = 400, MARGIN = 40, SPAN = CHUNK + 2 * MARGIN;
 
 function utm32(lat: number, lon: number): [number, number] {
   const a = 6378137, f = 1 / 298.257222101, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
@@ -63,13 +67,21 @@ export class KatasterWorld {
   bvhBudget = 0;
   detailRes: (() => [number, number]) | null = null;
   private blds: Bld[] = [];
+  private data: Data | null = null;
   private grid = new Map<number, number[]>();
   private origin: [number, number] = [0, 0];
   private attribution = '';
   progress = 0;
+  private lod2 = new Map<number, Surf[]>();
+  private photo = false;
+  private base = '';
+  private overview: THREE.Texture | null = null;
+  private chunkTex = new Map<string, ChunkTex>();
+  private loads = 0;
 
-  constructor(url: string, onProgress?: (f: number, msg: string) => void) {
+  constructor(url: string, onProgress?: (f: number, msg: string) => void, private camera?: THREE.Camera) {
     this.group.name = 'kataster';
+    this.base = url.replace(/[^/]*$/, '');
     void this.load(url, onProgress).catch((e) => { this.error = String(e?.message ?? e); });
   }
 
@@ -78,8 +90,19 @@ export class KatasterWorld {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`Daten nicht gefunden (${r.status})`);
     const d = (await r.json()) as Data;
+    this.data = d;
     this.origin = d.origin; this.attribution = d.attribution;
     const tick = () => new Promise((res) => requestAnimationFrame(res));
+    // stage 2: LoD2 roof shapes + orthophotos
+    if (d.lod2) {
+      onProgress?.(0.08, 'Dächer (LoD2) & Luftbilder laden');
+      const [buf, ov] = await Promise.all([
+        fetch(this.base + 'lod2.bin.gz').then((x) => (x.ok ? x.arrayBuffer() : null)).catch(() => null),
+        new THREE.TextureLoader().loadAsync(this.base + 'ortho/overview.jpg').catch(() => null),
+      ]);
+      if (buf) this.parseLod2(await gunzip(buf));
+      if (ov) { ov.colorSpace = THREE.SRGBColorSpace; ov.anisotropy = 8; this.overview = ov; this.photo = true; }
+    }
     // buildings → collision index
     let i = 0;
     for (const b of d.b) {
@@ -104,6 +127,40 @@ export class KatasterWorld {
     this.buildTrees(d);
     this.ready = true;
     onProgress?.(1, 'Frankfurt (Kataster) bereit');
+  }
+
+  private parseLod2(buf: ArrayBuffer) {
+    const dv = new DataView(buf);
+    let o = 0;
+    const n = dv.getUint32(o, true); o += 4;
+    for (let i = 0; i < n; i++) {
+      const ai = dv.getInt32(o, true), ax = dv.getInt32(o + 4, true), ay = dv.getInt32(o + 8, true), ns = dv.getUint16(o + 12, true); o += 14;
+      const list: Surf[] = [];
+      for (let k = 0; k < ns; k++) {
+        const type = dv.getUint8(o), nv = dv.getUint16(o + 1, true); o += 3;
+        const p = new Float32Array(nv * 3);
+        for (let v = 0; v < nv; v++) { p[v * 3] = (ax + dv.getInt16(o, true)) / 10; p[v * 3 + 1] = dv.getInt16(o + 4, true) / 10; p[v * 3 + 2] = -(ay + dv.getInt16(o + 2, true)) / 10; o += 6; }
+        list.push({ type, p });
+      }
+      if (ai < 0) continue;
+      const prev = this.lod2.get(ai);
+      if (prev) prev.push(...list); else this.lod2.set(ai, list);
+    }
+  }
+
+  /** photo material of one 400 m chunk: overview crop until the sharp chunk photo is streamed in */
+  private chunkMat(cx: number, cz: number) {
+    const key = `${cx}_${cz}`;
+    let c = this.chunkTex.get(key);
+    if (c) return c.mat;
+    const [X0, Y0, X1, Y1] = this.data!.bbox, [OX, OY] = this.origin;
+    const ov = this.overview!.clone();
+    ov.repeat.set(SPAN / (X1 - X0), SPAN / (Y1 - Y0));
+    ov.offset.set((OX + cx * CHUNK - MARGIN - X0) / (X1 - X0), (OY - ((cz + 1) * CHUNK + MARGIN) - Y0) / (Y1 - Y0));
+    const mat = photoMaterial(ov);
+    c = { cx, cz, mat, ov, tex: null, loading: false };
+    this.chunkTex.set(key, c);
+    return mat;
   }
 
   // ------------------------------------------------------------------ ground
@@ -156,6 +213,7 @@ export class KatasterWorld {
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     g.setIndex(idx); g.computeVertexNormals();
     const ground = new THREE.Mesh(g, patchMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 })));
+    ground.visible = !this.photo; // with orthophotos the photo is the ground
     ground.receiveShadow = true;
     ground.name = 'kataster-ground';
     const tg = new THREE.BufferGeometry();
@@ -166,6 +224,7 @@ export class KatasterWorld {
     const tint = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.05, depthWrite: false, fog: true }));
     tint.name = 'parcel-tint';
     tint.renderOrder = 1;
+    tint.visible = !this.photo;
     const [X0, Y0, X1, Y1] = d.bbox, [OX, OY] = this.origin;
     const base = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), patchMaterial(new THREE.MeshStandardMaterial({ color: '#8c8f7a', roughness: 1 })));
     base.position.set((X0 + X1) / 2 - OX, -0.6, -((Y0 + Y1) / 2 - OY));
@@ -174,10 +233,11 @@ export class KatasterWorld {
     wg.setIndex(widx); wg.computeVertexNormals();
     const water = new THREE.Mesh(wg, waterMaterial());
     water.name = 'water';
-    water.position.y = -0.25;
+    water.position.y = this.photo ? 0.15 : -0.25;
     const lg = new THREE.BufferGeometry();
     lg.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
-    const parcelLines = new THREE.LineSegments(lg, patchMaterial(new THREE.LineBasicMaterial({ color: '#34312c', transparent: true, opacity: 0.45 })));
+    const parcelLines = new THREE.LineSegments(lg, patchMaterial(new THREE.LineBasicMaterial({ color: this.photo ? '#f2ead8' : '#34312c', transparent: true, opacity: this.photo ? 0.28 : 0.45 })));
+    if (this.photo) parcelLines.position.y = 0.2;
     parcelLines.name = 'parcel-lines';
     parcelLines.renderOrder = 2;
     this.group.add(base, ground, water, tint, parcelLines);
@@ -185,36 +245,63 @@ export class KatasterWorld {
   private parks: { r: Float32Array; cls: number }[] = [];
 
   // ------------------------------------------------------------------ buildings
-  private async buildBuildings(_d: Data, onProgress: ((f: number, m: string) => void) | undefined, tick: () => Promise<unknown>) {
-    const chunks = new Map<number, number[]>();
-    this.blds.forEach((b, i) => { const k = Math.floor((b.bb[0] + b.bb[2]) / 2 / CHUNK) * 1000 + Math.floor((b.bb[1] + b.bb[3]) / 2 / CHUNK); let c = chunks.get(k); if (!c) chunks.set(k, (c = [])); c.push(i); });
-    const wallMat = facadeMaterial(), roofMat = patchMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05, flatShading: true }));
+  private async buildBuildings(d: Data, onProgress: ((f: number, m: string) => void) | undefined, tick: () => Promise<unknown>) {
+    const chunks = new Map<string, { cx: number; cz: number; ids: number[] }>();
+    const add = (cx: number, cz: number) => { const k = `${cx}_${cz}`; let c = chunks.get(k); if (!c) chunks.set(k, (c = { cx, cz, ids: [] })); return c; };
+    this.blds.forEach((b, i) => add(Math.floor((b.bb[0] + b.bb[2]) / 2 / CHUNK), Math.floor((b.bb[1] + b.bb[3]) / 2 / CHUNK)).ids.push(i));
+    if (this.photo) {
+      // photo ground covers the whole data area, chunk by chunk
+      const [X0, Y0, X1, Y1] = d.bbox, [OX, OY] = this.origin;
+      for (let cx = Math.floor((X0 - OX) / CHUNK); cx * CHUNK < X1 - OX; cx++) for (let cz = Math.floor(-(Y1 - OY) / CHUNK); cz * CHUNK < -(Y0 - OY); cz++) add(cx, cz);
+    }
+    const wallMat = facadeMaterial(), roofMat = patchMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05, flatShading: true, side: THREE.DoubleSide }));
     let done = 0;
-    for (const ids of chunks.values()) {
-      const P: number[] = [], UV: number[] = [], C: number[] = [], F: number[] = [], I: number[] = [];
-      const RP: number[] = [], RC: number[] = [], RI: number[] = [];
-      for (const bi of ids) this.emitBuilding(this.blds[bi], bi, P, UV, C, F, I, RP, RC, RI);
-      const wg = new THREE.BufferGeometry();
-      wg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-      wg.setAttribute('wuv', new THREE.Float32BufferAttribute(UV, 2));
-      wg.setAttribute('color', new THREE.Uint8BufferAttribute(C, 3, true));
-      wg.setAttribute('fac', new THREE.Uint8BufferAttribute(F, 4, false));
-      wg.setIndex(I);
-      wg.computeVertexNormals();
-      const walls = new THREE.Mesh(wg, wallMat);
-      walls.castShadow = walls.receiveShadow = true;
-      const rg = new THREE.BufferGeometry();
-      rg.setAttribute('position', new THREE.Float32BufferAttribute(RP, 3));
-      rg.setAttribute('color', new THREE.Uint8BufferAttribute(RC, 3, true));
-      rg.setIndex(RI);
-      const roofs = new THREE.Mesh(rg, roofMat);
-      roofs.castShadow = roofs.receiveShadow = true;
-      this.group.add(walls, roofs);
+    for (const ch of chunks.values()) {
+      const W: Geo = newGeo(), R: Geo = newGeo();
+      if (this.photo) {
+        // ground quad (slightly below roofs of 0-height objects), photo-mapped
+        const x0 = ch.cx * CHUNK, z0 = ch.cz * CHUNK;
+        const o = R.P.length / 3;
+        for (const [x, z] of [[x0, z0], [x0 + CHUNK, z0], [x0 + CHUNK, z0 + CHUNK], [x0, z0 + CHUNK]]) { R.P.push(x, 0, z); R.C.push(255, 255, 255); R.X.push(255); this.pushUv(R, ch.cx, ch.cz, x, z); }
+        R.I.push(o, o + 2, o + 1, o, o + 3, o + 2);
+      }
+      for (const bi of ch.ids) this.emitBuilding(this.blds[bi], bi, W, R, ch.cx, ch.cz);
+      if (W.I.length) {
+        const wg = new THREE.BufferGeometry();
+        wg.setAttribute('position', new THREE.Float32BufferAttribute(W.P, 3));
+        wg.setAttribute('wuv', new THREE.Float32BufferAttribute(W.UV, 2));
+        wg.setAttribute('color', new THREE.Uint8BufferAttribute(W.C, 3, true));
+        wg.setAttribute('fac', new THREE.Uint8BufferAttribute(W.F, 4, false));
+        wg.setIndex(W.I);
+        wg.computeBoundingSphere();
+        const walls = new THREE.Mesh(wg, wallMat);
+        walls.castShadow = walls.receiveShadow = true;
+        this.group.add(walls);
+      }
+      if (R.I.length) {
+        const rg = new THREE.BufferGeometry();
+        rg.setAttribute('position', new THREE.Float32BufferAttribute(R.P, 3));
+        rg.setAttribute('color', new THREE.Uint8BufferAttribute(R.C, 3, true));
+        if (this.photo) {
+          rg.setAttribute('uv', new THREE.Float32BufferAttribute(R.UV, 2));
+          rg.setAttribute('photo', new THREE.Uint8BufferAttribute(R.X, 1, true));
+        }
+        rg.setIndex(R.I);
+        rg.computeBoundingSphere();
+        const roofs = new THREE.Mesh(rg, this.photo ? this.chunkMat(ch.cx, ch.cz) : roofMat);
+        roofs.castShadow = roofs.receiveShadow = true;
+        roofs.name = 'photo-chunk';
+        this.group.add(roofs);
+      }
       if (++done % 8 === 0) { onProgress?.(0.45 + 0.45 * (done / chunks.size), 'Häuser auf die Parzellen stellen'); await tick(); }
     }
   }
 
-  private emitBuilding(b: Bld, bi: number, P: number[], UV: number[], C: number[], F: number[], I: number[], RP: number[], RC: number[], RI: number[]) {
+  private pushUv(R: Geo, cx: number, cz: number, x: number, z: number) {
+    R.UV.push((x - (cx * CHUNK - MARGIN)) / SPAN, ((cz + 1) * CHUNK + MARGIN - z) / SPAN);
+  }
+
+  private emitBuilding(b: Bld, bi: number, W: Geo, R: Geo, cx: number, cz: number) {
     const seed = hash01(bi * 0.61803);
     const pal = PAL[b.cls] ?? PAL[1];
     const col = new THREE.Color(pal[Math.floor(seed * pal.length) % pal.length]);
@@ -223,6 +310,39 @@ export class KatasterWorld {
     const floorH = type === 1 ? 3.7 : type === 2 ? 4.6 : 3.2;
     const cr = Math.round(col.r * 255), cg = Math.round(col.g * 255), cb = Math.round(col.b * 255);
     const fy = Math.round(floorH * 10), sd = Math.floor(seed * 255);
+    // roofs: photo (orthophoto) except on towers, where the photo is displaced by the lean of the building
+    const roofPhoto = this.photo && b.h < 40;
+    const rc = roofPhoto ? new THREE.Color(1, 1, 1) : b.cls === 1 && b.h < 20 ? ROOF[2 + Math.floor(seed * 4) % 4] : ROOF[Math.floor(seed * 2) % 2];
+    const rr = Math.round(rc.r * 255), rg = Math.round(rc.g * 255), rb = Math.round(rc.b * 255), rx = roofPhoto ? 255 : 0;
+    const pushRoofV = (x: number, y: number, z: number) => { R.P.push(x, y, z); R.C.push(rr, rg, rb); if (this.photo) { R.X.push(rx); this.pushUv(R, cx, cz, x, z); } };
+
+    const lod = this.lod2.get(bi);
+    if (lod && !isFlat(lod)) {
+      for (const s of lod) {
+        const p = s.p, n = p.length / 3;
+        if (s.type === 0) {
+          // wall: 2D frame (along the wall, up)
+          let dx = 0, dz = 0, best = 0;
+          for (let k = 1; k < n; k++) { const ex = p[k * 3] - p[0], ez = p[k * 3 + 2] - p[2], L = ex * ex + ez * ez; if (L > best) { best = L; dx = ex; dz = ez; } }
+          const L = Math.sqrt(best); if (L < 0.05) continue; dx /= L; dz /= L;
+          const pts: THREE.Vector2[] = [];
+          for (let k = 0; k < n; k++) pts.push(new THREE.Vector2((p[k * 3] - p[0]) * dx + (p[k * 3 + 2] - p[2]) * dz, p[k * 3 + 1]));
+          const tris = tri(pts); if (!tris) continue;
+          const o = W.P.length / 3;
+          const wl = Math.min(255, Math.round(L * 4));
+          for (let k = 0; k < n; k++) { W.P.push(p[k * 3], p[k * 3 + 1], p[k * 3 + 2]); W.UV.push(pts[k].x + seed * 7, pts[k].y); W.C.push(cr, cg, cb); W.F.push(type, fy, sd, wl); }
+          for (const t of tris) W.I.push(o + t[0], o + t[1], o + t[2]);
+        } else {
+          const pts: THREE.Vector2[] = [];
+          for (let k = 0; k < n; k++) pts.push(new THREE.Vector2(p[k * 3], p[k * 3 + 2]));
+          const tris = tri(pts); if (!tris) continue;
+          const o = R.P.length / 3;
+          for (let k = 0; k < n; k++) pushRoofV(p[k * 3], p[k * 3 + 1], p[k * 3 + 2]);
+          for (const t of tris) R.I.push(o + t[0], o + t[2], o + t[1]);
+        }
+      }
+      return;
+    }
     const y0 = b.min, y1 = Math.max(b.h, y0 + 2.5);
     for (const r of b.rings) {
       let u = 0;
@@ -234,24 +354,54 @@ export class KatasterWorld {
         const ax = r[a * 2], az = r[a * 2 + 1], bx = r[c2 * 2], bz = r[c2 * 2 + 1];
         const len = Math.hypot(bx - ax, bz - az);
         if (len < 0.05) continue;
-        const o = P.length / 3;
-        P.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y1, az);
-        UV.push(u, y0, u + len, y0, u + len, y1, u, y1);
-        for (let q = 0; q < 4; q++) { C.push(cr, cg, cb); F.push(type, fy, sd, Math.min(255, Math.round(len * 4))); }
-        I.push(o, o + 1, o + 2, o, o + 2, o + 3);
+        const o = W.P.length / 3;
+        W.P.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y1, az);
+        W.UV.push(u, y0, u + len, y0, u + len, y1, u, y1);
+        for (let q = 0; q < 4; q++) { W.C.push(cr, cg, cb); W.F.push(type, fy, sd, Math.min(255, Math.round(len * 4))); }
+        W.I.push(o, o + 1, o + 2, o, o + 2, o + 3);
         u += len;
       }
     }
-    // flat roof (outer ring; holes ignored) with a little variation
+    // flat roof (outer ring; holes ignored)
     const r0 = b.rings[0], pts: THREE.Vector2[] = [];
     for (let k = 0; k < r0.length; k += 2) pts.push(new THREE.Vector2(r0[k], r0[k + 1]));
-    let tris: number[][] = [];
-    try { tris = THREE.ShapeUtils.triangulateShape(pts, []); } catch { /* degenerate */ }
-    const rc = b.cls === 1 && b.h < 20 ? ROOF[2 + Math.floor(seed * 4) % 4] : ROOF[Math.floor(seed * 2) % 2];
-    const o = RP.length / 3;
-    for (const p of pts) { RP.push(p.x, y1, p.y); RC.push(Math.round(rc.r * 255), Math.round(rc.g * 255), Math.round(rc.b * 255)); }
-    for (const t of tris) RI.push(o + t[0], o + t[2], o + t[1]);
+    const tris = tri(pts) ?? [];
+    const o = R.P.length / 3;
+    for (const p of pts) pushRoofV(p.x, y1, p.y);
+    for (const t of tris) R.I.push(o + t[0], o + t[2], o + t[1]);
   }
+
+  /** stream sharp orthophotos for the chunks around the camera, release far ones */
+  private streamPhotos() {
+    const cam = this.camera;
+    if (!cam || !this.photo) return;
+    const p = cam.position, h = Math.max(0, p.y);
+    const near = 520 + h * 1.2, far = near + 450;
+    const want: ChunkTex[] = [];
+    for (const c of this.chunkTex.values()) {
+      const mx = (c.cx + 0.5) * CHUNK, mz = (c.cz + 0.5) * CHUNK;
+      const dist = Math.hypot(Math.max(0, Math.abs(p.x - mx) - CHUNK / 2), Math.max(0, Math.abs(p.z - mz) - CHUNK / 2), h * 0.6);
+      if (dist < near && !c.tex && !c.loading) want.push(c);
+      else if (dist > far && c.tex) { c.mat.map = c.ov; c.tex.dispose(); c.tex = null; }
+    }
+    // at most 24 sharp photos in memory (phone GPU): drop the farthest first
+    const loaded = [...this.chunkTex.values()].filter((c) => c.tex);
+    if (loaded.length > 24) {
+      loaded.sort((a, b) => Math.hypot((b.cx + 0.5) * CHUNK - p.x, (b.cz + 0.5) * CHUNK - p.z) - Math.hypot((a.cx + 0.5) * CHUNK - p.x, (a.cz + 0.5) * CHUNK - p.z));
+      for (const c of loaded.slice(0, loaded.length - 24)) { c.mat.map = c.ov; c.tex!.dispose(); c.tex = null; }
+    }
+    want.sort((a, b) => Math.hypot((a.cx + 0.5) * CHUNK - p.x, (a.cz + 0.5) * CHUNK - p.z) - Math.hypot((b.cx + 0.5) * CHUNK - p.x, (b.cz + 0.5) * CHUNK - p.z));
+    for (const c of want) {
+      if (this.loads >= 3 || Math.min(loaded.length, 24) + this.loads >= 27) break;
+      this.loads++; c.loading = true;
+      new THREE.TextureLoader().loadAsync(`${this.base}ortho/c${c.cx}_${c.cz}.jpg`).then((t) => {
+        t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+        c.tex = t; c.mat.map = t;
+      }).catch(() => { /* keep the overview */ }).finally(() => { this.loads--; c.loading = false; });
+    }
+  }
+  /** orthophoto chunks currently shown sharp (tests) */
+  get photoStatus() { let sharp = 0; for (const c of this.chunkTex.values()) if (c.tex) sharp++; return { chunks: this.chunkTex.size, sharp, lod2: this.lod2.size }; }
 
   // ------------------------------------------------------------------ trees
   private buildTrees(d: Data) {
@@ -290,7 +440,7 @@ export class KatasterWorld {
   }
 
   // ------------------------------------------------------------------ TilesWorld-compatible queries
-  update() { /* static geometry */ }
+  update() { this.streamPhotos(); }
   setScouts() { /* no streaming */ }
   setErrorTarget(_e: number) { /* fixed geometry */ }
   setTint(_c: THREE.Color) { /* own materials follow the lighting */ }
@@ -383,12 +533,39 @@ function closestOnRing(x: number, z: number, r: Float32Array): [number, number, 
   return [bx, bz, bd];
 }
 function signedArea(r: Float32Array) { let s = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) s += (r[j] + r[i]) * (r[j + 1] - r[i + 1]); return s / 2; }
+interface Geo { P: number[]; UV: number[]; C: number[]; F: number[]; I: number[]; X: number[] }
+const newGeo = (): Geo => ({ P: [], UV: [], C: [], F: [], I: [], X: [] });
+function tri(pts: THREE.Vector2[]) { try { const t = THREE.ShapeUtils.triangulateShape(pts.slice(), []); return t.length ? t : null; } catch { return null; } }
+function isFlat(list: Surf[]) {
+  for (const s of list) if (s.type === 1) { let a = Infinity, b = -Infinity; for (let i = 1; i < s.p.length; i += 3) { a = Math.min(a, s.p[i]); b = Math.max(b, s.p[i]); } if (b - a > 0.4) return false; }
+  return true;
+}
+async function gunzip(buf: ArrayBuffer): Promise<ArrayBuffer> {
+  const u = new Uint8Array(buf);
+  if (u[0] !== 0x1f || u[1] !== 0x8b) return buf; // served already decompressed
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+/** ground + roofs: orthophoto (per chunk); per-vertex 'photo' 0 → plain roof colour */
+function photoMaterial(map: THREE.Texture) {
+  const m = patchMaterial(new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.92, metalness: 0, flatShading: true, side: THREE.DoubleSide }));
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    prev.call(m, sh, r);
+    sh.vertexShader = 'attribute float photo; varying float vPhoto;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPhoto = photo;');
+    sh.fragmentShader = 'varying float vPhoto;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+  vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+  diffuseColor *= mix( vec4( 1.0 ), vec4( min( sampledDiffuseColor.rgb * 1.18, vec3( 1.0 ) ), 1.0 ), vPhoto );
+#endif`);
+  };
+  m.customProgramCacheKey = () => 'kataster-photo-1';
+  return m;
+}
 function toV2(r: Float32Array) { const o: THREE.Vector2[] = []; for (let k = 0; k < r.length; k += 2) o.push(new THREE.Vector2(r[k], r[k + 1])); return o; }
 function hash01(v: number) { const s = Math.sin(v * 12.9898) * 43758.5453; return s - Math.floor(s); }
 
 /** facade shader: storeys and window patterns from world-space wall coordinates */
 function facadeMaterial() {
-  const m = patchMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05 }));
+  const m = patchMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05, flatShading: true, side: THREE.DoubleSide }));
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     prev.call(m, sh, r);
@@ -449,7 +626,7 @@ function facadeMaterial() {
 }
 
 function waterMaterial() {
-  const m = patchMaterial(new THREE.MeshStandardMaterial({ color: '#24505c', roughness: 0.12, metalness: 0.35 }));
+  const m = patchMaterial(new THREE.MeshStandardMaterial({ color: '#24505c', roughness: 0.12, metalness: 0.35, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     prev.call(m, sh, r);

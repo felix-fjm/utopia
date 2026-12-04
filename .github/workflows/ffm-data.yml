@@ -25,5 +25,5 @@ jobs:
           mkdir -p /tmp/pub && cp -r $OUT/. /tmp/pub/
           git checkout --orphan ffm-${{ inputs.task }}
           git rm -rq --cached . && git clean -fdq -e node_modules
-          cp -r /tmp/pub/. . && git add -A && git commit -qm "ffm ${{ inputs.task }} $(date -u +%FT%TZ)"
+          cp -r /tmp/pub/. . && git add -A -- . ":!node_modules" && git commit -qm "ffm ${{ inputs.task }} $(date -u +%FT%TZ)"
           git push -f origin ffm-${{ inputs.task }}

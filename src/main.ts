@@ -690,7 +690,7 @@ async function bootKataster(city0: NonNullable<typeof REAL>) {
   ui.root.appendChild(attr);
   ui.els.attr = attr;
   ui.els.assetnote.textContent = 'Stadt aus dem Liegenschaftskataster: Flurstücke, Nutzung und Gebäudegrundrisse © Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG), dl-de/zero-2-0 (ALKIS vereinfacht). Gebäudehöhen aus ALKIS-Geschosszahlen, OSM-Höhen und Schätzungen; Bäume, Straßen & Höhen: © OpenStreetMap-Mitwirkende (ODbL). Kein Google.';
-  const kw = new KatasterWorld(params.get('kataster') ?? './data/ffm/kataster.json', (f, m) => ui.loading(0.05 + f * 0.8, m));
+  const kw = new KatasterWorld(params.get('kataster') ?? './data/ffm/kataster.json', (f, m) => ui.loading(0.05 + f * 0.8, m), camera);
   tw = kw as unknown as TilesWorld;
   scene.add(kw.group);
   applyQuality(qualityName);
