@@ -14,16 +14,19 @@ import { patchMaterial, sharedUniforms } from '../world/shared';
 type Ring = number[]; // delta-encoded decimetres
 interface Data {
   origin: [number, number]; bbox: [number, number, number, number]; attribution: string; names: string[];
-  b: [number, number, number, number, number, Ring[][]][]; // h dm, class, levels, name, minH dm, polygons
+  b: [number, number, number, number, number, Ring[][], number?][]; // h dm, class, levels, name, minH dm, polygons, 1 = no LoD2 (underground / gone)
   p: Ring[][]; // parcels: polygons (outer ring)
   n: [number, Ring[][]][]; // land use
   t: [number, number, number][]; // trees x dm, y dm, height m
-  lod2?: { buildings: number; matched: number }; // LoD2 roofs + orthophotos available (stage 2)
+  o?: [number, number, Ring, number][]; // OSM 3D parts for new buildings without LoD2: h dm, min dm, ring, class
+  tp?: number; // number of trees read from the orthophotos (then no random park filling)
+  lod2?: { buildings: number; roofs?: number; format?: string }; // LoD2 roofs + orthophotos available (stage 2/3)
 }
-/** LoD2 surface: local x / y (up) / z triplets */
-interface Surf { type: number; p: Float32Array }
+/** LoD2 building: roof polygons as local x / y (up) / z triplets; walls are extruded from the roof edges */
+interface LB { ai: number; roofs: Float32Array[]; cls: number; name: string | null; h: number; cx: number; cz: number }
 interface ChunkTex { cx: number; cz: number; mat: THREE.MeshStandardMaterial; ov: THREE.Texture; tex: THREE.Texture | null; loading: boolean }
-interface Bld { h: number; min: number; cls: number; rings: Float32Array[]; bb: [number, number, number, number]; name: string | null }
+/** collision prism: footprint ring(s) from min to h; sloped LoD2 roofs carry their plane y = a·x + b·z + c */
+interface Bld { h: number; min: number; cls: number; rings: Float32Array[]; bb: [number, number, number, number]; name: string | null; plane?: [number, number, number] }
 
 const CELL = 25;
 const CHUNK = 400, MARGIN = 40, SPAN = CHUNK + 2 * MARGIN;
@@ -56,7 +59,23 @@ const PAL: Record<number, string[]> = {
   4: ['#a3574a', '#9a4f44', '#b0624f'],
   5: ['#a8a39a', '#9c978f', '#b5afa5'],
 };
+const GLASS = ['#7f95a8', '#8d9aa3', '#6f8496', '#a3aeb5', '#7d8c84', '#8e8a80', '#5f7385'];
+const WHITE = [255, 255, 255];
+const ROOFB = ['#5d5f63', '#6a6c70'].map((h) => { const c = new THREE.Color(h); return [Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255)]; });
 const ROOF = ['#5d5f63', '#6a6c70', '#7a5246', '#8a4e3c', '#505357', '#76787c'].map((c) => new THREE.Color(c));
+
+/** high-rise facades after their real look: [name pattern, shader type, colour, storey height]
+ *  types: 1 glass curtain wall · 4 ribbon windows / bands · 5 stone grid with narrow windows */
+const TOWER_STYLE: [RegExp, number, string, number][] = [
+  [/^Commerzbank Tower/, 1, '#b4bfc6', 4.0], [/^Messeturm/, 5, '#8c4c40', 3.8], [/^Main Tower/, 1, '#58799a', 3.8],
+  [/^Westend Tower$/, 5, '#d3ccbe', 3.8], [/^Silberturm/, 4, '#c4c9ce', 4.2], [/^Eurotower/, 4, '#d6d9dd', 3.6],
+  [/^Tower 185/, 5, '#c9bea9', 3.7], [/^Omniturm/, 4, '#eceff2', 3.9], [/^Japan Center/, 5, '#8e9092', 3.7],
+  [/^Marienturm/, 1, '#93a8b8', 3.8], [/^Grand Tower/, 4, '#ebeae5', 3.2], [/^Europäische Zentralbank/, 1, '#6c8999', 4.0],
+  [/^WestendGate/, 4, '#4a555f', 3.4], [/^WestendDuo/, 1, '#9fb0bd', 3.7], [/^Opernturm/, 5, '#d9cfba', 3.9],
+  [/^Taunusturm/, 1, '#7f97a8', 3.8], [/^Trianon/, 1, '#4f6a6f', 3.8], [/^Deutsche Bank/, 1, '#7690a7', 3.9],
+  [/^Skyper/, 5, '#d6d2c8', 3.8], [/^Gallileo/, 1, '#88a0b4', 3.8], [/^Garden Tower/, 1, '#6d8ea3', 3.8],
+  [/^Westhafen Tower/, 1, '#8da5b1', 3.6], [/^FOUR/, 1, '#a9b4bb', 3.6], [/^One Forty West|^ONE$/, 1, '#7e95a6', 3.6],
+];
 
 export const katUniforms = { uKatNight: sharedUniforms.uNight, uKatTime: sharedUniforms.uTime };
 
@@ -72,7 +91,9 @@ export class KatasterWorld {
   private origin: [number, number] = [0, 0];
   private attribution = '';
   progress = 0;
-  private lod2 = new Map<number, Surf[]>();
+  private lbs: LB[] = [];
+  private extra: number[] = [];
+  private anchors: { x: number; z: number; type: number; col: THREE.Color; fh: number; name: string }[] = [];
   private photo = false;
   private base = '';
   private overview: THREE.Texture | null = null;
@@ -97,26 +118,46 @@ export class KatasterWorld {
     if (d.lod2) {
       onProgress?.(0.08, 'Dächer (LoD2) & Luftbilder laden');
       const [buf, ov] = await Promise.all([
-        fetch(this.base + 'lod2.bin.gz').then((x) => (x.ok ? x.arrayBuffer() : null)).catch(() => null),
+        d.lod2.format === 'LR02' ? fetch(this.base + 'lod2r.bin.gz').then((x) => (x.ok ? x.arrayBuffer() : null)).catch(() => null) : null,
         new THREE.TextureLoader().loadAsync(this.base + 'ortho/overview.jpg').catch(() => null),
       ]);
-      if (buf) this.parseLod2(await gunzip(buf));
+      if (buf) this.parseLod2(await gunzip(buf), d);
       if (ov) { ov.colorSpace = THREE.SRGBColorSpace; ov.anisotropy = 8; this.overview = ov; this.photo = true; }
     }
-    // buildings → collision index
-    let i = 0;
+    // named high-rises → facade styles (anchored at their ALKIS footprint)
     for (const b of d.b) {
-      const rings = b[5].map((pg) => dec(pg[0]));
-      if (!rings.length || rings[0].length < 6) continue;
-      const bb: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
-      const r0 = rings[0];
-      for (let k = 0; k < r0.length; k += 2) { bb[0] = Math.min(bb[0], r0[k]); bb[1] = Math.min(bb[1], r0[k + 1]); bb[2] = Math.max(bb[2], r0[k]); bb[3] = Math.max(bb[3], r0[k + 1]); }
-      const bi = this.blds.length;
-      this.blds.push({ h: b[0] / 10, min: b[4] / 10, cls: b[1], rings: b[5].map((pg) => dec(pg[0])), bb, name: b[3] >= 0 ? d.names[b[3]] : null });
-      for (let gx = Math.floor(bb[0] / CELL); gx <= Math.floor(bb[2] / CELL); gx++) for (let gz = Math.floor(bb[1] / CELL); gz <= Math.floor(bb[3] / CELL); gz++) {
-        const k = gx * 100003 + gz; let c = this.grid.get(k); if (!c) this.grid.set(k, (c = [])); c.push(bi);
+      if (b[3] < 0) continue;
+      const nm = d.names[b[3]], st = TOWER_STYLE.find(([re]) => re.test(nm));
+      if (!st) continue;
+      const r = dec(b[5][0][0]); let x = 0, z = 0; for (let k = 0; k < r.length; k += 2) { x += r[k]; z += r[k + 1]; }
+      this.anchors.push({ x: x / (r.length / 2), z: z / (r.length / 2), type: st[1], col: new THREE.Color(st[2]), fh: st[3], name: nm });
+    }
+    // buildings → collision index (LoD2 roofs as prisms; without LoD2 the ALKIS footprints)
+    let i = 0;
+    if (this.lbs.length) {
+      for (const lb of this.lbs) {
+        for (const r of lb.roofs) {
+          const ring = new Float32Array((r.length / 3) * 2);
+          let ymax = 0;
+          for (let k = 0; k < r.length / 3; k++) { ring[k * 2] = r[k * 3]; ring[k * 2 + 1] = r[k * 3 + 2]; ymax = Math.max(ymax, r[k * 3 + 1]); }
+          this.addBld({ h: ymax, min: 0, cls: lb.cls, rings: [ring], bb: [0, 0, 0, 0], name: lb.name, plane: roofPlane(r) });
+        }
+        if (++i % 8000 === 0) { onProgress?.(0.1 + 0.1 * (i / this.lbs.length), 'Gebäude einlesen'); await tick(); }
       }
-      if (++i % 8000 === 0) { onProgress?.(0.1 + 0.1 * (i / d.b.length), 'Gebäude einlesen'); await tick(); }
+      // new buildings the LoD2 model does not know yet (FOUR, campus Westend …): OSM 3D parts
+      for (const [h, mn, ring, cls] of d.o ?? []) {
+        const r = dec(ring);
+        if (r.length < 6) continue;
+        this.extra.push(this.blds.length);
+        this.addBld({ h: h / 10, min: mn / 10, cls, rings: [r], bb: [0, 0, 0, 0], name: null });
+      }
+    } else {
+      for (const b of d.b) {
+        const rings = b[5].map((pg) => dec(pg[0]));
+        if (!rings.length || rings[0].length < 6) continue;
+        this.addBld({ h: b[0] / 10, min: b[4] / 10, cls: b[1], rings, bb: [0, 0, 0, 0], name: b[3] >= 0 ? d.names[b[3]] : null });
+        if (++i % 8000 === 0) { onProgress?.(0.1 + 0.1 * (i / d.b.length), 'Gebäude einlesen'); await tick(); }
+      }
     }
     // ground: parcels coloured by land use
     onProgress?.(0.22, 'Flurstücke & Nutzung');
@@ -129,22 +170,39 @@ export class KatasterWorld {
     onProgress?.(1, 'Frankfurt (Kataster) bereit');
   }
 
-  private parseLod2(buf: ArrayBuffer) {
+  private addBld(b: Bld) {
+    const bb = b.bb; bb[0] = bb[1] = Infinity; bb[2] = bb[3] = -Infinity;
+    const r0 = b.rings[0];
+    for (let k = 0; k < r0.length; k += 2) { bb[0] = Math.min(bb[0], r0[k]); bb[1] = Math.min(bb[1], r0[k + 1]); bb[2] = Math.max(bb[2], r0[k]); bb[3] = Math.max(bb[3], r0[k + 1]); }
+    const bi = this.blds.length;
+    this.blds.push(b);
+    for (let gx = Math.floor(bb[0] / CELL); gx <= Math.floor(bb[2] / CELL); gx++) for (let gz = Math.floor(bb[1] / CELL); gz <= Math.floor(bb[3] / CELL); gz++) {
+      const k = gx * 100003 + gz; let c = this.grid.get(k); if (!c) this.grid.set(k, (c = [])); c.push(bi);
+    }
+  }
+
+  /** LR02: per building i32 alkis, i32 ax, i32 ay (dm, east/north), u16 roofs; per roof u16 n, n × (i16 dx, dy, z) dm */
+  private parseLod2(buf: ArrayBuffer, d: Data) {
     const dv = new DataView(buf);
-    let o = 0;
+    if (String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) !== 'LR02') return;
+    let o = 4;
     const n = dv.getUint32(o, true); o += 4;
     for (let i = 0; i < n; i++) {
-      const ai = dv.getInt32(o, true), ax = dv.getInt32(o + 4, true), ay = dv.getInt32(o + 8, true), ns = dv.getUint16(o + 12, true); o += 14;
-      const list: Surf[] = [];
-      for (let k = 0; k < ns; k++) {
-        const type = dv.getUint8(o), nv = dv.getUint16(o + 1, true); o += 3;
+      const ai = dv.getInt32(o, true), ax = dv.getInt32(o + 4, true), ay = dv.getInt32(o + 8, true), nr = dv.getUint16(o + 12, true); o += 14;
+      const roofs: Float32Array[] = [];
+      let h = 0, top = -1, sx = 0, sz = 0;
+      for (let k = 0; k < nr; k++) {
+        const nv = dv.getUint16(o, true); o += 2;
         const p = new Float32Array(nv * 3);
         for (let v = 0; v < nv; v++) { p[v * 3] = (ax + dv.getInt16(o, true)) / 10; p[v * 3 + 1] = dv.getInt16(o + 4, true) / 10; p[v * 3 + 2] = -(ay + dv.getInt16(o + 2, true)) / 10; o += 6; }
-        list.push({ type, p });
+        roofs.push(p);
+        for (let v = 0; v < nv; v++) if (p[v * 3 + 1] > h) { h = p[v * 3 + 1]; top = k; }
       }
-      if (ai < 0) continue;
-      const prev = this.lod2.get(ai);
-      if (prev) prev.push(...list); else this.lod2.set(ai, list);
+      if (!roofs.length) continue;
+      const t = roofs[Math.max(0, top)];
+      for (let v = 0; v < t.length; v += 3) { sx += t[v]; sz += t[v + 2]; }
+      const a = ai >= 0 ? d.b[ai] : null;
+      this.lbs.push({ ai, roofs, cls: a ? a[1] : 1, name: a && a[3] >= 0 ? d.names[a[3]] : null, h, cx: sx / (t.length / 3), cz: sz / (t.length / 3) });
     }
   }
 
@@ -246,9 +304,13 @@ export class KatasterWorld {
 
   // ------------------------------------------------------------------ buildings
   private async buildBuildings(d: Data, onProgress: ((f: number, m: string) => void) | undefined, tick: () => Promise<unknown>) {
-    const chunks = new Map<string, { cx: number; cz: number; ids: number[] }>();
-    const add = (cx: number, cz: number) => { const k = `${cx}_${cz}`; let c = chunks.get(k); if (!c) chunks.set(k, (c = { cx, cz, ids: [] })); return c; };
-    this.blds.forEach((b, i) => add(Math.floor((b.bb[0] + b.bb[2]) / 2 / CHUNK), Math.floor((b.bb[1] + b.bb[3]) / 2 / CHUNK)).ids.push(i));
+    const chunks = new Map<string, { cx: number; cz: number; ids: number[]; lbs: number[] }>();
+    const add = (cx: number, cz: number) => { const k = `${cx}_${cz}`; let c = chunks.get(k); if (!c) chunks.set(k, (c = { cx, cz, ids: [], lbs: [] })); return c; };
+    if (this.lbs.length) {
+      this.lbs.forEach((lb, i) => add(Math.floor(lb.cx / CHUNK), Math.floor(lb.cz / CHUNK)).lbs.push(i));
+      for (const i of this.extra) { const b = this.blds[i]; add(Math.floor((b.bb[0] + b.bb[2]) / 2 / CHUNK), Math.floor((b.bb[1] + b.bb[3]) / 2 / CHUNK)).ids.push(i); }
+    }
+    else this.blds.forEach((b, i) => add(Math.floor((b.bb[0] + b.bb[2]) / 2 / CHUNK), Math.floor((b.bb[1] + b.bb[3]) / 2 / CHUNK)).ids.push(i));
     if (this.photo) {
       // photo ground covers the whole data area, chunk by chunk
       const [X0, Y0, X1, Y1] = d.bbox, [OX, OY] = this.origin;
@@ -262,13 +324,15 @@ export class KatasterWorld {
         // ground quad (slightly below roofs of 0-height objects), photo-mapped
         const x0 = ch.cx * CHUNK, z0 = ch.cz * CHUNK;
         const o = R.P.length / 3;
-        for (const [x, z] of [[x0, z0], [x0 + CHUNK, z0], [x0 + CHUNK, z0 + CHUNK], [x0, z0 + CHUNK]]) { R.P.push(x, 0, z); R.C.push(255, 255, 255); R.X.push(255); this.pushUv(R, ch.cx, ch.cz, x, z); }
+        for (const [x, z] of [[x0, z0], [x0 + CHUNK, z0], [x0 + CHUNK, z0 + CHUNK], [x0, z0 + CHUNK]]) { R.P.push(x, 0, z); R.N.push(0, 1, 0); R.C.push(255, 255, 255); R.X.push(255); this.pushUv(R, ch.cx, ch.cz, x, z); }
         R.I.push(o, o + 2, o + 1, o, o + 3, o + 2);
       }
       for (const bi of ch.ids) this.emitBuilding(this.blds[bi], bi, W, R, ch.cx, ch.cz);
+      for (const li of ch.lbs) this.emitLod2(this.lbs[li], li, W, R, ch.cx, ch.cz);
       if (W.I.length) {
         const wg = new THREE.BufferGeometry();
         wg.setAttribute('position', new THREE.Float32BufferAttribute(W.P, 3));
+        wg.setAttribute('normal', new THREE.Float32BufferAttribute(W.N, 3));
         wg.setAttribute('wuv', new THREE.Float32BufferAttribute(W.UV, 2));
         wg.setAttribute('color', new THREE.Uint8BufferAttribute(W.C, 3, true));
         wg.setAttribute('fac', new THREE.Uint8BufferAttribute(W.F, 4, false));
@@ -281,6 +345,7 @@ export class KatasterWorld {
       if (R.I.length) {
         const rg = new THREE.BufferGeometry();
         rg.setAttribute('position', new THREE.Float32BufferAttribute(R.P, 3));
+        rg.setAttribute('normal', new THREE.Float32BufferAttribute(R.N, 3));
         rg.setAttribute('color', new THREE.Uint8BufferAttribute(R.C, 3, true));
         if (this.photo) {
           rg.setAttribute('uv', new THREE.Float32BufferAttribute(R.UV, 2));
@@ -295,6 +360,35 @@ export class KatasterWorld {
       }
       if (++done % 8 === 0) { onProgress?.(0.45 + 0.45 * (done / chunks.size), 'Häuser auf die Parzellen stellen'); await tick(); }
     }
+    this.addSpires(d);
+  }
+
+  /** LoD2 ends flat at the top of church towers: put the real pointed tops back on */
+  private addSpires(d: Data) {
+    const SP: [RegExp, number, string][] = [[/^Kaiserdom/, 8.5, '#94493f']];
+    for (const [re, hgt, colr] of SP) {
+      const b = d.b.find((q) => q[3] >= 0 && re.test(d.names[q[3]]));
+      if (!b || !this.lbs.length) continue;
+      const r0 = dec(b[5][0][0]); let x = 0, z = 0; for (let k = 0; k < r0.length; k += 2) { x += r0[k]; z += r0[k + 1]; } x /= r0.length / 2; z /= r0.length / 2;
+      let top: Float32Array | null = null, ty = 0;
+      for (const lb of this.lbs) {
+        if ((lb.cx - x) ** 2 + (lb.cz - z) ** 2 > 60 * 60) continue;
+        for (const r of lb.roofs) { let y = 0; for (let k = 1; k < r.length; k += 3) y = Math.max(y, r[k]); if (y > ty) { ty = y; top = r; } }
+      }
+      if (!top) continue;
+      let cx = 0, cz = 0, a = Infinity, c = Infinity, e = -Infinity, f = -Infinity; const n = top.length / 3;
+      for (let k = 0; k < n; k++) { cx += top[k * 3] / n; cz += top[k * 3 + 2] / n; a = Math.min(a, top[k * 3]); c = Math.min(c, top[k * 3 + 2]); e = Math.max(e, top[k * 3]); f = Math.max(f, top[k * 3 + 2]); }
+      const rad = Math.min(e - a, f - c) * 0.47;
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(rad, hgt, 8).translate(0, hgt / 2, 0), patchMaterial(new THREE.MeshStandardMaterial({ color: colr, roughness: 0.85, flatShading: true })));
+      spire.position.set(cx, ty, cz);
+      spire.castShadow = true;
+      spire.name = 'spire';
+      this.group.add(spire);
+      // a small lantern + cross finial
+      const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 3, 6).translate(0, 1.5, 0), spire.material);
+      fin.position.set(cx, ty + hgt, cz);
+      this.group.add(fin);
+    }
   }
 
   private pushUv(R: Geo, cx: number, cz: number, x: number, z: number) {
@@ -303,46 +397,15 @@ export class KatasterWorld {
 
   private emitBuilding(b: Bld, bi: number, W: Geo, R: Geo, cx: number, cz: number) {
     const seed = hash01(bi * 0.61803);
-    const pal = PAL[b.cls] ?? PAL[1];
-    const col = new THREE.Color(pal[Math.floor(seed * pal.length) % pal.length]);
-    // tall office / tower blocks get a glass facade, otherwise class style
-    const type = b.cls === 5 ? 3 : b.cls === 4 ? 2 : b.cls === 2 && b.h > 22 ? 1 : b.h > 45 ? 1 : b.cls === 3 ? 2 : 0;
-    const floorH = type === 1 ? 3.7 : type === 2 ? 4.6 : 3.2;
+    const [type, floorH, col] = this.towerStyle((b.bb[0] + b.bb[2]) / 2, (b.bb[1] + b.bb[3]) / 2, b.h, this.style(b.cls, b.h, seed));
     const cr = Math.round(col.r * 255), cg = Math.round(col.g * 255), cb = Math.round(col.b * 255);
     const fy = Math.round(floorH * 10), sd = Math.floor(seed * 255);
     // roofs: photo (orthophoto) except on towers, where the photo is displaced by the lean of the building
     const roofPhoto = this.photo && b.h < 40;
     const rc = roofPhoto ? new THREE.Color(1, 1, 1) : b.cls === 1 && b.h < 20 ? ROOF[2 + Math.floor(seed * 4) % 4] : ROOF[Math.floor(seed * 2) % 2];
     const rr = Math.round(rc.r * 255), rg = Math.round(rc.g * 255), rb = Math.round(rc.b * 255), rx = roofPhoto ? 255 : 0;
-    const pushRoofV = (x: number, y: number, z: number) => { R.P.push(x, y, z); R.C.push(rr, rg, rb); if (this.photo) { R.X.push(rx); this.pushUv(R, cx, cz, x, z); } };
+    const pushRoofV = (x: number, y: number, z: number) => { R.P.push(x, y, z); R.N.push(0, 1, 0); R.C.push(rr, rg, rb); if (this.photo) { R.X.push(rx); this.pushUv(R, cx, cz, x, z); } };
 
-    const lod = this.lod2.get(bi);
-    if (lod && !isFlat(lod)) {
-      for (const s of lod) {
-        const p = s.p, n = p.length / 3;
-        if (s.type === 0) {
-          // wall: 2D frame (along the wall, up)
-          let dx = 0, dz = 0, best = 0;
-          for (let k = 1; k < n; k++) { const ex = p[k * 3] - p[0], ez = p[k * 3 + 2] - p[2], L = ex * ex + ez * ez; if (L > best) { best = L; dx = ex; dz = ez; } }
-          const L = Math.sqrt(best); if (L < 0.05) continue; dx /= L; dz /= L;
-          const pts: THREE.Vector2[] = [];
-          for (let k = 0; k < n; k++) pts.push(new THREE.Vector2((p[k * 3] - p[0]) * dx + (p[k * 3 + 2] - p[2]) * dz, p[k * 3 + 1]));
-          const tris = tri(pts); if (!tris) continue;
-          const o = W.P.length / 3;
-          const wl = Math.min(255, Math.round(L * 4));
-          for (let k = 0; k < n; k++) { W.P.push(p[k * 3], p[k * 3 + 1], p[k * 3 + 2]); W.UV.push(pts[k].x + seed * 7, pts[k].y); W.C.push(cr, cg, cb); W.F.push(type, fy, sd, wl); }
-          for (const t of tris) W.I.push(o + t[0], o + t[1], o + t[2]);
-        } else {
-          const pts: THREE.Vector2[] = [];
-          for (let k = 0; k < n; k++) pts.push(new THREE.Vector2(p[k * 3], p[k * 3 + 2]));
-          const tris = tri(pts); if (!tris) continue;
-          const o = R.P.length / 3;
-          for (let k = 0; k < n; k++) pushRoofV(p[k * 3], p[k * 3 + 1], p[k * 3 + 2]);
-          for (const t of tris) R.I.push(o + t[0], o + t[2], o + t[1]);
-        }
-      }
-      return;
-    }
     const y0 = b.min, y1 = Math.max(b.h, y0 + 2.5);
     for (const r of b.rings) {
       let u = 0;
@@ -356,6 +419,7 @@ export class KatasterWorld {
         if (len < 0.05) continue;
         const o = W.P.length / 3;
         W.P.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y1, az);
+        { const [nx, nz] = outward(r, 2, ax, az, bx, bz); for (let q = 0; q < 4; q++) W.N.push(nx, 0, nz); }
         W.UV.push(u, y0, u + len, y0, u + len, y1, u, y1);
         for (let q = 0; q < 4; q++) { W.C.push(cr, cg, cb); W.F.push(type, fy, sd, Math.min(255, Math.round(len * 4))); }
         W.I.push(o, o + 1, o + 2, o, o + 2, o + 3);
@@ -369,6 +433,77 @@ export class KatasterWorld {
     const o = R.P.length / 3;
     for (const p of pts) pushRoofV(p.x, y1, p.y);
     for (const t of tris) R.I.push(o + t[0], o + t[2], o + t[1]);
+  }
+
+  /** named high-rise nearby? → its own facade */
+  private towerStyle(x: number, z: number, h: number, def: [number, number, THREE.Color]): [number, number, THREE.Color] {
+    if (h <= 45) return def;
+    let best = 70 * 70, out = def;
+    for (const a of this.anchors) { const d2 = (a.x - x) ** 2 + (a.z - z) ** 2; if (d2 < best) { best = d2; out = [a.type, a.fh, a.col]; } }
+    return out;
+  }
+
+  /** facade style of a building: [type, floor height, colour] – glass only for real high-rises */
+  private style(cls: number, h: number, seed: number): [number, number, THREE.Color] {
+    const pal = PAL[cls] ?? PAL[1];
+    const type = h > 45 ? 1 : cls === 5 && h < 14 ? 3 : cls === 4 ? 2 : cls === 3 ? 2 : 0;
+    const col = new THREE.Color(type === 1 ? GLASS[Math.floor(seed * GLASS.length) % GLASS.length] : pal[Math.floor(seed * pal.length) % pal.length]);
+    return [type, type === 1 ? 3.7 : type === 2 ? 4.6 : cls === 2 ? 3.6 : 3.2, col];
+  }
+
+  /** LoD2 building: roofs as measured, walls extruded from every outer roof edge down to the ground */
+  private emitLod2(lb: LB, li: number, W: Geo, R: Geo, cx: number, cz: number) {
+    const seed = hash01(li * 0.61803 + 0.3);
+    const [type, floorH, col] = this.towerStyle(lb.cx, lb.cz, lb.h, this.style(lb.cls, lb.h, seed));
+    const cr = Math.round(col.r * 255), cg = Math.round(col.g * 255), cb = Math.round(col.b * 255);
+    const fy = Math.round(floorH * 10), sd = Math.floor(seed * 255);
+    // edges shared by two roof faces at the same height (ridges, hips, joins) get no wall
+    const ek = (ax: number, az: number, bx: number, bz: number) => { const a = `${Math.round(ax * 10)},${Math.round(az * 10)}`, b = `${Math.round(bx * 10)},${Math.round(bz * 10)}`; return a < b ? a + '|' + b : b + '|' + a; };
+    const edges = new Map<string, number[]>();
+    for (const r of lb.roofs) {
+      const n = r.length / 3;
+      for (let k = 0; k < n; k++) { const q = (k + 1) % n; const key = ek(r[k * 3], r[k * 3 + 2], r[q * 3], r[q * 3 + 2]); const e = edges.get(key); const ym = r[k * 3 + 1] + r[q * 3 + 1]; if (e) e.push(ym); else edges.set(key, [ym]); }
+    }
+    for (const r of lb.roofs) {
+      const n = r.length / 3;
+      // roof: photo unless it is a high-rise (lean of the building shifts the roof in the aerial photo)
+      let ymax = 0; for (let k = 0; k < n; k++) ymax = Math.max(ymax, r[k * 3 + 1]);
+      const photo = this.photo && ymax < 40;
+      const rc = photo ? WHITE : ROOFB[Math.floor(seed * 2) % 2];
+      const pts: THREE.Vector2[] = [];
+      for (let k = 0; k < n; k++) pts.push(new THREE.Vector2(r[k * 3], r[k * 3 + 2]));
+      const tris = tri(pts);
+      if (tris) {
+        const o = R.P.length / 3;
+        const [ux, uy, uz] = upNormal(r);
+        for (let k = 0; k < n; k++) {
+          R.P.push(r[k * 3], r[k * 3 + 1], r[k * 3 + 2]); R.N.push(ux, uy, uz); R.C.push(rc[0], rc[1], rc[2]);
+          if (this.photo) { R.X.push(photo ? 255 : 0); this.pushUv(R, cx, cz, r[k * 3], r[k * 3 + 2]); }
+        }
+        for (const t of tris) R.I.push(o + t[0], o + t[2], o + t[1]);
+      }
+      // walls
+      let u = seed * 7;
+      for (let k = 0; k < n; k++) {
+        const q = (k + 1) % n;
+        const ax = r[k * 3], ay = r[k * 3 + 1], az = r[k * 3 + 2], bx = r[q * 3], by = r[q * 3 + 1], bz = r[q * 3 + 2];
+        const len = Math.hypot(bx - ax, bz - az);
+        if (len < 0.15) continue;
+        const sh = edges.get(ek(ax, az, bx, bz))!;
+        const ym = ay + by;
+        if (sh.length > 1 && sh.some((v) => v !== ym && Math.abs(v - ym) < 0.6) ) continue; // inner edge
+        if (sh.length > 1 && sh.filter((v) => Math.abs(v - ym) < 0.01).length > 1) continue; // duplicate face
+        if (sh.length > 1 && sh.some((v) => v > ym + 0.6)) continue; // a higher face continues above: its wall covers this one
+        const o = W.P.length / 3;
+        W.P.push(ax, 0, az, bx, 0, bz, bx, by, bz, ax, ay, az);
+        { const [nx, nz] = outward(r, 3, ax, az, bx, bz); for (let v = 0; v < 4; v++) W.N.push(nx, 0, nz); }
+        W.UV.push(u, 0, u + len, 0, u + len, by, u, ay);
+        const wl = Math.min(255, Math.round(len * 4));
+        for (let v = 0; v < 4; v++) { W.C.push(cr, cg, cb); W.F.push(type, fy, sd, wl); }
+        W.I.push(o, o + 1, o + 2, o, o + 2, o + 3);
+        u += len;
+      }
+    }
   }
 
   /** stream sharp orthophotos for the chunks around the camera, release far ones */
@@ -401,46 +536,76 @@ export class KatasterWorld {
     }
   }
   /** orthophoto chunks currently shown sharp (tests) */
-  get photoStatus() { let sharp = 0; for (const c of this.chunkTex.values()) if (c.tex) sharp++; return { chunks: this.chunkTex.size, sharp, lod2: this.lod2.size }; }
+  get photoStatus() { let sharp = 0; for (const c of this.chunkTex.values()) if (c.tex) sharp++; return { chunks: this.chunkTex.size, sharp, lod2: this.lbs.length }; }
 
   // ------------------------------------------------------------------ trees
   private buildTrees(d: Data) {
     const pts: [number, number, number][] = d.t.map(([x, y, h]) => [x / 10, -y / 10, h || 0]);
-    // fill parks / cemeteries / woods
-    let s = 7;
-    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    for (const p of this.parks) {
-      const r = p.r;
-      let a = Infinity, b = Infinity, c = -Infinity, e = -Infinity;
-      for (let k = 0; k < r.length; k += 2) { a = Math.min(a, r[k]); b = Math.min(b, r[k + 1]); c = Math.max(c, r[k]); e = Math.max(e, r[k + 1]); }
-      const areaM = Math.abs(signedArea(r));
-      const n = Math.min(400, Math.floor(areaM / (p.cls === 6 ? 45 : 140)));
-      for (let i = 0; i < n * 2 && pts.length < 26000; i++) {
-        const x = a + rnd() * (c - a), z = b + rnd() * (e - b);
-        if (inRing(x, z, r) && this.groundAt(x, z, 999) === 0) pts.push([x, z, 0]);
+    // without trees read from the orthophotos: fill parks / cemeteries / woods
+    if (!d.tp) {
+      let s = 7;
+      const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      for (const p of this.parks) {
+        const r = p.r;
+        let a = Infinity, b = Infinity, c = -Infinity, e = -Infinity;
+        for (let k = 0; k < r.length; k += 2) { a = Math.min(a, r[k]); b = Math.min(b, r[k + 1]); c = Math.max(c, r[k]); e = Math.max(e, r[k + 1]); }
+        const areaM = Math.abs(signedArea(r));
+        const n = Math.min(400, Math.floor(areaM / (p.cls === 6 ? 45 : 140)));
+        for (let i = 0; i < n * 2 && pts.length < 26000; i++) {
+          const x = a + rnd() * (c - a), z = b + rnd() * (e - b);
+          if (inRing(x, z, r) && this.groundAt(x, z, 999) === 0) pts.push([x, z, 0]);
+        }
       }
     }
-    const crown = new THREE.IcosahedronGeometry(1, 1);
-    const trunk = new THREE.CylinderGeometry(0.18, 0.25, 1, 6).translate(0, 0.5, 0);
+    // one instanced batch per 400 m chunk: culled by the frustum and hidden in the distance
+    const byChunk = new Map<string, [number, number, number][]>();
+    for (const p of pts) { const k = `${Math.floor(p[0] / CHUNK)}_${Math.floor(p[1] / CHUNK)}`; let l = byChunk.get(k); if (!l) byChunk.set(k, (l = [])); l.push(p); }
+    const crown = new THREE.IcosahedronGeometry(1, 0);
+    const trunk = new THREE.CylinderGeometry(0.18, 0.25, 1, 5).translate(0, 0.5, 0);
     const cm = patchMaterial(new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }));
     const tm = patchMaterial(new THREE.MeshStandardMaterial({ color: '#5a4636', roughness: 1 }));
-    const ci = new THREE.InstancedMesh(crown, cm, pts.length), ti = new THREE.InstancedMesh(trunk, tm, pts.length);
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pv = new THREE.Vector3(), c = new THREE.Color();
-    pts.forEach(([x, z, h0], i) => {
-      const r = hash01(x * 0.13 + z * 0.71);
-      const h = h0 > 2 ? h0 : 8 + r * 9;
-      const w = h * (0.32 + 0.12 * r);
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r * 6);
-      ci.setMatrixAt(i, m.compose(pv.set(x, h - w * 0.8, z), q, sc.set(w, w * 0.9, w)));
-      ti.setMatrixAt(i, m.compose(pv.set(x, 0, z), q, sc.set(1, h - w * 1.2, 1)));
-      ci.setColorAt(i, c.setHSL(0.24 + r * 0.08, 0.38 + r * 0.15, 0.22 + r * 0.1));
-    });
-    ci.castShadow = true;
-    this.group.add(ci, ti);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pv = new THREE.Vector3(), c = new THREE.Color(), Y = new THREE.Vector3(0, 1, 0);
+    for (const [k, list] of byChunk) {
+      const ci = new THREE.InstancedMesh(crown, cm, list.length), ti = new THREE.InstancedMesh(trunk, tm, list.length);
+      list.forEach(([x, z, h0], i) => {
+        const r = hash01(x * 0.13 + z * 0.71);
+        const h = h0 > 2 ? h0 : 8 + r * 9;
+        const w = h * (0.36 + 0.14 * r);
+        q.setFromAxisAngle(Y, r * 6);
+        ci.setMatrixAt(i, m.compose(pv.set(x, h - w * 0.85, z), q, sc.set(w, w * 0.85, w)));
+        ti.setMatrixAt(i, m.compose(pv.set(x, 0, z), q, sc.set(1, Math.max(1, h - w * 1.3), 1)));
+        ci.setColorAt(i, c.setHSL(0.2 + r * 0.08, 0.26 + r * 0.14, 0.13 + r * 0.08));
+      });
+      ci.computeBoundingSphere(); ti.computeBoundingSphere();
+      ci.castShadow = true;
+      const [cx, cz] = k.split('_').map(Number);
+      this.treeChunks.push({ cx, cz, meshes: [ci, ti] });
+      this.group.add(ci, ti);
+    }
+    this.treeCount = pts.length;
+  }
+  private treeChunks: { cx: number; cz: number; meshes: THREE.Object3D[] }[] = [];
+  treeCount = 0;
+  /** trees beyond ~1.6 km are hidden (fog covers them anyway) */
+  private cullTrees() {
+    const p = this.camera?.position;
+    if (!p) return;
+    const lim = 1600 + Math.max(0, p.y) * 2;
+    for (const t of this.treeChunks) {
+      const vis = Math.hypot((t.cx + 0.5) * CHUNK - p.x, (t.cz + 0.5) * CHUNK - p.z) < lim;
+      if (t.meshes[0].visible !== vis) for (const o of t.meshes) o.visible = vis;
+    }
   }
 
   // ------------------------------------------------------------------ TilesWorld-compatible queries
-  update() { this.streamPhotos(); }
+  update() { this.streamPhotos(); this.cullTrees(); this.tuneNear(); }
+  /** depth precision: push the near plane out a bit when flying high (less z-fighting in the distance) */
+  private tuneNear() {
+    const c = this.camera as THREE.PerspectiveCamera | undefined;
+    if (!c?.isPerspectiveCamera) return;
+    const want = THREE.MathUtils.clamp(c.position.y / 90, 1, 3);
+    if (Math.abs(want - c.near) / c.near > 0.12) { c.near = want; c.updateProjectionMatrix(); }
+  }
   setScouts() { /* no streaming */ }
   setErrorTarget(_e: number) { /* fixed geometry */ }
   setTint(_c: THREE.Color) { /* own materials follow the lighting */ }
@@ -465,7 +630,7 @@ export class KatasterWorld {
   /** roof height (or 0 = street level) under a point */
   groundAt(x: number, z: number, _maxY: number): number | null {
     let top = 0;
-    this.near(x, z, 0, (b) => { if (b.h > top && x >= b.bb[0] && x <= b.bb[2] && z >= b.bb[1] && z <= b.bb[3] && b.rings.some((r) => inRing(x, z, r))) top = b.h; });
+    this.near(x, z, 0, (b) => { if (b.h > top && x >= b.bb[0] && x <= b.bb[2] && z >= b.bb[1] && z <= b.bb[3] && b.rings.some((r) => inRing(x, z, r))) top = Math.max(top, topAt(b, x, z)); });
     return this.ready ? top : null;
   }
   surfaceAt(x: number, z: number, maxY: number) { return this.groundAt(x, z, maxY) ?? 0; }
@@ -478,10 +643,12 @@ export class KatasterWorld {
       for (const ring of b.rings) {
         const inside = inRing(x, z, ring);
         const [qx, qz, dist] = closestOnRing(x, z, ring);
+        const t = inside ? topAt(b, x, z) : topAt(b, qx, qz);
+        if (y - r > t) continue;
         if (inside) {
           // cheaper way out: sideways to the wall or up onto the roof
-          const up = b.h + r - y;
-          if (up < dist + r) { y = b.h + r; } else { const k = (dist + r) / Math.max(dist, 1e-4); x = x + (qx - x) * k; z = z + (qz - z) * k; }
+          const up = t + r - y;
+          if (up < dist + r) { y = t + r; } else { const k = (dist + r) / Math.max(dist, 1e-4); x = x + (qx - x) * k; z = z + (qz - z) * k; }
           hit = true;
         } else if (dist < r) {
           const k = r / Math.max(dist, 1e-4); x = qx + (x - qx) * k; z = qz + (z - qz) * k; hit = true;
@@ -501,15 +668,28 @@ export class KatasterWorld {
       const t = i / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t;
       if (y < 0.3) return { point: new THREE.Vector3(x, 0.3, z), distance: L * t } as THREE.Intersection;
       let hit = false;
-      this.near(x, z, 0, (b) => { if (!hit && y < b.h && y > b.min && x >= b.bb[0] && x <= b.bb[2] && z >= b.bb[1] && z <= b.bb[3] && b.rings.some((r) => inRing(x, z, r))) hit = true; });
+      this.near(x, z, 0, (b) => { if (!hit && y < b.h && y > b.min && x >= b.bb[0] && x <= b.bb[2] && z >= b.bb[1] && z <= b.bb[3] && b.rings.some((r) => inRing(x, z, r)) && y < topAt(b, x, z)) hit = true; });
       if (hit) return { point: new THREE.Vector3(x, y, z), distance: L * t } as THREE.Intersection;
     }
     return null;
   }
 
   /** named buildings (landmarks) for labels / tests */
-  landmarks() { return this.blds.filter((b) => b.name && b.h > 60).map((b) => ({ name: b.name!, h: b.h, x: (b.bb[0] + b.bb[2]) / 2, z: (b.bb[1] + b.bb[3]) / 2 })); }
-  get buildingCount() { return this.blds.length; }
+  landmarks() {
+    if (!this.lbs.length) return this.blds.filter((b) => b.name && b.h > 60).map((b) => ({ name: b.name!, h: b.h, x: (b.bb[0] + b.bb[2]) / 2, z: (b.bb[1] + b.bb[3]) / 2 }));
+    // named footprints (ALKIS / OSM names) → tallest LoD2 part within 45 m (towers are split into several parts)
+    const d = this.data!, out = new Map<string, { name: string; h: number; x: number; z: number }>();
+    for (const b of d.b) {
+      if (b[3] < 0 || b[0] < 450) continue;
+      const nm = d.names[b[3]], r = dec(b[5][0][0]);
+      let x = 0, z = 0; for (let k = 0; k < r.length; k += 2) { x += r[k]; z += r[k + 1]; } x /= r.length / 2; z /= r.length / 2;
+      let h = 0, bx = x, bz = z;
+      for (const lb of this.lbs) if ((lb.cx - x) ** 2 + (lb.cz - z) ** 2 < 45 * 45 && lb.h > h) { h = lb.h; bx = lb.cx; bz = lb.cz; }
+      if (h > 60 && (out.get(nm)?.h ?? 0) < h) out.set(nm, { name: nm, h, x: bx, z: bz });
+    }
+    return [...out.values()];
+  }
+  get buildingCount() { return this.lbs.length || this.blds.length; }
 }
 
 // ------------------------------------------------------------------ helpers
@@ -533,13 +713,26 @@ function closestOnRing(x: number, z: number, r: Float32Array): [number, number, 
   return [bx, bz, bd];
 }
 function signedArea(r: Float32Array) { let s = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) s += (r[j] + r[i]) * (r[j + 1] - r[i + 1]); return s / 2; }
-interface Geo { P: number[]; UV: number[]; C: number[]; F: number[]; I: number[]; X: number[] }
-const newGeo = (): Geo => ({ P: [], UV: [], C: [], F: [], I: [], X: [] });
-function tri(pts: THREE.Vector2[]) { try { const t = THREE.ShapeUtils.triangulateShape(pts.slice(), []); return t.length ? t : null; } catch { return null; } }
-function isFlat(list: Surf[]) {
-  for (const s of list) if (s.type === 1) { let a = Infinity, b = -Infinity; for (let i = 1; i < s.p.length; i += 3) { a = Math.min(a, s.p[i]); b = Math.max(b, s.p[i]); } if (b - a > 0.4) return false; }
-  return true;
+interface Geo { P: number[]; N: number[]; UV: number[]; C: number[]; F: number[]; I: number[]; X: number[] }
+const newGeo = (): Geo => ({ P: [], N: [], UV: [], C: [], F: [], I: [], X: [] });
+/** outward horizontal normal of edge a→b of a ring (x/z pairs, stride st) */
+function outward(r: Float32Array, st: number, ax: number, az: number, bx: number, bz: number): [number, number] {
+  const L = Math.hypot(bx - ax, bz - az) || 1;
+  let nx = (bz - az) / L, nz = -(bx - ax) / L;
+  const mx = (ax + bx) / 2 + nx * 0.05, mz = (az + bz) / 2 + nz * 0.05;
+  let c = false;
+  for (let i = 0, j = r.length - st; i < r.length; j = i, i += st) { const xi = r[i], zi = r[i + st - 1], xj = r[j], zj = r[j + st - 1]; if (zi > mz !== zj > mz && mx < ((xj - xi) * (mz - zi)) / (zj - zi) + xi) c = !c; }
+  if (c) { nx = -nx; nz = -nz; }
+  return [nx, nz];
 }
+/** upward unit normal of a 3D polygon (x, y up, z) */
+function upNormal(r: Float32Array): [number, number, number] {
+  let nx = 0, ny = 0, nz = 0; const n = r.length / 3;
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; nx += (r[i * 3 + 1] - r[j * 3 + 1]) * (r[i * 3 + 2] + r[j * 3 + 2]); ny += (r[i * 3 + 2] - r[j * 3 + 2]) * (r[i * 3] + r[j * 3]); nz += (r[i * 3] - r[j * 3]) * (r[i * 3 + 1] + r[j * 3 + 1]); }
+  const L = Math.hypot(nx, ny, nz) || 1, sg = ny < 0 ? -1 : 1;
+  return [(nx / L) * sg, (ny / L) * sg, (nz / L) * sg];
+}
+function tri(pts: THREE.Vector2[]) { try { const t = THREE.ShapeUtils.triangulateShape(pts.slice(), []); return t.length ? t : null; } catch { return null; } }
 async function gunzip(buf: ArrayBuffer): Promise<ArrayBuffer> {
   const u = new Uint8Array(buf);
   if (u[0] !== 0x1f || u[1] !== 0x8b) return buf; // served already decompressed
@@ -560,6 +753,24 @@ function photoMaterial(map: THREE.Texture) {
   m.customProgramCacheKey = () => 'kataster-photo-1';
   return m;
 }
+/** plane of a roof polygon (x, y up, z) as y = a·x + b·z + c; undefined for (near) vertical faces */
+function roofPlane(r: Float32Array): [number, number, number] | undefined {
+  let nx = 0, ny = 0, nz = 0;
+  const n = r.length / 3;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const x1 = r[i * 3], y1 = r[i * 3 + 1], z1 = r[i * 3 + 2], x2 = r[j * 3], y2 = r[j * 3 + 1], z2 = r[j * 3 + 2];
+    nx += (y1 - y2) * (z1 + z2); ny += (z1 - z2) * (x1 + x2); nz += (x1 - x2) * (y1 + y2);
+  }
+  if (Math.abs(ny) < 1e-6 * (Math.abs(nx) + Math.abs(nz) + 1e-9) || Math.abs(ny) < 1e-3) return undefined;
+  const a = -nx / ny, b = -nz / ny, c = r[1] - a * r[0] - b * r[2];
+  if (Math.abs(a) < 1e-4 && Math.abs(b) < 1e-4) return undefined; // flat: h is exact
+  return [a, b, c];
+}
+/** top of a collision prism at x/z */
+function topAt(b: { h: number; plane?: [number, number, number] }, x: number, z: number) {
+  return b.plane ? Math.min(b.h, Math.max(0, b.plane[0] * x + b.plane[1] * z + b.plane[2])) : b.h;
+}
 function toV2(r: Float32Array) { const o: THREE.Vector2[] = []; for (let k = 0; k < r.length; k += 2) o.push(new THREE.Vector2(r[k], r[k + 1])); return o; }
 function hash01(v: number) { const s = Math.sin(v * 12.9898) * 43758.5453; return s - Math.floor(s); }
 
@@ -577,12 +788,14 @@ function facadeMaterial() {
   {
     float type = vFac.x, fh = vFac.y / 10.0, seed = vFac.z / 255.0;
     float floorI = floor(vWuv.y / fh), fy = fract(vWuv.y / fh);
-    vec3 base = diffuseColor.rgb;
-    // contact shade at the foot of the wall, slight darkening of the top edge (parapet)
-    float foot = smoothstep(0.0, 2.2, vWuv.y);
+    vec3 base = diffuseColor.rgb, col = base, avg = base;
+    float glassF = 0.0, litF = 0.0, avgGlass = 0.0, sp = 3.0;
+    // per storey row: is this height inside the window band, how much of the width is window, window colour
+    float rowWin = 0.0, rowFrac = 0.0; vec3 winC = vec3(0.1, 0.12, 0.14);
+    vec3 dark = vec3(0.09, 0.11, 0.13);
     if (type < 0.5) {
       // punched windows, ground floor with larger shop windows
-      float sp = 3.1 + seed * 0.6;
+      sp = 3.1 + seed * 0.6;
       float fx = fract(vWuv.x / sp);
       float gf = step(floorI, 0.5);
       float wx = gf > 0.5 ? step(0.08, fx) * step(fx, 0.92) : step(0.3, fx) * step(fx, 0.7);
@@ -590,38 +803,78 @@ function facadeMaterial() {
       float win = wx * wy;
       float sill = step(0.24, fy) * step(fy, 0.28) * step(0.27, fx) * step(fx, 0.73) * (1.0 - gf);
       vec2 cell = vec2(floor(vWuv.x / sp), floorI);
-      katLit = win * step(0.55, kh(cell + seed));
-      katGlass = win;
-      diffuseColor.rgb = mix(base, vec3(0.1, 0.12, 0.14) + 0.06 * kh(cell), win);
-      diffuseColor.rgb = mix(diffuseColor.rgb, base * 1.12, sill);
+      litF = win * step(0.55, kh(cell + seed)); glassF = win;
+      col = mix(base, dark + 0.06 * kh(cell), win);
+      col = mix(col, base * 1.12, sill);
+      avg = mix(base, dark, 0.22); avgGlass = 0.22;
+      rowWin = step(0.28, fy) * step(fy, 0.82); rowFrac = 0.4; winC = dark;
     } else if (type < 1.5) {
       // curtain wall: glass with mullions and spandrels
-      float fx = fract(vWuv.x / 1.6);
+      sp = 1.6;
+      float fx = fract(vWuv.x / sp);
       float mull = 1.0 - step(0.06, fx) * step(fx, 0.94);
       float span = 1.0 - step(0.16, fy);
-      vec2 cell = vec2(floor(vWuv.x / 1.6), floorI);
-      vec3 glass = mix(vec3(0.16, 0.24, 0.32), base * 0.55, 0.35) + 0.05 * kh(vec2(cell.y, seed));
-      diffuseColor.rgb = mix(glass, base * 0.85, max(mull, span) * 0.85);
-      katGlass = 1.0 - max(mull, span);
-      katLit = katGlass * step(0.6, kh(cell + seed * 3.0));
+      vec2 cell = vec2(floor(vWuv.x / sp), floorI);
+      vec3 glass = mix(vec3(0.16, 0.24, 0.32), base * 0.62, 0.45) + 0.05 * kh(vec2(cell.y, seed));
+      col = mix(glass, base * 0.88, max(mull, span) * 0.85);
+      glassF = 1.0 - max(mull, span); litF = glassF * step(0.6, kh(cell + seed * 3.0));
+      avg = mix(mix(vec3(0.16, 0.24, 0.32), base * 0.62, 0.45), base * 0.88, 0.25); avgGlass = 0.74;
+      rowWin = step(0.16, fy); rowFrac = 0.88; winC = mix(vec3(0.16, 0.24, 0.32), base * 0.62, 0.45); avg = mix(avg, base * 0.88, 0.0);
+      base = base * 0.88;
     } else if (type < 2.5) {
       // sandstone with tall windows
-      float sp = 4.2;
+      sp = 4.2;
       float fx = fract(vWuv.x / sp);
       float win = step(0.36, fx) * step(fx, 0.64) * step(0.18, fy) * step(fy, 0.86);
       vec2 cell = vec2(floor(vWuv.x / sp), floorI);
-      diffuseColor.rgb = mix(base, vec3(0.13, 0.13, 0.15), win);
-      // ashlar joints
-      diffuseColor.rgb *= 0.94 + 0.06 * step(0.08, fract(vWuv.y / 0.55)) * step(0.04, fract(vWuv.x / 1.1 + floor(vWuv.y / 0.55) * 0.5));
-      katGlass = win; katLit = win * step(0.7, kh(cell + seed));
+      col = mix(base, vec3(0.13, 0.13, 0.15), win);
+      col *= 0.94 + 0.06 * step(0.08, fract(vWuv.y / 0.55)) * step(0.04, fract(vWuv.x / 1.1 + floor(vWuv.y / 0.55) * 0.5));
+      glassF = win; litF = win * step(0.7, kh(cell + seed));
+      avg = mix(base * 0.97, vec3(0.13), 0.19); avgGlass = 0.19;
+      rowWin = step(0.18, fy) * step(fy, 0.86); rowFrac = 0.28; winC = vec3(0.13);
+    } else if (type < 3.5) {
+      // plain (garages, sheds)
+      sp = 6.0;
+    } else if (type < 4.5) {
+      // ribbon windows: continuous dark glass bands between light spandrel bands (Silberturm, Eurotower, Omniturm …)
+      sp = 1.5;
+      float fx = fract(vWuv.x / sp);
+      float band = step(0.3, fy) * step(fy, 0.93);
+      float mull = 1.0 - step(0.04, fx) * step(fx, 0.96);
+      vec2 cell = vec2(floor(vWuv.x / sp), floorI);
+      vec3 glass = vec3(0.12, 0.16, 0.2) + 0.08 * base + 0.04 * kh(vec2(cell.y, seed));
+      col = mix(base, mix(glass, base * 0.8, mull * 0.8), band);
+      glassF = band * (1.0 - mull); litF = glassF * step(0.62, kh(cell + seed));
+      avg = mix(base, vec3(0.12, 0.16, 0.2) + 0.08 * base, 0.6); avgGlass = 0.6;
+      rowWin = band; rowFrac = 0.92; winC = vec3(0.12, 0.16, 0.2) + 0.08 * base;
+    } else {
+      // natural stone grid with narrow vertical windows (Messeturm, Tower 185, Westend Tower …)
+      sp = 1.7;
+      float fx = fract(vWuv.x / sp);
+      float win = step(0.3, fx) * step(fx, 0.7) * step(0.12, fy) * step(fy, 0.88);
+      vec2 cell = vec2(floor(vWuv.x / sp), floorI);
+      col = mix(base, vec3(0.1, 0.12, 0.15) + 0.05 * kh(cell), win);
+      col *= 0.96 + 0.04 * step(0.5, fract(vWuv.x / (sp * 2.0)));
+      glassF = win; litF = win * step(0.6, kh(cell + seed));
+      avg = mix(base, vec3(0.1, 0.12, 0.15), 0.3); avgGlass = 0.3;
+      rowWin = step(0.12, fy) * step(fy, 0.88); rowFrac = 0.4; winC = vec3(0.1, 0.12, 0.15);
     }
-    diffuseColor.rgb *= mix(0.72, 1.0, foot);
+    // anti-aliasing: when a window module shrinks below a few pixels the pattern turns into its average colour,
+    // so distant facades do not shimmer while flying
+    // two steps: first the columns blur into storey bands, then the storeys into one tone
+    vec2 dw = fwidth(vWuv);
+    float aaX = smoothstep(0.18, 0.45, dw.x / sp), aaY = smoothstep(0.16, 0.42, dw.y / fh);
+    vec3 rowC = mix(base, winC, rowWin * rowFrac);
+    diffuseColor.rgb = mix(mix(col, rowC, aaX), avg, aaY);
+    katGlass = mix(mix(glassF, rowWin * rowFrac, aaX), avgGlass, aaY);
+    katLit = mix(litF, avgGlass * 0.4, max(aaX, aaY));
+    diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0, 2.2, vWuv.y));
   }`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.12, katGlass);')
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(metalnessFactor, 0.55, katGlass);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.78, 0.48) * katLit * uKatNight * 1.6;');
   };
-  m.customProgramCacheKey = () => 'kataster-facade-1';
+  m.customProgramCacheKey = () => 'kataster-facade-3';
   return m;
 }
 

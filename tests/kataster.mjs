@@ -35,7 +35,7 @@ const col = await E(async () => {
   return { pushed: Math.hypot(c[0] - t.x, c[2] - t.z) > 1 || c[1] > t.h, hit: c[3], sweep: !!sw, g: tw.groundAt(t.x, t.z, 999), h: t.h };
 });
 check('Kollision: Kugel wird aus dem Turm gedrückt, Strahl trifft die Fassade', col.hit && col.pushed && col.sweep, JSON.stringify(col));
-check('Dachhöhe unter dem Turm = Gebäudehöhe', Math.abs(col.g - col.h) < 0.5, `${col.g} / ${col.h}`);
+check('Dach unter dem Turm (LoD2-Dachfläche)', col.g > col.h * 0.8 && col.g <= col.h + 0.01, `${col.g} / ${col.h}`);
 // fly a bit with the stick
 await E(() => { const u = window.__utopia; u.flight.setPose(0, 90, 600, 0, -0.15); });
 const p0 = await E(() => window.__utopia.camera.position.toArray());
