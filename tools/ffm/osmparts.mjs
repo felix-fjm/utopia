@@ -17,8 +17,16 @@ const [la0, lo0] = utmInv(X0, Y0), [la1, lo1] = utmInv(X1, Y1);
 const bb = `${la0.toFixed(5)},${lo0.toFixed(5)},${la1.toFixed(5)},${lo1.toFixed(5)}`;
 const q = `[out:json][timeout:300];(way["building:part"](${bb});way["building"]["height"](${bb});way["building"]["building:levels"](${bb}););out tags geom;`;
 let els = [];
-for (const ep of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter']) {
-  try { const r = await fetch(ep, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'utopia-ffm-build' } }); if (r.ok) { els = (await r.json()).elements; break; } console.log('overpass', r.status); } catch (e) { console.log('overpass err', e); }
+outer: for (let round = 0; round < 5; round++) {
+  for (const ep of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter']) {
+    try {
+      const r = await fetch(ep, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'utopia-ffm-build (github.com/felix-fjm/utopia)' } });
+      const t = await r.text();
+      if (r.ok && t.trim().startsWith('{')) { els = JSON.parse(t).elements; break outer; }
+      console.log('overpass', ep, r.status, t.slice(0, 300).replace(/\s+/g, ' '));
+    } catch (e) { console.log('overpass err', ep, String(e)); }
+  }
+  await new Promise((r) => setTimeout(r, 30000));
 }
 const num = (v) => { const m = /-?[\d.]+/.exec(String(v ?? '')); return m ? +m[0] : NaN; };
 const out = [];
