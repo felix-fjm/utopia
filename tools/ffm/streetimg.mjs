@@ -22,19 +22,29 @@ const add = (src, id, lat, lon, heading, date, pano, extra = {}) => { const [e, 
 
 // ---------------------------------------------------------------- Panoramax (federated catalogue)
 {
-  let url = `https://api.panoramax.xyz/api/search?bbox=${BB.join(',')}&limit=500`, pages = 0, n0 = images.length;
-  while (url && pages < 60) {
-    const j = await get(url);
-    if (!j) break;
-    for (const f of j.features ?? []) {
-      const [lon, lat] = f.geometry?.coordinates ?? [];
-      if (lat == null) continue;
-      const p = f.properties ?? {};
-      add('panoramax', f.id, lat, lon, p['view:azimuth'], p.datetime?.slice(0, 10), (p['pers:interior_orientation']?.field_of_view ?? 0) >= 360, { lic: p.license ?? '', hd: f.assets?.hd?.href ?? '' });
+  // the catalogue answers at most a few hundred items per query → small cells, de-duplicated
+  const n0 = images.length, ids = new Set(), S = 0.003;
+  let capped = 0;
+  for (let lon = BB[0]; lon < BB[2]; lon += S) for (let lat = BB[1]; lat < BB[3]; lat += S) {
+    const bb = [lon, lat, Math.min(lon + S, BB[2]), Math.min(lat + S, BB[3])].map((v) => v.toFixed(5)).join(',');
+    let url = `https://api.panoramax.xyz/api/search?bbox=${bb}&limit=500`, pages = 0;
+    while (url && pages < 20) {
+      const j = await get(url);
+      if (!j) break;
+      const fs_ = j.features ?? [];
+      for (const f of fs_) {
+        if (ids.has(f.id)) continue; ids.add(f.id);
+        const [lon2, lat2] = f.geometry?.coordinates ?? [];
+        if (lat2 == null) continue;
+        const p = f.properties ?? {};
+        add('panoramax', f.id, lat2, lon2, p['view:azimuth'], p.datetime?.slice(0, 10), (p['pers:interior_orientation']?.field_of_view ?? 0) >= 360, { lic: p.license ?? '', hd: f.assets?.hd?.href ?? '' });
+      }
+      const next = (j.links ?? []).find((l) => l.rel === 'next')?.href ?? null;
+      if (!next && fs_.length >= 500) capped++;
+      url = next; pages++;
     }
-    url = (j.links ?? []).find((l) => l.rel === 'next')?.href ?? null; pages++;
   }
-  log(`Panoramax: ${images.length - n0} photos in the pilot area`);
+  log(`Panoramax: ${images.length - n0} photos in the pilot area${capped ? ` (${capped} cells hit the 500 limit)` : ''}`);
 }
 
 // ---------------------------------------------------------------- Mapillary
