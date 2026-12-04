@@ -1,0 +1,302 @@
+[
+ {
+  "type": "node",
+  "id": 294251450,
+  "lat": 50.1120874,
+  "lon": 8.6792963,
+  "street": "Kornmarkt",
+  "no": "9",
+  "name": "Wacker’s Kaffee Geschäft",
+  "kind": "cafe"
+ },
+ {
+  "type": "node",
+  "id": 633273609,
+  "lat": 50.1116307,
+  "lon": 8.6794855,
+  "street": "Kornmarkt",
+  "no": "6",
+  "name": "Red Wing",
+  "kind": "shoes"
+ },
+ {
+  "type": "node",
+  "id": 1374489556,
+  "lat": 50.1116296,
+  "lon": 8.6789489,
+  "street": "Weißadlergasse",
+  "no": "3",
+  "name": "The Place To Be",
+  "kind": "bar"
+ },
+ {
+  "type": "node",
+  "id": 1374490161,
+  "lat": 50.1115913,
+  "lon": 8.6786985,
+  "street": "",
+  "no": "",
+  "name": "Tequila",
+  "kind": "restaurant"
+ },
+ {
+  "type": "node",
+  "id": 3479521855,
+  "lat": 50.1114281,
+  "lon": 8.6785245,
+  "street": "Weißadlergasse",
+  "no": "9",
+  "name": "roseli",
+  "kind": "cafe"
+ },
+ {
+  "type": "node",
+  "id": 3752043581,
+  "lat": 50.1115306,
+  "lon": 8.6791076,
+  "street": "",
+  "no": "",
+  "name": "SuperKato",
+  "kind": "fast_food"
+ },
+ {
+  "type": "node",
+  "id": 4434507817,
+  "lat": 50.1121552,
+  "lon": 8.6796809,
+  "street": "Kornmarkt",
+  "no": "10",
+  "name": "Tabakhaus Büttner",
+  "kind": "tobacco"
+ },
+ {
+  "type": "node",
+  "id": 6665421385,
+  "lat": 50.1119134,
+  "lon": 8.6793039,
+  "street": "Kornmarkt",
+  "no": "7",
+  "name": "Bailly Diehl",
+  "kind": "clothes"
+ },
+ {
+  "type": "node",
+  "id": 10303226118,
+  "lat": 50.1113372,
+  "lon": 8.6785531,
+  "street": "Weißadlergasse",
+  "no": "11",
+  "name": "Hall of Hair",
+  "kind": "hairdresser"
+ },
+ {
+  "type": "node",
+  "id": 11035732790,
+  "lat": 50.1117043,
+  "lon": 8.6795545,
+  "street": "Kornmarkt",
+  "no": "6",
+  "name": "Zentner Scherer",
+  "kind": "medical_supply"
+ },
+ {
+  "type": "node",
+  "id": 11035732791,
+  "lat": 50.111619,
+  "lon": 8.6790434,
+  "street": "Kornmarkt",
+  "no": "5",
+  "name": "MoMo Roll",
+  "kind": "restaurant"
+ },
+ {
+  "type": "node",
+  "id": 14169608031,
+  "lat": 50.1113748,
+  "lon": 8.6789999,
+  "street": "Kornmarkt",
+  "no": "3",
+  "name": "Збірка",
+  "kind": "community_centre"
+ },
+ {
+  "type": "way",
+  "id": 27769606,
+  "lat": 50.110852,
+  "lon": 8.6791379,
+  "street": "Kornmarkt",
+  "no": "1a",
+  "name": "",
+  "kind": "office"
+ },
+ {
+  "type": "way",
+  "id": 49842115,
+  "lat": 50.1121677,
+  "lon": 8.6799321,
+  "street": "Kornmarkt",
+  "no": "10-14",
+  "name": "Parkhaus Hauptwache",
+  "kind": "parking"
+ },
+ {
+  "type": "way",
+  "id": 72359052,
+  "lat": 50.1120791,
+  "lon": 8.679219,
+  "street": "Kornmarkt",
+  "no": "9",
+  "name": "",
+  "kind": "apartments"
+ },
+ {
+  "type": "way",
+  "id": 72359075,
+  "lat": 50.1121885,
+  "lon": 8.6791507,
+  "street": "Kornmarkt",
+  "no": "11",
+  "name": "",
+  "kind": "apartments"
+ },
+ {
+  "type": "way",
+  "id": 72359078,
+  "lat": 50.1118315,
+  "lon": 8.6787313,
+  "street": "Weißadlergasse",
+  "no": "2",
+  "name": "",
+  "kind": "yes"
+ },
+ {
+  "type": "way",
+  "id": 72359081,
+  "lat": 50.1119257,
+  "lon": 8.6792257,
+  "street": "Kornmarkt",
+  "no": "7",
+  "name": "",
+  "kind": "apartments"
+ },
+ {
+  "type": "way",
+  "id": 174512096,
+  "lat": 50.1115338,
+  "lon": 8.6785428,
+  "street": "Weißadlergasse",
+  "no": "7",
+  "name": "",
+  "kind": "yes"
+ },
+ {
+  "type": "way",
+  "id": 174512114,
+  "lat": 50.1116933,
+  "lon": 8.6799468,
+  "street": "Kornmarkt",
+  "no": "8",
+  "name": "",
+  "kind": "yes"
+ },
+ {
+  "type": "way",
+  "id": 174512157,
+  "lat": 50.1116579,
+  "lon": 8.6795566,
+  "street": "Kornmarkt",
+  "no": "6",
+  "name": "",
+  "kind": "yes"
+ },
+ {
+  "type": "way",
+  "id": 174512173,
+  "lat": 50.1114187,
+  "lon": 8.6782039,
+  "street": "Weißadlergasse",
+  "no": "15",
+  "name": "Salzkammer",
+  "kind": "restaurant"
+ },
+ {
+  "type": "way",
+  "id": 247843236,
+  "lat": 50.1115954,
+  "lon": 8.6790144,
+  "street": "Kornmarkt",
+  "no": "5",
+  "name": "",
+  "kind": "apartments"
+ },
+ {
+  "type": "way",
+  "id": 247849327,
+  "lat": 50.1113419,
+  "lon": 8.6785801,
+  "street": "Weißadlergasse",
+  "no": "11",
+  "name": "",
+  "kind": "yes"
+ },
+ {
+  "type": "way",
+  "id": 247849329,
+  "lat": 50.1112806,
+  "lon": 8.678249,
+  "street": "Weißadlergasse",
+  "no": "13",
+  "name": "",
+  "kind": "yes"
+ },
+ {
+  "type": "way",
+  "id": 247849344,
+  "lat": 50.1114951,
+  "lon": 8.679073,
+  "street": "Kornmarkt",
+  "no": "3",
+  "name": "",
+  "kind": "yes"
+ },
+ {
+  "type": "way",
+  "id": 247849346,
+  "lat": 50.1115749,
+  "lon": 8.6788702,
+  "street": "Weißadlergasse",
+  "no": "3",
+  "name": "",
+  "kind": "yes"
+ },
+ {
+  "type": "way",
+  "id": 247849348,
+  "lat": 50.1115563,
+  "lon": 8.678687,
+  "street": "Weißadlergasse",
+  "no": "5",
+  "name": "",
+  "kind": "yes"
+ },
+ {
+  "type": "way",
+  "id": 247849350,
+  "lat": 50.1114356,
+  "lon": 8.6785518,
+  "street": "Weißadlergasse",
+  "no": "9",
+  "name": "",
+  "kind": "yes"
+ },
+ {
+  "type": "way",
+  "id": 340292511,
+  "lat": 50.1106524,
+  "lon": 8.6792515,
+  "street": "Kornmarkt",
+  "no": "1",
+  "name": "",
+  "kind": "apartments"
+ }
+]

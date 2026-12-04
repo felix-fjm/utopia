@@ -1,0 +1,30 @@
+node/294251450 Kornmarkt 9 | Wacker’s Kaffee Geschäft | cafe | 50.1120874, 8.6792963
+node/633273609 Kornmarkt 6 | Red Wing | shoes | 50.1116307, 8.6794855
+node/1374489556 Weißadlergasse 3 | The Place To Be | bar | 50.1116296, 8.6789489
+node/1374490161   | Tequila | restaurant | 50.1115913, 8.6786985
+node/3479521855 Weißadlergasse 9 | roseli | cafe | 50.1114281, 8.6785245
+node/3752043581   | SuperKato | fast_food | 50.1115306, 8.6791076
+node/4434507817 Kornmarkt 10 | Tabakhaus Büttner | tobacco | 50.1121552, 8.6796809
+node/6665421385 Kornmarkt 7 | Bailly Diehl | clothes | 50.1119134, 8.6793039
+node/10303226118 Weißadlergasse 11 | Hall of Hair | hairdresser | 50.1113372, 8.6785531
+node/11035732790 Kornmarkt 6 | Zentner Scherer | medical_supply | 50.1117043, 8.6795545
+node/11035732791 Kornmarkt 5 | MoMo Roll | restaurant | 50.111619, 8.6790434
+node/14169608031 Kornmarkt 3 | Збірка | community_centre | 50.1113748, 8.6789999
+way/27769606 Kornmarkt 1a |  | office | 50.110852, 8.6791379
+way/49842115 Kornmarkt 10-14 | Parkhaus Hauptwache | parking | 50.1121677, 8.6799321
+way/72359052 Kornmarkt 9 |  | apartments | 50.1120791, 8.679219
+way/72359075 Kornmarkt 11 |  | apartments | 50.1121885, 8.6791507
+way/72359078 Weißadlergasse 2 |  | yes | 50.1118315, 8.6787313
+way/72359081 Kornmarkt 7 |  | apartments | 50.1119257, 8.6792257
+way/174512096 Weißadlergasse 7 |  | yes | 50.1115338, 8.6785428
+way/174512114 Kornmarkt 8 |  | yes | 50.1116933, 8.6799468
+way/174512157 Kornmarkt 6 |  | yes | 50.1116579, 8.6795566
+way/174512173 Weißadlergasse 15 | Salzkammer | restaurant | 50.1114187, 8.6782039
+way/247843236 Kornmarkt 5 |  | apartments | 50.1115954, 8.6790144
+way/247849327 Weißadlergasse 11 |  | yes | 50.1113419, 8.6785801
+way/247849329 Weißadlergasse 13 |  | yes | 50.1112806, 8.678249
+way/247849344 Kornmarkt 3 |  | yes | 50.1114951, 8.679073
+way/247849346 Weißadlergasse 3 |  | yes | 50.1115749, 8.6788702
+way/247849348 Weißadlergasse 5 |  | yes | 50.1115563, 8.678687
+way/247849350 Weißadlergasse 9 |  | yes | 50.1114356, 8.6785518
+way/340292511 Kornmarkt 1 |  | apartments | 50.1106524, 8.6792515
