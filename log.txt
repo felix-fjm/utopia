@@ -1,0 +1,4 @@
+Panoramax: 4430 photos in the pilot area
+Mapillary: 148760 photos in the pilot area
+buildings in the pilot area: 19995; with a photo facing them (≤35 m): 16406 (82 %), via Mapillary 15953, Panoramax 453; 360°: 828; from 2020 on: 11277
+photos per source/year: {"panoramax 2025":3120,"panoramax 2024":1274,"panoramax 2026":34,"panoramax 2021":1,"panoramax 2022":1,"mapillary 2018":4896,"mapillary 2025":14779,"mapillary 2022":23538,"mapillary 2016":8863,"mapillary 2017":6363,"mapillary 2023":20669,"mapillary 2026":7199,"mapillary 2020":7755,"mapillary 2015":3275,"mapillary 2019":7554,"mapillary 2024":30949,"mapillary 2021":11757,"mapillary 2014":1107,"mapillary 2008":19,"mapillary 2010":1,"mapillary 2013":20,"mapillary 2006":15,"mapillary 2012":1}
