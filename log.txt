@@ -1,0 +1,4 @@
+pilot walls: 2622
+images with SfM pose: 12853
+walls with ≥1 candidate photo: 2431/2622; images to fetch: 2063
+downloaded 900/900 images, 336.9 MB
