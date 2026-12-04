@@ -17,6 +17,8 @@ jobs:
       - if: ${{ inputs.task == 'lod2' }}
         run: npm i --no-save sharp
       - run: node tools/ffm/${{ inputs.task }}.mjs
+        env:
+          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
       # results go to a side branch (artifact storage is not reachable from the dev sandbox)
       - name: publish results branch
         run: |
