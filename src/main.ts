@@ -29,6 +29,7 @@ import { proceduralWorld } from './game/cityWorld';
 import { Morph, MorphMode, MorphWorld, MorphConfig, carMaxFromSlider, jumpHeight } from './game/morph';
 import { cityFromEnv } from './real/cities';
 import { KatasterWorld } from './kataster/katasterWorld';
+import { KatasterWorld2 } from './kataster/katasterWorld2';
 import { TilesWorld, TileSource, TilesAuth } from './real/tilesWorld';
 import { NeonSigns } from './real/neonSigns';
 import { storedAuth, askAuth, forgetAuth } from './real/auth';
@@ -78,10 +79,12 @@ const REAL = CHALLENGE ? (TOURMODE ? CITIES[TOURS[TOUR_W].cityId] : HK_FINAL ? c
 /** an interlude (ship / ICE) is on screen: the game's own rendering pauses */
 let simActive = false;
 /** Frankfurt from the official cadastre (ALKIS parcels + building heights) instead of Google tiles: ?city=frankfurt&source=kataster */
-const KATASTER = !CHALLENGE && REAL?.id === 'frankfurt' && params.get('source') === 'kataster';
+const KATASTER = !CHALLENGE && REAL?.id === 'frankfurt' && /^kataster2?$/.test(params.get('source') ?? '');
+/** Frankfurt 2: the working copy (?source=kataster2); ?source=kataster stays frozen as version 1 */
+const KAT2 = KATASTER && params.get('source') === 'kataster2';
 const MORPH = !CHALLENGE && !KATASTER && (!!REAL || import.meta.env.VITE_GAME === 'morph' || params.get('mode') === 'morph');
 let morph: Morph | null = null;
-if (KATASTER) document.title = 'UTOPIA Frankfurt · Kataster-Stadt';
+if (KATASTER) document.title = KAT2 ? 'UTOPIA Frankfurt 2 · Werkstatt' : 'UTOPIA Frankfurt · Kataster-Stadt';
 if (MORPH) document.title = REAL ? `UTOPIA Verwandlung – ${REAL.name}` : 'UTOPIA Verwandlung – Auto & Frosch';
 let tw: TilesWorld | null = null;
 let signs: NeonSigns | null = null;
@@ -682,7 +685,7 @@ async function boot() {
 }
 
 async function bootKataster(city0: NonNullable<typeof REAL>) {
-  ui.setBadge('Frankfurt · Kataster (ALKIS Hessen)', true);
+  ui.setBadge(KAT2 ? 'Frankfurt 2 · Werkstatt' : 'Frankfurt · Kataster (ALKIS Hessen)', true);
   document.getElementById('b-city')!.style.display = 'none';
   const attr = document.createElement('div');
   attr.id = 'attr';
@@ -690,7 +693,9 @@ async function bootKataster(city0: NonNullable<typeof REAL>) {
   ui.root.appendChild(attr);
   ui.els.attr = attr;
   ui.els.assetnote.textContent = 'Stadt aus dem Liegenschaftskataster: Flurstücke, Nutzung und Gebäudegrundrisse © Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG), dl-de/zero-2-0 (ALKIS vereinfacht). Gebäudehöhen aus ALKIS-Geschosszahlen, OSM-Höhen und Schätzungen; Bäume, Straßen & Höhen: © OpenStreetMap-Mitwirkende (ODbL). Kein Google.';
-  const kw = new KatasterWorld(params.get('kataster') ?? './data/ffm/kataster.json', (f, m) => ui.loading(0.05 + f * 0.8, m), camera);
+  // Frankfurt 2 reads its own data folder once its data diverges (./data/ffm2/); until then it shares version 1's data
+  const KW = KAT2 ? KatasterWorld2 : KatasterWorld;
+  const kw = new KW(params.get('kataster') ?? './data/ffm/kataster.json', (f, m) => ui.loading(0.05 + f * 0.8, m), camera);
   tw = kw as unknown as TilesWorld;
   scene.add(kw.group);
   applyQuality(qualityName);

@@ -1,3 +1,4 @@
+// FROZEN: Frankfurt Kataster-Stadt version 1 (state of 2026-12-04). Do not change — work on katasterWorld2.ts.
 /**
  * Frankfurt "Kataster" city: built from the official cadastre instead of Google tiles.
  *  - ground: every Flurstück (parcel) triangulated, coloured by its actual land use (ALKIS Nutzung),
