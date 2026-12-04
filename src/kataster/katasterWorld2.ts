@@ -97,7 +97,9 @@ export class KatasterWorld2 {
   /** facade photos (Mapillary, rectified onto LoD2 walls): wall key → [page, u0, v0, u1, v1, valid, r, g, b, H] */
   private fac: Record<string, number[]> = {};
   private facMats: THREE.Material[] = [];
-  private facMode = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('fassade')) || 'aus';
+  private facMode = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('fassade')) || 'kachel';
+  private tiles: THREE.DataArrayTexture | null = null;
+  private tileFams = '';
   facStats = { walls: 0, photoWalls: 0 };
   private anchors: { x: number; z: number; type: number; col: THREE.Color; fh: number; name: string }[] = [];
   private photo = false;
@@ -131,7 +133,29 @@ export class KatasterWorld2 {
       if (ov) { ov.colorSpace = THREE.SRGBColorSpace; ov.anisotropy = 8; this.overview = ov; this.photo = true; }
     }
     // Frankfurt 2: facade photos for the pilot area (own data folder, version 1 never reads it)
-    if (this.facMode !== 'aus') {
+    // facade tile library (AI-generated sheets, cut into seamless 512² tiles): one array texture, layer = family·6 + panel
+    if (this.facMode === 'kachel') {
+      try {
+        const tb = this.base.replace(/ffm\/$/, 'ffm2/') + 'tiles/';
+        const [meta, img] = await Promise.all([fetch(tb + 'tiles.json').then((x) => x.json()), fetch(tb + 'atlas.jpg').then((x) => x.blob()).then((b) => createImageBitmap(b))]);
+        const S = meta.tile, cols = meta.cols, rows = meta.families.length;
+        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+        const cx2 = cv.getContext('2d', { willReadFrequently: true })!; cx2.drawImage(img, 0, 0);
+        const px = cx2.getImageData(0, 0, img.width, img.height).data;
+        const data = new Uint8Array(S * S * 4 * cols * rows);
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          const L = r * cols + c;
+          for (let y = 0; y < S; y++) data.set(px.subarray(((r * S + y) * img.width + c * S) * 4, ((r * S + y) * img.width + c * S + S) * 4), (L * S * S + y * S) * 4);
+        }
+        const t = new THREE.DataArrayTexture(data, S, S, cols * rows);
+        t.format = THREE.RGBAFormat; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4;
+        t.needsUpdate = true;
+        this.tiles = t; this.tileFams = meta.families.join('');
+        this.attribution += ' · Fassadenkacheln: KI-generiert (ChatGPT)';
+      } catch (e) { console.warn('facade tiles', e); }
+    }
+    if (this.facMode === 'foto' || this.facMode === 'farbe') {
       const fb = this.base.replace(/ffm\/$/, 'ffm2/') + 'facades/';
       const fj = await fetch(fb + 'facades.json').then((x) => (x.ok ? x.json() : null)).catch(() => null);
       if (fj?.walls) {
@@ -340,7 +364,7 @@ export class KatasterWorld2 {
       const [X0, Y0, X1, Y1] = d.bbox, [OX, OY] = this.origin;
       for (let cx = Math.floor((X0 - OX) / CHUNK); cx * CHUNK < X1 - OX; cx++) for (let cz = Math.floor(-(Y1 - OY) / CHUNK); cz * CHUNK < -(Y0 - OY); cz++) add(cx, cz);
     }
-    const wallMat = facadeMaterial(), roofMat = patchMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05, flatShading: true, side: THREE.DoubleSide }));
+    const wallMat = facadeMaterial(undefined, this.tiles), roofMat = patchMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05, flatShading: true, side: THREE.DoubleSide }));
     let done = 0;
     for (const ch of chunks.values()) {
       const W: Geo = newGeo(), R: Geo = newGeo(), WP: Geo[] = this.facMats.map(() => newGeo());
@@ -362,6 +386,7 @@ export class KatasterWorld2 {
         g.setAttribute('fuv', new THREE.Float32BufferAttribute(G.X, 2));
         g.setAttribute('color', new THREE.Uint8BufferAttribute(G.C, 3, true));
         g.setAttribute('fac', new THREE.Uint8BufferAttribute(G.F, 4, false));
+        g.setAttribute('tl', new THREE.Uint8BufferAttribute(G.T, 4, false));
         g.setIndex(G.I);
         g.computeBoundingSphere();
         const m = new THREE.Mesh(g, this.facMats[pg]);
@@ -376,6 +401,7 @@ export class KatasterWorld2 {
         wg.setAttribute('wuv', new THREE.Float32BufferAttribute(W.UV, 2));
         wg.setAttribute('color', new THREE.Uint8BufferAttribute(W.C, 3, true));
         wg.setAttribute('fac', new THREE.Uint8BufferAttribute(W.F, 4, false));
+        wg.setAttribute('tl', new THREE.Uint8BufferAttribute(W.T, 4, false));
         wg.setIndex(W.I);
         wg.computeBoundingSphere();
         const walls = new THREE.Mesh(wg, wallMat);
@@ -438,6 +464,7 @@ export class KatasterWorld2 {
   private emitBuilding(b: Bld, bi: number, W: Geo, R: Geo, cx: number, cz: number) {
     const seed = hash01(bi * 0.61803);
     const [type, floorH, col] = this.towerStyle((b.bb[0] + b.bb[2]) / 2, (b.bb[1] + b.bb[3]) / 2, b.h, this.style(b.cls, b.h, seed));
+    const tl = this.tileFor(b.cls, b.h, (b.bb[0] + b.bb[2]) / 2, (b.bb[1] + b.bb[3]) / 2, seed, type, Math.max(b.bb[2] - b.bb[0], b.bb[3] - b.bb[1]));
     const cr = Math.round(col.r * 255), cg = Math.round(col.g * 255), cb = Math.round(col.b * 255);
     const fy = Math.round(floorH * 10), sd = Math.floor(seed * 255);
     // roofs: photo (orthophoto) except on towers, where the photo is displaced by the lean of the building
@@ -461,7 +488,7 @@ export class KatasterWorld2 {
         W.P.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y1, az);
         { const [nx, nz] = outward(r, 2, ax, az, bx, bz); for (let q = 0; q < 4; q++) W.N.push(nx, 0, nz); }
         W.UV.push(u, y0, u + len, y0, u + len, y1, u, y1);
-        for (let q = 0; q < 4; q++) { W.C.push(cr, cg, cb); W.F.push(type, fy, sd, Math.min(255, Math.round(len * 4))); }
+        for (let q = 0; q < 4; q++) { W.C.push(cr, cg, cb); W.F.push(type, fy, sd, Math.min(255, Math.round(len * 4))); W.T.push(...tl); }
         W.I.push(o, o + 1, o + 2, o, o + 2, o + 3);
         u += len;
       }
@@ -473,6 +500,39 @@ export class KatasterWorld2 {
     const o = R.P.length / 3;
     for (const p of pts) pushRoofV(p.x, y1, p.y);
     for (const t of tris) R.I.push(o + t[0], o + t[2], o + t[1]);
+  }
+
+  /** facade tile per building: [upper-floor layer, ground-floor layer (255 = none), tile width dm/2… see shader, storey height dm]
+   *  First version: style from building class, height and the part of town (Altstadt half-timbered, Innenstadt 1950s
+   *  rebuild, Westend/Nordend/Sachsenhausen Gründerzeit, Bahnhofsviertel stone, towers glass/stone). */
+  private tileFor(cls: number, h: number, x: number, z: number, seed: number, towerType: number, span = 0): [number, number, number, number] {
+    const NONE: [number, number, number, number] = [255, 255, 0, 0];
+    if (!this.tiles) return NONE;
+    const F = (c: string) => this.tileFams.indexOf(c);
+    const n = -z; // north
+    const r = hash01(seed * 7.31 + 0.2), v = Math.floor(hash01(seed * 3.17 + 0.9) * 5); // style pick, colour variant 0..4
+    let fam = '', eg = false;
+    const ring = Math.hypot(x + 300, n - 250) < 650 && n > -60; // inside the old ramparts (Anlagenring)
+    const altstadt = x > -80 && x < 240 && n > -30 && n < 120;
+    const altSachs = x > 330 && x < 760 && n > -430 && n < -240;
+    const bhf = x > -1450 && x < -780 && n > -120 && n < 320;
+    if (cls === 5 && h < 14) return NONE;
+    if (cls === 4) return [F('X') * 6 + 5, 255, 90, 45];
+    if (h > 40) fam = towerType === 5 ? 'F' : 'G';
+    else if (cls === 2 && h >= 18) fam = r < 0.6 ? 'F' : 'G';
+    else if (cls === 3) { if (r < 0.5) return [F('X') * 6 + 2, 255, 90, 45]; fam = 'B'; }
+    else if (altstadt) fam = span < 26 ? 'C' : 'D'; // narrow old-town houses; big blocks there are post-war
+    else if (altSachs) fam = span < 26 ? (r < 0.5 ? 'C' : 'A') : 'D';
+    else if (bhf) fam = r < 0.5 ? 'B' : r < 0.8 ? 'A' : 'F';
+    else if (ring) fam = r < 0.75 ? 'D' : r < 0.9 ? 'A' : 'B';
+    else fam = r < 0.5 ? 'A' : r < 0.8 ? 'B' : 'D';
+    if ((fam === 'A' || fam === 'B') && span > 70) fam = cls === 2 ? 'F' : 'D'; // Gründerzeit houses are not 70 m long
+    if (F(fam) < 0) return NONE;
+    eg = (cls === 1 || cls === 2) && h >= 9 && (ring || altstadt || bhf || altSachs || r < 0.25);
+    // tile = 3 window axes × 2 storeys: width / storey height per family (metres)
+    const dims: Record<string, [number, number]> = { A: [9.0, 3.8], B: [9.0, 3.8], C: [6.6, 2.9], D: [8.4, 3.0], F: [8.4, 3.6], G: [8.1, 3.6], X: [9.0, 4.5] };
+    const [tw, sh] = dims[fam];
+    return [F(fam) * 6 + v, eg ? F(fam) * 6 + 5 : 255, Math.round(tw * 10), Math.round(sh * 10)];
   }
 
   /** named high-rise nearby? → its own facade */
@@ -495,6 +555,9 @@ export class KatasterWorld2 {
   private emitLod2(lb: LB, li: number, W: Geo, R: Geo, cx: number, cz: number, WP: Geo[] = []) {
     const seed = hash01(li * 0.61803 + 0.3);
     const [type, floorH, col] = this.towerStyle(lb.cx, lb.cz, lb.h, this.style(lb.cls, lb.h, seed));
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (const r of lb.roofs) for (let k = 0; k < r.length; k += 3) { a0 = Math.min(a0, r[k]); a1 = Math.max(a1, r[k]); b0 = Math.min(b0, r[k + 2]); b1 = Math.max(b1, r[k + 2]); }
+    const tl = this.tileFor(lb.cls, lb.h, lb.cx, lb.cz, seed, type, Math.max(a1 - a0, b1 - b0));
     const cr = Math.round(col.r * 255), cg = Math.round(col.g * 255), cb = Math.round(col.b * 255);
     const fy = Math.round(floorH * 10), sd = Math.floor(seed * 255);
     // edges shared by two roof faces at the same height (ridges, hips, joins) get no wall
@@ -552,7 +615,7 @@ export class KatasterWorld2 {
           this.facStats.photoWalls++;
         }
         const wl = Math.min(255, Math.round(len * 4));
-        for (let v = 0; v < 4; v++) { G.C.push(wr, wg, wb); G.F.push(type, fy, sd, wl); }
+        for (let v = 0; v < 4; v++) { G.C.push(wr, wg, wb); G.F.push(type, fy, sd, wl); G.T.push(...tl); }
         G.I.push(o, o + 1, o + 2, o, o + 2, o + 3);
         u += len;
       }
@@ -766,8 +829,8 @@ function closestOnRing(x: number, z: number, r: Float32Array): [number, number, 
   return [bx, bz, bd];
 }
 function signedArea(r: Float32Array) { let s = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) s += (r[j] + r[i]) * (r[j + 1] - r[i + 1]); return s / 2; }
-interface Geo { P: number[]; N: number[]; UV: number[]; C: number[]; F: number[]; I: number[]; X: number[] }
-const newGeo = (): Geo => ({ P: [], N: [], UV: [], C: [], F: [], I: [], X: [] });
+interface Geo { P: number[]; N: number[]; UV: number[]; C: number[]; F: number[]; I: number[]; X: number[]; T: number[] }
+const newGeo = (): Geo => ({ P: [], N: [], UV: [], C: [], F: [], I: [], X: [], T: [] });
 /** outward horizontal normal of edge a→b of a ring (x/z pairs, stride st) */
 function outward(r: Float32Array, st: number, ax: number, az: number, bx: number, bz: number): [number, number] {
   const L = Math.hypot(bx - ax, bz - az) || 1;
@@ -828,18 +891,22 @@ function toV2(r: Float32Array) { const o: THREE.Vector2[] = []; for (let k = 0; 
 function hash01(v: number) { const s = Math.sin(v * 12.9898) * 43758.5453; return s - Math.floor(s); }
 
 /** facade shader: storeys and window patterns from world-space wall coordinates */
-function facadeMaterial(photo?: { map: THREE.Texture; mask: THREE.Texture }) {
+function facadeMaterial(photo?: { map: THREE.Texture; mask: THREE.Texture }, tiles?: THREE.DataArrayTexture | null) {
   const m = patchMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05, flatShading: true, side: THREE.DoubleSide }));
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     prev.call(m, sh, r);
     sh.uniforms.uKatNight = katUniforms.uKatNight;
+    if (tiles) {
+      sh.uniforms.uTiles = { value: tiles };
+      sh.vertexShader = 'attribute vec4 tl; varying vec4 vTl;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTl = tl;');
+    }
     if (photo) {
       sh.uniforms.uFac = { value: photo.map }; sh.uniforms.uFacMask = { value: photo.mask };
       sh.vertexShader = 'attribute vec2 fuv; varying vec2 vFuv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFuv = fuv;');
     }
     sh.vertexShader = 'attribute vec2 wuv; attribute vec4 fac; varying vec2 vWuv; varying vec4 vFac;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWuv = wuv; vFac = fac;');
-    sh.fragmentShader = (photo ? '#define KAT_PHOTO\nuniform sampler2D uFac; uniform sampler2D uFacMask; varying vec2 vFuv;\n' : '') + 'uniform float uKatNight; varying vec2 vWuv; varying vec4 vFac; float kh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\nfloat katGlass = 0.0; float katLit = 0.0;\n' +
+    sh.fragmentShader = (tiles ? '#define KAT_TILES\nuniform highp sampler2DArray uTiles; varying vec4 vTl;\n' : '') + (photo ? '#define KAT_PHOTO\nuniform sampler2D uFac; uniform sampler2D uFacMask; varying vec2 vFuv;\n' : '') + 'uniform float uKatNight; varying vec2 vWuv; varying vec4 vFac; float kh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\nfloat katGlass = 0.0; float katLit = 0.0;\n' +
       sh.fragmentShader
         .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
   {
@@ -925,6 +992,22 @@ function facadeMaterial(photo?: { map: THREE.Texture; mask: THREE.Texture }) {
     diffuseColor.rgb = mix(mix(col, rowC, aaX), avg, aaY);
     katGlass = mix(mix(glassF, rowWin * rowFrac, aaX), avgGlass, aaY);
     katLit = mix(litF, avgGlass * 0.4, max(aaX, aaY));
+#ifdef KAT_TILES
+    if (vTl.x < 254.5) {
+      // AI facade tile: 3 axes × 2 storeys, repeated along the wall; ground floor from its own tile (shops, doors)
+      float tw = vTl.z / 10.0, shh = vTl.w / 10.0;
+      float gH = vTl.y < 254.5 ? max(3.6, shh * 1.15) : 0.0;
+      bool gf = vWuv.y < gH;
+      vec2 st = gf ? vec2(vWuv.x / tw, vWuv.y / gH) : vec2(vWuv.x / tw, (vWuv.y - gH) / (2.0 * shh));
+      vec3 tc = texture(uTiles, vec3(st.x, -st.y, gf ? vTl.y : vTl.x)).rgb;
+      float lum = dot(tc, vec3(0.299, 0.587, 0.114));
+      float win = smoothstep(0.09, 0.03, lum);
+      vec2 cell = vec2(floor(st.x * 3.0), floor(st.y * 2.0) + (gf ? 50.0 : 0.0));
+      diffuseColor.rgb = tc;
+      katGlass = win * 0.8;
+      katLit = win * step(0.58, kh(cell + seed * 5.0));
+    }
+#endif
     diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0, 2.2, vWuv.y));
 #ifdef KAT_PHOTO
     // the rectified street photo where it shows the wall, the drawn facade in the gaps
@@ -938,7 +1021,7 @@ function facadeMaterial(photo?: { map: THREE.Texture; mask: THREE.Texture }) {
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(metalnessFactor, 0.55, katGlass);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.78, 0.48) * katLit * uKatNight * 1.6;');
   };
-  m.customProgramCacheKey = () => (photo ? 'k2-facade-photo-1' : 'k2-facade-3');
+  m.customProgramCacheKey = () => (photo ? 'k2-facade-photo-1' : tiles ? 'k2-facade-tiles-1' : 'k2-facade-3');
   return m;
 }
 
