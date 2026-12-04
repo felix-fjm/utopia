@@ -97,7 +97,7 @@ export class KatasterWorld2 {
   /** facade photos (Mapillary, rectified onto LoD2 walls): wall key → [page, u0, v0, u1, v1, valid, r, g, b, H] */
   private fac: Record<string, number[]> = {};
   private facMats: THREE.Material[] = [];
-  private facMode = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('fassade')) || 'foto';
+  private facMode = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('fassade')) || 'aus';
   facStats = { walls: 0, photoWalls: 0 };
   private anchors: { x: number; z: number; type: number; col: THREE.Color; fh: number; name: string }[] = [];
   private photo = false;
