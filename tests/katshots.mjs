@@ -4,7 +4,7 @@ const BASE = process.argv[2] || 'http://localhost:4173/';
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 });
 const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-await page.goto(`${BASE}?city=frankfurt&source=kataster&quality=performance&fixedres&preset=day`);
+await page.goto(`${BASE}?city=frankfurt&source=${process.env.SRC || "kataster"}&quality=performance&fixedres&preset=day${process.env.EXTRA || ""}`);
 await page.waitForFunction(() => document.getElementById('loading')?.classList.contains('done'), null, { timeout: 300000 });
 const E = (fn, a) => page.evaluate(fn, a);
 const frames = (n) => E((n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
@@ -22,7 +22,7 @@ for (const [n, ex, ey, ez, tx, ty, tz] of views) {
   await frames(8);
   await new Promise((r) => setTimeout(r, 2500));
   await frames(8);
-  await page.screenshot({ path: `/tmp/ks-${n}.png` });
+  await page.screenshot({ path: `/tmp/ks-${process.env.TAG || ""}${n}.png` });
 }
 console.log('errors', errors.length, errors.slice(0, 3));
 await browser.close();

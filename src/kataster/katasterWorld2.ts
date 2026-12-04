@@ -94,6 +94,11 @@ export class KatasterWorld2 {
   progress = 0;
   private lbs: LB[] = [];
   private extra: number[] = [];
+  /** facade photos (Mapillary, rectified onto LoD2 walls): wall key → [page, u0, v0, u1, v1, valid, r, g, b, H] */
+  private fac: Record<string, number[]> = {};
+  private facMats: THREE.Material[] = [];
+  private facMode = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('fassade')) || 'foto';
+  facStats = { walls: 0, photoWalls: 0 };
   private anchors: { x: number; z: number; type: number; col: THREE.Color; fh: number; name: string }[] = [];
   private photo = false;
   private base = '';
@@ -124,6 +129,24 @@ export class KatasterWorld2 {
       ]);
       if (buf) this.parseLod2(await gunzip(buf), d);
       if (ov) { ov.colorSpace = THREE.SRGBColorSpace; ov.anisotropy = 8; this.overview = ov; this.photo = true; }
+    }
+    // Frankfurt 2: facade photos for the pilot area (own data folder, version 1 never reads it)
+    if (this.facMode !== 'aus') {
+      const fb = this.base.replace(/ffm\/$/, 'ffm2/') + 'facades/';
+      const fj = await fetch(fb + 'facades.json').then((x) => (x.ok ? x.json() : null)).catch(() => null);
+      if (fj?.walls) {
+        this.fac = fj.walls;
+        if (this.facMode === 'foto') {
+          const n = 1 + Math.max(...Object.values(this.fac).map((w) => w[0]));
+          const tl = new THREE.TextureLoader();
+          for (let i = 0; i < n; i++) {
+            const [map, mask] = await Promise.all([tl.loadAsync(`${fb}fac-${i}.jpg`), tl.loadAsync(`${fb}fac-${i}-m.png`)]);
+            map.flipY = mask.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+            this.facMats.push(facadeMaterial({ map, mask }));
+          }
+        }
+        this.attribution += ` · Fassadenfotos: Mapillary-Mitwirkende (CC BY-SA 4.0)${fj.credits?.length ? ': ' + fj.credits.join(', ') : ''}`;
+      }
     }
     // named high-rises → facade styles (anchored at their ALKIS footprint)
     for (const b of d.b) {
@@ -320,7 +343,7 @@ export class KatasterWorld2 {
     const wallMat = facadeMaterial(), roofMat = patchMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05, flatShading: true, side: THREE.DoubleSide }));
     let done = 0;
     for (const ch of chunks.values()) {
-      const W: Geo = newGeo(), R: Geo = newGeo();
+      const W: Geo = newGeo(), R: Geo = newGeo(), WP: Geo[] = this.facMats.map(() => newGeo());
       if (this.photo) {
         // ground quad (slightly below roofs of 0-height objects), photo-mapped
         const x0 = ch.cx * CHUNK, z0 = ch.cz * CHUNK;
@@ -329,7 +352,23 @@ export class KatasterWorld2 {
         R.I.push(o, o + 2, o + 1, o, o + 3, o + 2);
       }
       for (const bi of ch.ids) this.emitBuilding(this.blds[bi], bi, W, R, ch.cx, ch.cz);
-      for (const li of ch.lbs) this.emitLod2(this.lbs[li], li, W, R, ch.cx, ch.cz);
+      for (const li of ch.lbs) this.emitLod2(this.lbs[li], li, W, R, ch.cx, ch.cz, WP);
+      WP.forEach((G, pg) => {
+        if (!G.I.length) return;
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(G.P, 3));
+        g.setAttribute('normal', new THREE.Float32BufferAttribute(G.N, 3));
+        g.setAttribute('wuv', new THREE.Float32BufferAttribute(G.UV, 2));
+        g.setAttribute('fuv', new THREE.Float32BufferAttribute(G.X, 2));
+        g.setAttribute('color', new THREE.Uint8BufferAttribute(G.C, 3, true));
+        g.setAttribute('fac', new THREE.Uint8BufferAttribute(G.F, 4, false));
+        g.setIndex(G.I);
+        g.computeBoundingSphere();
+        const m = new THREE.Mesh(g, this.facMats[pg]);
+        m.castShadow = m.receiveShadow = true;
+        m.name = 'photo-facades';
+        this.group.add(m);
+      });
       if (W.I.length) {
         const wg = new THREE.BufferGeometry();
         wg.setAttribute('position', new THREE.Float32BufferAttribute(W.P, 3));
@@ -453,7 +492,7 @@ export class KatasterWorld2 {
   }
 
   /** LoD2 building: roofs as measured, walls extruded from every outer roof edge down to the ground */
-  private emitLod2(lb: LB, li: number, W: Geo, R: Geo, cx: number, cz: number) {
+  private emitLod2(lb: LB, li: number, W: Geo, R: Geo, cx: number, cz: number, WP: Geo[] = []) {
     const seed = hash01(li * 0.61803 + 0.3);
     const [type, floorH, col] = this.towerStyle(lb.cx, lb.cz, lb.h, this.style(lb.cls, lb.h, seed));
     const cr = Math.round(col.r * 255), cg = Math.round(col.g * 255), cb = Math.round(col.b * 255);
@@ -495,13 +534,26 @@ export class KatasterWorld2 {
         if (sh.length > 1 && sh.some((v) => v !== ym && Math.abs(v - ym) < 0.6) ) continue; // inner edge
         if (sh.length > 1 && sh.filter((v) => Math.abs(v - ym) < 0.01).length > 1) continue; // duplicate face
         if (sh.length > 1 && sh.some((v) => v > ym + 0.6)) continue; // a higher face continues above: its wall covers this one
-        const o = W.P.length / 3;
-        W.P.push(ax, 0, az, bx, 0, bz, bx, by, bz, ax, ay, az);
-        { const [nx, nz] = outward(r, 3, ax, az, bx, bz); for (let v = 0; v < 4; v++) W.N.push(nx, 0, nz); }
-        W.UV.push(u, 0, u + len, 0, u + len, by, u, ay);
+        // a photo of this wall? (key = edge in decimetres, east / north, in ring order)
+        const fw = this.fac[`${Math.round(ax * 10)},${Math.round(-az * 10)},${Math.round(bx * 10)},${Math.round(-bz * 10)}`];
+        this.facStats.walls++;
+        const G = fw && this.facMode === 'foto' ? WP[fw[0]] : W;
+        let wr = cr, wg = cg, wb = cb;
+        if (fw && this.facMode === 'farbe') { wr = fw[6]; wg = fw[7]; wb = fw[8]; }
+        const o = G.P.length / 3;
+        G.P.push(ax, 0, az, bx, 0, bz, bx, by, bz, ax, ay, az);
+        { const [nx, nz] = outward(r, 3, ax, az, bx, bz); for (let v = 0; v < 4; v++) G.N.push(nx, 0, nz); }
+        G.UV.push(u, 0, u + len, 0, u + len, by, u, ay);
+        if (G !== W) {
+          // atlas rectangle: u along the wall (a → b), v from the top (y = H) to the ground
+          const [, u0, v0, u1, v1, , , , , H] = fw;
+          const vy = (y: number) => v1 - (Math.min(y, H) / H) * (v1 - v0);
+          G.X.push(u0, vy(0), u1, vy(0), u1, vy(by), u0, vy(ay));
+          this.facStats.photoWalls++;
+        }
         const wl = Math.min(255, Math.round(len * 4));
-        for (let v = 0; v < 4; v++) { W.C.push(cr, cg, cb); W.F.push(type, fy, sd, wl); }
-        W.I.push(o, o + 1, o + 2, o, o + 2, o + 3);
+        for (let v = 0; v < 4; v++) { G.C.push(wr, wg, wb); G.F.push(type, fy, sd, wl); }
+        G.I.push(o, o + 1, o + 2, o, o + 2, o + 3);
         u += len;
       }
     }
@@ -776,14 +828,18 @@ function toV2(r: Float32Array) { const o: THREE.Vector2[] = []; for (let k = 0; 
 function hash01(v: number) { const s = Math.sin(v * 12.9898) * 43758.5453; return s - Math.floor(s); }
 
 /** facade shader: storeys and window patterns from world-space wall coordinates */
-function facadeMaterial() {
+function facadeMaterial(photo?: { map: THREE.Texture; mask: THREE.Texture }) {
   const m = patchMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05, flatShading: true, side: THREE.DoubleSide }));
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     prev.call(m, sh, r);
     sh.uniforms.uKatNight = katUniforms.uKatNight;
+    if (photo) {
+      sh.uniforms.uFac = { value: photo.map }; sh.uniforms.uFacMask = { value: photo.mask };
+      sh.vertexShader = 'attribute vec2 fuv; varying vec2 vFuv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFuv = fuv;');
+    }
     sh.vertexShader = 'attribute vec2 wuv; attribute vec4 fac; varying vec2 vWuv; varying vec4 vFac;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWuv = wuv; vFac = fac;');
-    sh.fragmentShader = 'uniform float uKatNight; varying vec2 vWuv; varying vec4 vFac; float kh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\nfloat katGlass = 0.0; float katLit = 0.0;\n' +
+    sh.fragmentShader = (photo ? '#define KAT_PHOTO\nuniform sampler2D uFac; uniform sampler2D uFacMask; varying vec2 vFuv;\n' : '') + 'uniform float uKatNight; varying vec2 vWuv; varying vec4 vFac; float kh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\nfloat katGlass = 0.0; float katLit = 0.0;\n' +
       sh.fragmentShader
         .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
   {
@@ -870,12 +926,19 @@ function facadeMaterial() {
     katGlass = mix(mix(glassF, rowWin * rowFrac, aaX), avgGlass, aaY);
     katLit = mix(litF, avgGlass * 0.4, max(aaX, aaY));
     diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0, 2.2, vWuv.y));
+#ifdef KAT_PHOTO
+    // the rectified street photo where it shows the wall, the drawn facade in the gaps
+    vec3 ph = texture2D(uFac, vFuv).rgb;
+    float mk = smoothstep(0.25, 0.85, texture2D(uFacMask, vFuv).r);
+    diffuseColor.rgb = mix(diffuseColor.rgb, ph, mk);
+    katGlass *= 1.0 - mk; katLit *= 1.0 - mk;
+#endif
   }`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.12, katGlass);')
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(metalnessFactor, 0.55, katGlass);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.78, 0.48) * katLit * uKatNight * 1.6;');
   };
-  m.customProgramCacheKey = () => 'k2-facade-3';
+  m.customProgramCacheKey = () => (photo ? 'k2-facade-photo-1' : 'k2-facade-3');
   return m;
 }
 
