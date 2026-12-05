@@ -27,7 +27,7 @@ interface Data {
 interface LB { ai: number; roofs: Float32Array[]; cls: number; name: string | null; h: number; cx: number; cz: number }
 interface ChunkTex { cx: number; cz: number; mat: THREE.MeshStandardMaterial; ov: THREE.Texture; tex: THREE.Texture | null; loading: boolean }
 /** collision prism: footprint ring(s) from min to h; sloped LoD2 roofs carry their plane y = a·x + b·z + c */
-interface Bld { h: number; min: number; cls: number; rings: Float32Array[]; bb: [number, number, number, number]; name: string | null; plane?: [number, number, number] }
+interface Bld { ai?: number; h: number; min: number; cls: number; rings: Float32Array[]; bb: [number, number, number, number]; name: string | null; plane?: [number, number, number] }
 
 const CELL = 25;
 const CHUNK = 400, MARGIN = 40, SPAN = CHUNK + 2 * MARGIN;
@@ -100,6 +100,9 @@ export class KatasterWorld2 {
   private facMode = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('fassade')) || 'kachel';
   private tiles: THREE.DataArrayTexture | null = null;
   private tileFams = '';
+  /** per ALKIS building: facade family + measured facade colour (from tools/ffm/era.mjs) */
+  private facData = new Map<number, { fam: string; conf: number; photo: boolean; rgb: [number, number, number] | null }>();
+  private tileCol: [number, number, number][] = []; // mean colour per tile layer
   facStats = { walls: 0, photoWalls: 0 };
   private anchors: { x: number; z: number; type: number; col: THREE.Color; fh: number; name: string }[] = [];
   private photo = false;
@@ -152,6 +155,11 @@ export class KatasterWorld2 {
         t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4;
         t.needsUpdate = true;
         this.tiles = t; this.tileFams = meta.families.join('');
+        // mean colour of each tile (centre area) to pick the variant closest to the photographed facade
+        for (let L = 0; L < cols * rows; L++) { let r = 0, g = 0, b = 0, n = 0; for (let y = 64; y < S - 64; y += 16) for (let x = 64; x < S - 64; x += 16) { const k = (L * S * S + y * S + x) * 4; r += data[k]; g += data[k + 1]; b += data[k + 2]; n++; } this.tileCol.push([r / n, g / n, b / n]); }
+        const fj = await fetch(this.base.replace(/ffm\/$/, 'ffm2/') + 'facade.json').then((x) => (x.ok ? x.json() : null)).catch(() => null);
+        for (const [ai, fam, conf, ph, r, g, b] of fj?.b ?? []) this.facData.set(ai, { fam, conf, photo: ph === 1, rgb: r >= 0 ? [r, g, b] : null });
+        if (fj) this.attribution += ' · Baustil je Gebäude: Zensus 2022 (Destatis, dl-de/by-2-0), Mapillary (CC BY-SA 4.0)';
         this.attribution += ' · Fassadenkacheln: KI-generiert (ChatGPT)';
       } catch (e) { console.warn('facade tiles', e); }
     }
@@ -200,10 +208,10 @@ export class KatasterWorld2 {
         this.addBld({ h: h / 10, min: mn / 10, cls, rings: [r], bb: [0, 0, 0, 0], name: null });
       }
     } else {
-      for (const b of d.b) {
+      for (const [ai, b] of d.b.entries()) {
         const rings = b[5].map((pg) => dec(pg[0]));
         if (!rings.length || rings[0].length < 6) continue;
-        this.addBld({ h: b[0] / 10, min: b[4] / 10, cls: b[1], rings, bb: [0, 0, 0, 0], name: b[3] >= 0 ? d.names[b[3]] : null });
+        this.addBld({ ai, h: b[0] / 10, min: b[4] / 10, cls: b[1], rings, bb: [0, 0, 0, 0], name: b[3] >= 0 ? d.names[b[3]] : null });
         if (++i % 8000 === 0) { onProgress?.(0.1 + 0.1 * (i / d.b.length), 'Gebäude einlesen'); await tick(); }
       }
     }
@@ -464,7 +472,7 @@ export class KatasterWorld2 {
   private emitBuilding(b: Bld, bi: number, W: Geo, R: Geo, cx: number, cz: number) {
     const seed = hash01(bi * 0.61803);
     const [type, floorH, col] = this.towerStyle((b.bb[0] + b.bb[2]) / 2, (b.bb[1] + b.bb[3]) / 2, b.h, this.style(b.cls, b.h, seed));
-    const tl = this.tileFor(b.cls, b.h, (b.bb[0] + b.bb[2]) / 2, (b.bb[1] + b.bb[3]) / 2, seed, type, Math.max(b.bb[2] - b.bb[0], b.bb[3] - b.bb[1]));
+    const tl = this.tileFor(b.cls, b.h, (b.bb[0] + b.bb[2]) / 2, (b.bb[1] + b.bb[3]) / 2, seed, type, Math.max(b.bb[2] - b.bb[0], b.bb[3] - b.bb[1]), b.ai ?? -1);
     const cr = Math.round(col.r * 255), cg = Math.round(col.g * 255), cb = Math.round(col.b * 255);
     const fy = Math.round(floorH * 10), sd = Math.floor(seed * 255);
     // roofs: photo (orthophoto) except on towers, where the photo is displaced by the lean of the building
@@ -502,37 +510,64 @@ export class KatasterWorld2 {
     for (const t of tris) R.I.push(o + t[0], o + t[2], o + t[1]);
   }
 
-  /** facade tile per building: [upper-floor layer, ground-floor layer (255 = none), tile width dm/2… see shader, storey height dm]
-   *  First version: style from building class, height and the part of town (Altstadt half-timbered, Innenstadt 1950s
-   *  rebuild, Westend/Nordend/Sachsenhausen Gründerzeit, Bahnhofsviertel stone, towers glass/stone). */
-  private tileFor(cls: number, h: number, x: number, z: number, seed: number, towerType: number, span = 0): [number, number, number, number] {
+  /** facade tile per building: [upper-floor layer, ground-floor layer (255 = none), tile width dm, storey height dm]
+   *  The family comes from tools/ffm/era.mjs per ALKIS building (Zensus 2022 construction decades in the 100 m cell,
+   *  the building's own street photo classified by CLIP, LoD2 roof shape, height and use). Only buildings that file
+   *  does not know fall back to the old part-of-town guess. Families still missing from the atlas use the nearest tile. */
+  private tileFor(cls: number, h: number, x: number, z: number, seed: number, towerType: number, span = 0, ai = -1): [number, number, number, number] {
     const NONE: [number, number, number, number] = [255, 255, 0, 0];
     if (!this.tiles) return NONE;
-    const F = (c: string) => this.tileFams.indexOf(c);
+    const has = (c: string) => this.tileFams.includes(c);
     const n = -z; // north
-    const r = hash01(seed * 7.31 + 0.2), v = Math.floor(hash01(seed * 3.17 + 0.9) * 5); // style pick, colour variant 0..4
-    let fam = '', eg = false;
+    const r = hash01(seed * 7.31 + 0.2);
     const ring = Math.hypot(x + 300, n - 250) < 650 && n > -60; // inside the old ramparts (Anlagenring)
     const altstadt = x > -80 && x < 240 && n > -30 && n < 120;
     const altSachs = x > 330 && x < 760 && n > -430 && n < -240;
     const bhf = x > -1450 && x < -780 && n > -120 && n < 320;
     if (cls === 5 && h < 14) return NONE;
-    if (cls === 4) return [F('X') * 6 + 5, 255, 90, 45];
-    if (h > 40) fam = towerType === 5 ? 'F' : 'G';
+    if (cls === 4) return [this.tileFams.indexOf('X') * 6 + 5, 255, 90, 45]; // churches: gothic sandstone
+    const fd = this.facData.get(ai);
+    let fam: string;
+    if (fd) fam = fd.fam;
+    else if (h > 40) fam = towerType === 5 ? 'F' : 'G';
     else if (cls === 2 && h >= 18) fam = r < 0.6 ? 'F' : 'G';
-    else if (cls === 3) { if (r < 0.5) return [F('X') * 6 + 2, 255, 90, 45]; fam = 'B'; }
-    else if (altstadt) fam = span < 26 ? 'C' : 'D'; // narrow old-town houses; big blocks there are post-war
+    else if (cls === 3) fam = r < 0.5 ? 'X' : 'B';
+    else if (altstadt) fam = span < 26 ? 'C' : 'D';
     else if (altSachs) fam = span < 26 ? (r < 0.5 ? 'C' : 'A') : 'D';
     else if (bhf) fam = r < 0.5 ? 'B' : r < 0.8 ? 'A' : 'F';
     else if (ring) fam = r < 0.75 ? 'D' : r < 0.9 ? 'A' : 'B';
     else fam = r < 0.5 ? 'A' : r < 0.8 ? 'B' : 'D';
-    if ((fam === 'A' || fam === 'B') && span > 70) fam = cls === 2 ? 'F' : 'D'; // Gründerzeit houses are not 70 m long
-    if (F(fam) < 0) return NONE;
-    eg = (cls === 1 || cls === 2) && h >= 9 && (ring || altstadt || bhf || altSachs || r < 0.25);
+    if (h > 40 && !'FGE'.includes(fam)) fam = towerType === 5 ? 'F' : 'G'; // no Gründerzeit high-rises
+    if ((fam === 'A' || fam === 'B' || fam === 'C') && span > 70) fam = has('E') ? 'E' : 'D'; // no 70 m long old houses
+    // shop / lobby ground floor on streets with shops
+    const eg = (cls === 1 || cls === 2) && h >= 9 && fam !== 'H' && (ring || altstadt || bhf || altSachs || cls === 2 || r < 0.25);
     // tile = 3 window axes × 2 storeys: width / storey height per family (metres)
-    const dims: Record<string, [number, number]> = { A: [9.0, 3.8], B: [9.0, 3.8], C: [6.6, 2.9], D: [8.4, 3.0], F: [8.4, 3.6], G: [8.1, 3.6], X: [9.0, 4.5] };
-    const [tw, sh] = dims[fam];
-    return [F(fam) * 6 + v, eg ? F(fam) * 6 + 5 : 255, Math.round(tw * 10), Math.round(sh * 10)];
+    const dims: Record<string, [number, number]> = { A: [9.0, 3.8], B: [9.0, 3.8], C: [6.6, 2.9], D: [8.4, 3.0], E: [8.1, 3.1], F: [8.4, 3.6], G: [8.1, 3.6], H: [9.0, 3.0], K: [8.4, 3.4], X: [9.0, 4.5] };
+    const [tw, sh] = dims[fam] ?? dims.D;
+    return this.tilePick(fam, eg ? 5 : -1, seed, fd?.rgb ?? null, Math.round(tw * 10), Math.round(sh * 10));
+  }
+
+  /** layer of a family's facade tile: colour variant closest to the photographed colour, else by seed.
+   *  Families not (yet) in the atlas use the most similar existing tiles. */
+  private tilePick(fam: string, ground: number, seed: number, rgb: [number, number, number] | null, tw: number, sh: number): [number, number, number, number] {
+    const F = (c: string) => this.tileFams.indexOf(c);
+    const SUB: Record<string, [string, number][]> = {
+      E: [['F', 1], ['F', 4], ['F', 0]],      // 60s/70s grid → grey / dark stone-grid offices
+      H: [['F', 3], ['F', 0], ['D', 3]],      // modern residential → light, calm punched facade
+      K: [['X', 4], ['A', 0]],                // brick → red brick / red sandstone historicism
+    };
+    let opts: [string, number][] = F(fam) >= 0 ? [0, 1, 2, 3, 4].map((v) => [fam, v] as [string, number]) : SUB[fam] ?? [['D', 0], ['D', 1], ['D', 2]];
+    if (fam === 'X') opts = [[fam, 0], [fam, 1], [fam, 2], [fam, 3], [fam, 4]];
+    opts = opts.filter(([f]) => F(f) >= 0);
+    if (!opts.length) return [255, 255, 0, 0];
+    let pick = opts[Math.floor(Math.max(0, seed) * 997) % opts.length];
+    if (rgb && this.tileCol.length) {
+      let best = Infinity;
+      for (const o of opts) { const c = this.tileCol[F(o[0]) * 6 + o[1]]; const d = (c[0] - rgb[0]) ** 2 * 0.3 + (c[1] - rgb[1]) ** 2 * 0.59 + (c[2] - rgb[2]) ** 2 * 0.11; if (d < best) { best = d; pick = o; } }
+    }
+    const L = F(pick[0]) * 6 + pick[1];
+    const G = ground >= 0 ? F(pick[0]) * 6 + 5 : 255;
+    return [L, G, tw, sh];
   }
 
   /** named high-rise nearby? → its own facade */
@@ -557,7 +592,8 @@ export class KatasterWorld2 {
     const [type, floorH, col] = this.towerStyle(lb.cx, lb.cz, lb.h, this.style(lb.cls, lb.h, seed));
     let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
     for (const r of lb.roofs) for (let k = 0; k < r.length; k += 3) { a0 = Math.min(a0, r[k]); a1 = Math.max(a1, r[k]); b0 = Math.min(b0, r[k + 2]); b1 = Math.max(b1, r[k + 2]); }
-    const tl = this.tileFor(lb.cls, lb.h, lb.cx, lb.cz, seed, type, Math.max(a1 - a0, b1 - b0));
+    // all LoD2 parts of one ALKIS building share its facade (same seed → same variant)
+    const tl = this.tileFor(lb.cls, lb.h, lb.cx, lb.cz, lb.ai >= 0 ? hash01(lb.ai * 0.61803) : seed, type, Math.max(a1 - a0, b1 - b0), lb.ai);
     const cr = Math.round(col.r * 255), cg = Math.round(col.g * 255), cb = Math.round(col.b * 255);
     const fy = Math.round(floorH * 10), sd = Math.floor(seed * 255);
     // edges shared by two roof faces at the same height (ridges, hips, joins) get no wall
