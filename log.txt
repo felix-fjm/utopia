@@ -1,0 +1,16 @@
+buildings in the area: 17031
+zensus files: /tmp/zbj/Gebaeude_nach_Baujahr/Zensus2022_Baujahr_JZ_100m-Gitter.csv
+zensus header: GITTER_ID_100M | x_mp_100m | y_mp_100m | Insgesamt_Gebaeude | Vor1919 | a1919bis1949 | a1950bis1959 | a1960bis1969 | a1970bis1979 | a1980bis1989 | a1990bis1999 | a2000bis2009 | a2010bis2015 | a2016undspaeter
+zensus columns → era: Vor1919→pre1919, a1919bis1949→1919-48, a1950bis1959→1949-59, a1960bis1969→1960-79, a1970bis1979→1960-79, a1980bis1989→1980-99, a1990bis1999→1980-99, a2000bis2009→2000+, a2010bis2015→2000+, a2016undspaeter→2000+
+zensus cells in the area: 690
+http 500
+mapillary images with pose: 191576
+buildings with a usable photo crop: 1365/17031; crops: 2477
+model ready: Xenova/clip-vit-base-patch16
+model ready: Xenova/clip-vit-large-patch14
+photos 500/2375, 11.5 min
+photos 1000/2375, 23.2 min
+photos 1500/2375, 34.7 min
+photos 2000/2375, 46.3 min
+crops embedded: 2477, failed downloads/crops: 0
+done
