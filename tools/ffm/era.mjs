@@ -157,12 +157,12 @@ for (const b of blds) {
     if (L < 4) continue;
     let nx = (by - ay) / L, ny = -(bx - ax) / L;
     if (inR((ax + bx) / 2 + nx * 0.3, (ay + by) / 2 + ny * 0.3, b.r)) { nx = -nx; ny = -ny; }
-    const mx = (ax + bx) / 2, my = (ay + by) / 2, top = Math.min(b.h, 22);
+    const mx = (ax + bx) / 2, my = (ay + by) / 2, top = Math.min(b.h, 18), bot = b.h > 9 ? 3.5 : 0.8; // skip the shop floor
     for (let gx = -2; gx <= 2; gx++) for (let gy = -2; gy <= 2; gy++) for (const im of ig.get((Math.floor(mx / IC) + gx) * 100003 + Math.floor(my / IC) + gy) ?? []) {
       const dx = im.x - mx, dy = im.y - my, d = Math.hypot(dx, dy);
       if (d < 6 || d > 45) continue;
       const front = (dx * nx + dy * ny) / d; if (front < 0.5) continue;
-      const pts = [[ax, ay, 1], [bx, by, 1], [bx, by, top], [ax, ay, top]].map(([x, y, z]) => project(im, x + nx * 0.2, y + ny * 0.2, z));
+      const pts = [[ax, ay, bot], [bx, by, bot], [bx, by, top], [ax, ay, top]].map(([x, y, z]) => project(im, x + nx * 0.2, y + ny * 0.2, z));
       if (pts.some((p) => !p)) continue;
       let u0 = Math.min(...pts.map((p) => p[0])), u1 = Math.max(...pts.map((p) => p[0])), v0 = Math.min(...pts.map((p) => p[1])), v1 = Math.max(...pts.map((p) => p[1]));
       if (u1 - u0 > 0.6) continue; // wraps around a panorama / degenerate
@@ -185,34 +185,23 @@ for (const b of blds) {
 const withPhoto = new Set(jobs.map((j) => j.b.i)).size;
 log(`buildings with a usable photo crop: ${withPhoto}/${blds.length}; crops: ${jobs.length}`);
 
-// ---------------------------------------------------------------- 3. download + crop + CLIP
-const LABELS = [
-  ['A', 'an ornate nineteenth century apartment building facade with plaster and stucco decorations around the windows'],
-  ['B', 'a nineteenth century building with a carved red or yellow sandstone facade'],
-  ['C', 'a half-timbered medieval house or an old town house covered with slate shingles'],
-  ['D', 'a plain 1950s post-war apartment building with a simple flat plaster facade and small regular windows'],
-  ['E', 'a 1960s or 1970s concrete grid building with long horizontal ribbon windows'],
-  ['F', 'a modern office building with a smooth stone panel facade and a regular grid of windows'],
-  ['G', 'a modern office tower with a glass curtain wall facade'],
-  ['H', 'a modern apartment building with white walls, large windows and glass balconies'],
-  ['K', 'a building with a brick facade'],
-  ['X', 'a church or a monumental historic public building'],
-  ['-', 'a street with parked cars'], ['-', 'trees and bushes'], ['-', 'a construction site with scaffolding'], ['-', 'a shop window with advertising'],
-];
-const FAMS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'K', 'X'];
-const MID = 'Xenova/clip-vit-base-patch16';
-const tok = await AutoTokenizer.from_pretrained(MID), proc = await AutoProcessor.from_pretrained(MID);
-const tm = await CLIPTextModelWithProjection.from_pretrained(MID), vm = await CLIPVisionModelWithProjection.from_pretrained(MID);
-const norm = (v) => { const n = Math.hypot(...v); return v.map((x) => x / n); };
-const TE = []; // text embeddings, computed once
-{ const { text_embeds } = await tm(tok(LABELS.map((l) => 'a photo of ' + l[1]), { padding: true, truncation: true })); const d = text_embeds.dims[1]; for (let k = 0; k < LABELS.length; k++) TE.push(norm(Array.from(text_embeds.data.slice(k * d, (k + 1) * d)))); }
-async function clf(img) {
-  const { image_embeds } = await vm(await proc(img)); const e = norm(Array.from(image_embeds.data));
-  const lg = TE.map((t) => 100 * t.reduce((a, v, k) => a + v * e[k], 0)), m = Math.max(...lg), ex = lg.map((v) => Math.exp(v - m)), s = ex.reduce((a, v) => a + v, 0);
-  return LABELS.map((l, k) => ({ fam: l[0], score: ex[k] / s }));
-}
+// ---------------------------------------------------------------- 3. download + crop + CLIP image embeddings
+// classification itself runs offline (tools/ffm/eraclass.mjs) on these embeddings, so prompts can be tuned without re-running
+const MODELS = (process.env.ERA_MODELS ?? 'Xenova/clip-vit-base-patch16').split(',');
+const PROMPTS = JSON.parse(fs.readFileSync('tools/ffm/era-prompts.json', 'utf8'));
+const models = [];
+for (const MID of MODELS) try {
+  const tok = await AutoTokenizer.from_pretrained(MID), proc = await AutoProcessor.from_pretrained(MID);
+  const tm = await CLIPTextModelWithProjection.from_pretrained(MID), vm = await CLIPVisionModelWithProjection.from_pretrained(MID);
+  const texts = PROMPTS.flatMap(([, list]) => list);
+  const TE = [];
+  for (let k = 0; k < texts.length; k += 32) { const { text_embeds } = await tm(tok(texts.slice(k, k + 32), { padding: true, truncation: true })); TE.push(...Array.from(text_embeds.data)); }
+  models.push({ MID, proc, vm, dim: TE.length / texts.length, texts, emb: [] });
+  fs.writeFileSync(`${OUT}/text-${MID.split('/')[1]}.json`, JSON.stringify({ texts, dim: TE.length / texts.length, e: TE.map((v) => Math.round(v * 1e4) / 1e4) }));
+  log('model ready:', MID);
+} catch (e) { log('model failed:', MID, String(e).slice(0, 200)); }
 const byImg = new Map(); for (const j of jobs) { let l = byImg.get(j.im.id); if (!l) byImg.set(j.im.id, (l = [])); l.push(j); }
-const photo = new Map(); // building -> {p:{fam:prob}, n, col:[r,g,b]}
+const meta = []; // per crop: [building, score, r, g, b, image id]
 let done = 0, failed = 0; const ids = [...byImg.keys()];
 const t0 = Date.now();
 let qi = 0;
@@ -222,70 +211,40 @@ async function worker() {
     let buf = null;
     for (let t = 0; t < 3 && !buf; t++) { try { const r = await fetch(im.url, { signal: AbortSignal.timeout(60000) }); if (r.ok) buf = Buffer.from(await r.arrayBuffer()); } catch { /* retry */ } }
     if (!buf) { failed++; continue; }
-    const meta = await sharp(buf).metadata();
+    const md = await sharp(buf).metadata();
     for (const j of list) {
       const [u0, v0, u1, v1] = j.box;
-      const left = Math.floor(u0 * meta.width), top = Math.floor(v0 * meta.height), width = Math.max(8, Math.floor((u1 - u0) * meta.width)), height = Math.max(8, Math.floor((v1 - v0) * meta.height));
+      const left = Math.floor(u0 * md.width), top = Math.floor(v0 * md.height);
+      const width = Math.min(Math.max(8, Math.floor((u1 - u0) * md.width)), md.width - left), height = Math.min(Math.max(8, Math.floor((v1 - v0) * md.height)), md.height - top);
       try {
-        const crop = sharp(buf).extract({ left, top, width: Math.min(width, meta.width - left), height: Math.min(height, meta.height - top) });
-        const { data, info } = await crop.clone().resize(224, 224, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-        const img = new RawImage(new Uint8ClampedArray(data), info.width, info.height, 3);
-        const res = await clf(img);
-        const p = {}; let junk = 0;
-        for (const r of res) { const fam = r.fam; if (fam === '-') junk += r.score; else p[fam] = (p[fam] ?? 0) + r.score; }
+        const crop = sharp(buf).extract({ left, top, width, height });
+        // square input without distortion: pad the crop on its short side
+        const side = Math.max(width, height);
+        const sq = await crop.clone().resize(side, side, { fit: 'contain', background: { r: 128, g: 128, b: 128 } }).resize(224, 224).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+        const img = new RawImage(new Uint8ClampedArray(sq.data), 224, 224, 3);
+        const embs = [];
+        for (const m of models) { const { image_embeds } = await m.vm(await m.proc(img)); embs.push(Array.from(image_embeds.data)); }
         // facade colour: median of the brighter 60 % of the crop's inner part
-        const px = []; for (let y = 40; y < 184; y += 4) for (let x = 40; x < 184; x += 4) { const k = (y * 224 + x) * 3; px.push([data[k], data[k + 1], data[k + 2]]); }
+        const { data } = await crop.clone().resize(64, 64, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+        const px = []; for (let y = 12; y < 52; y++) for (let x = 12; x < 52; x++) { const k = (y * 64 + x) * 3; px.push([data[k], data[k + 1], data[k + 2]]); }
         px.sort((a, b) => a[0] + a[1] + a[2] - (b[0] + b[1] + b[2])); const br = px.slice(Math.floor(px.length * 0.4));
         const med = (q) => br.map((c) => c[q]).sort((a, b) => a - b)[Math.floor(br.length / 2)];
-        const e = photo.get(j.b.i) ?? { p: {}, n: 0, junk: 0, col: [0, 0, 0], w: 0 };
-        const w = j.score;
-        for (const f of FAMS) e.p[f] = (e.p[f] ?? 0) + (p[f] ?? 0) * w;
-        e.junk += junk * w; e.w += w; e.n++;
-        const c = [med(0), med(1), med(2)]; e.col = e.col.map((v, q) => v + c[q] * w);
-        photo.set(j.b.i, e);
-        if ((SMOKE ? photo.size <= 150 : photo.size % 400 === 0) && e.n === 1) { await crop.resize(256).jpeg({ quality: 70 }).toFile(`${OUT}/crops/${j.b.i}.jpg`); const top3 = res.filter((r) => r.fam !== '-').sort((a, b) => b.score - a.score).slice(0, 3).map((r) => `${r.fam}${Math.round(r.score * 100)}`).join(' '); fs.appendFileSync(`${OUT}/crops/labels.txt`, `${j.b.i} junk${Math.round(junk * 100)} ${top3}\n`); } // a few samples for checking
+        const n = meta.length;
+        meta.push([j.b.i, Math.round(j.score * 1000) / 1000, med(0), med(1), med(2), id]);
+        embs.forEach((e, k) => { models[k].emb[n] = e; });
+        if (SMOKE || n % 50 === 0) await crop.resize(256, 256, { fit: 'inside' }).jpeg({ quality: 70 }).toFile(`${OUT}/crops/${n}.jpg`);
       } catch { failed++; }
     }
     if (++done % 500 === 0) log(`photos ${done}/${ids.length}, ${((Date.now() - t0) / 60000).toFixed(1)} min`);
   }
 }
 await Promise.all([worker(), worker(), worker(), worker()]);
-log(`classified buildings: ${photo.size}, failed downloads/crops: ${failed}`);
-
-// ---------------------------------------------------------------- 4. combine
-// Zensus era → family weights (buildings with living space only); geometry adds roof pitch, height, use
-const ERA2FAM = [
-  { A: 0.45, B: 0.3, C: 0.15, K: 0.1 },            // before 1919
-  { A: 0.3, B: 0.2, D: 0.3, K: 0.2 },              // 1919–48
-  { D: 0.85, K: 0.1, A: 0.05 },                    // 1949–59
-  { E: 0.55, D: 0.25, F: 0.2 },                    // 1960–79
-  { H: 0.4, F: 0.35, E: 0.15, G: 0.1 },            // 1980–99
-  { H: 0.55, G: 0.25, F: 0.2 },                    // 2000+
-];
-const out = [];
-const stats = {};
-for (const b of blds) {
-  const prior = Object.fromEntries(FAMS.map((f) => [f, 0.04]));
-  const z = cells.get(b.cell);
-  if (z && b.cls === 1) { const tot = z.reduce((a, c) => a + c, 0) || 1; z.forEach((n, e) => { for (const [f, w] of Object.entries(ERA2FAM[e])) prior[f] += (n / tot) * w; }); }
-  else if (b.cls === 2) { prior.F += 0.3; prior.G += 0.25; prior.E += 0.2; prior.D += 0.15; }
-  else if (b.cls === 3) { prior.X += 0.25; prior.B += 0.15; prior.F += 0.15; prior.E += 0.1; prior.D += 0.1; }
-  else if (b.cls === 4) { prior.X += 0.9; }
-  else { prior.D += 0.2; prior.A += 0.1; prior.F += 0.1; }
-  // geometry: steep roofs belong to old houses, flat roofs to post-war / modern; towers are glass or stone
-  if (b.pitch > 3) { for (const f of ['A', 'B', 'C']) prior[f] *= 1.8; prior.D *= 1.2; for (const f of ['E', 'F', 'G', 'H']) prior[f] *= 0.4; }
-  else { for (const f of ['A', 'B', 'C']) prior[f] *= 0.6; }
-  if (b.h > 40) { for (const f of FAMS) prior[f] *= f === 'G' ? 3 : f === 'F' ? 2 : f === 'E' ? 1 : 0.1; }
-  const ph = photo.get(b.i);
-  const sc = {}; let src = 'prior';
-  const reliable = ph && ph.junk / ph.w < 0.55;
-  for (const f of FAMS) sc[f] = prior[f] * (reliable ? 0.15 + ph.p[f] / ph.w : 1);
-  if (reliable) src = 'photo';
-  const best = FAMS.reduce((a, f) => (sc[f] > sc[a] ? f : a), 'A');
-  const tot = FAMS.reduce((a, f) => a + sc[f], 0);
-  const col = reliable ? ph.col.map((v) => Math.round(v / ph.w)) : null;
-  out.push([b.i, best, Math.round((100 * sc[best]) / tot), src === 'photo' ? 1 : 0, ...(col ?? [-1, -1, -1])]);
-  stats[`${best}/${src}`] = (stats[`${best}/${src}`] ?? 0) + 1;
+log(`crops embedded: ${meta.length}, failed downloads/crops: ${failed}`);
+for (const m of models) {
+  const f = new Float32Array(meta.length * m.dim); for (let n = 0; n < meta.length; n++) f.set(m.emb[n] ?? new Array(m.dim).fill(0), n * m.dim);
+  fs.writeFileSync(`${OUT}/img-${m.MID.split('/')[1]}.bin`, zlib.gzipSync(Buffer.from(f.buffer)));
 }
-fs.writeFileSync(`${OUT}/facade.json`, JSON.stringify({ v: 1, fields: ['alkis', 'family', 'confidence%', 'fromPhoto', 'r', 'g', 'b'], source: 'Zensus 2022 (Destatis, dl-de/by-2-0) · Mapillary (CC BY-SA 4.0) · CLIP', b: out }));
-log('result:', JSON.stringify(stats));
+// buildings (ALKIS index, height, class, levels, roof pitch, footprint extent) + Zensus decades of their cell
+const bout = blds.map((b) => { let a = [Infinity, Infinity, -Infinity, -Infinity]; for (const [x, y] of b.r) a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; return [b.i, b.h, b.cls, b.lv, Math.round(b.pitch * 10) / 10, Math.round(Math.max(a[2] - a[0], a[3] - a[1])), Math.round(b.cx), Math.round(b.cy), b.cell]; });
+fs.writeFileSync(`${OUT}/era-data.json`, JSON.stringify({ v: 2, source: 'Zensus 2022 (Destatis, dl-de/by-2-0) · Mapillary (CC BY-SA 4.0)', models: models.map((m) => m.MID), buildings: bout, cells: Object.fromEntries(cells), crops: meta }));
+log('done');

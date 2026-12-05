@@ -1,0 +1,73 @@
+[
+  ["A", [
+    "a photo of a Gründerzeit apartment building with a pastel plaster facade and ornate stucco window frames",
+    "a photo of a 19th century German townhouse with decorated window surrounds",
+    "a photo of an old European apartment building from around 1900 with ornaments",
+    "a photo of a historic plastered facade with cornices and window pediments"
+  ]],
+  ["B", [
+    "a photo of a 19th century building with a carved sandstone facade",
+    "a photo of a historic stone building with rusticated ground floor and ornate stone window frames",
+    "a photo of a neo-renaissance stone facade",
+    "a photo of an old bank building with a stone facade from around 1900"
+  ]],
+  ["C", [
+    "a photo of a half-timbered house",
+    "a photo of a timber-framed medieval house in an old town",
+    "a photo of an old town house with slate shingle facade",
+    "a photo of a narrow reconstructed old town house with a steep roof"
+  ]],
+  ["D", [
+    "a photo of a plain 1950s post-war apartment building with a smooth plaster facade",
+    "a photo of a simple white post-war building with small regular windows",
+    "a photo of a 1950s German reconstruction building with sandstone window frames",
+    "a photo of a modest plastered residential building from the 1950s with shops on the ground floor"
+  ]],
+  ["E", [
+    "a photo of a 1970s concrete building with horizontal ribbon windows",
+    "a photo of a 1960s office building with a grid facade of concrete and aluminium",
+    "a photo of a brutalist concrete facade",
+    "a photo of a 1970s department store facade with panels"
+  ]],
+  ["F", [
+    "a photo of a modern office building with a stone cladding facade and a regular window grid",
+    "a photo of a contemporary office building with natural stone panels",
+    "a photo of a 1990s office building with granite facade",
+    "a photo of a modern commercial building with punched windows in a stone facade"
+  ]],
+  ["G", [
+    "a photo of a glass curtain wall facade",
+    "a photo of a modern glass office tower",
+    "a photo of a reflective glass facade of a skyscraper",
+    "a photo of a fully glazed modern building"
+  ]],
+  ["H", [
+    "a photo of a modern apartment building with white walls and large windows",
+    "a photo of a new residential building with glass balconies",
+    "a photo of a contemporary minimalist apartment block",
+    "a photo of a recently built housing block with floor-to-ceiling windows"
+  ]],
+  ["K", [
+    "a photo of a red brick building",
+    "a photo of a building with an exposed brick facade",
+    "a photo of a clinker brick facade",
+    "a photo of a brick warehouse"
+  ]],
+  ["X", [
+    "a photo of a church",
+    "a photo of a gothic church facade",
+    "a photo of a monumental historic public building",
+    "a photo of a baroque palace facade"
+  ]],
+  ["-", [
+    "a photo of a street with parked cars",
+    "a photo of trees",
+    "a photo of the sky",
+    "a photo of a construction site with scaffolding",
+    "a photo of a shop window with advertising",
+    "a photo of the road surface",
+    "a photo of pedestrians",
+    "a photo of a graffiti wall",
+    "a blurry photo"
+  ]]
+]
