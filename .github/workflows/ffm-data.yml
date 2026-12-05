@@ -16,7 +16,7 @@ jobs:
       - run: npm ci
       - if: ${{ inputs.task == 'lod2' }}
         run: npm i --no-save sharp
-      - if: ${{ inputs.task == 'era' || inputs.task == 'era-smoke' }}
+      - if: ${{ startsWith(inputs.task, 'era') }}
         run: npm i --no-save sharp @huggingface/transformers
       - run: node tools/ffm/${{ inputs.task }}.mjs
         env:

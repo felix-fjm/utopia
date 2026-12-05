@@ -72,6 +72,9 @@ K.b.forEach((b, i) => {
   blds.push({ i, r, cx, cy, h: b[0] / 10, cls: b[1], lv: b[2], cell: `${Math.floor(lx / 100)}_${Math.floor(ly / 100)}`, pitch: pitched.get(i) ?? 0 });
 });
 log(`buildings in the area: ${blds.length}`);
+// parallel runs: ERA_SHARD=k/n classifies only buildings with i % n == k (occlusion test still sees all buildings)
+const [SH, NSH] = (process.env.ERA_SHARD ?? '0/1').split('/').map(Number);
+const mine = (b) => b.i % NSH === SH;
 const fg = new Map(); const GC = 20;
 for (const [k, b] of blds.entries()) { let a = [Infinity, Infinity, -Infinity, -Infinity]; for (const [x, y] of b.r) { a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; } for (let gx = Math.floor(a[0] / GC); gx <= Math.floor(a[2] / GC); gx++) for (let gy = Math.floor(a[1] / GC); gy <= Math.floor(a[3] / GC); gy++) { const key = gx * 100003 + gy; let l = fg.get(key); if (!l) fg.set(key, (l = [])); l.push(k); } }
 /** does the sight line pass through another building's footprint (below its roof)? */
@@ -151,6 +154,7 @@ for (const im of imgs) { const k = Math.floor(im.x / IC) * 100003 + Math.floor(i
 // ---------------------------------------------------------------- per building: best crops
 const jobs = []; // {b, im, box:[u0,v0,u1,v1], score}
 for (const b of blds) {
+  if (!mine(b)) continue;
   const cands = [];
   for (let k = 0; k < b.r.length - 1; k++) {
     const [ax, ay] = b.r[k], [bx, by] = b.r[k + 1], L = Math.hypot(bx - ax, by - ay);
@@ -245,6 +249,6 @@ for (const m of models) {
   fs.writeFileSync(`${OUT}/img-${m.MID.split('/')[1]}.bin`, zlib.gzipSync(Buffer.from(f.buffer)));
 }
 // buildings (ALKIS index, height, class, levels, roof pitch, footprint extent) + Zensus decades of their cell
-const bout = blds.map((b) => { let a = [Infinity, Infinity, -Infinity, -Infinity]; for (const [x, y] of b.r) a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; return [b.i, b.h, b.cls, b.lv, Math.round(b.pitch * 10) / 10, Math.round(Math.max(a[2] - a[0], a[3] - a[1])), Math.round(b.cx), Math.round(b.cy), b.cell]; });
+const bout = blds.filter(mine).map((b) => { let a = [Infinity, Infinity, -Infinity, -Infinity]; for (const [x, y] of b.r) a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; return [b.i, b.h, b.cls, b.lv, Math.round(b.pitch * 10) / 10, Math.round(Math.max(a[2] - a[0], a[3] - a[1])), Math.round(b.cx), Math.round(b.cy), b.cell]; });
 fs.writeFileSync(`${OUT}/era-data.json`, JSON.stringify({ v: 2, source: 'Zensus 2022 (Destatis, dl-de/by-2-0) · Mapillary (CC BY-SA 4.0)', models: models.map((m) => m.MID), buildings: bout, cells: Object.fromEntries(cells), crops: meta }));
 log('done');
