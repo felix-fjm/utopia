@@ -16,11 +16,22 @@ jobs:
       - run: npm ci
       - if: ${{ inputs.task == 'lod2' }}
         run: npm i --no-save sharp
+      - if: ${{ startsWith(inputs.task, 'fac') }}
+        run: npm i --no-save sharp
       - if: ${{ startsWith(inputs.task, 'era') }}
         run: npm i --no-save sharp @huggingface/transformers
       - run: node tools/ffm/${{ inputs.task }}.mjs
         env:
           MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
+      # big outputs (photo sets) go to the release 'ffm-data' as assets, not into git
+      - name: upload release assets
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          if [ -d ffm-out/release ]; then
+            gh release view ffm-data >/dev/null 2>&1 || gh release create ffm-data --prerelease --title "Frankfurt data (generated)" --notes "Generated datasets for the Frankfurt Kataster-Stadt. Street photos: Mapillary contributors (CC BY-SA 4.0), Panoramax contributors (licence per photo)." || true
+            for f in ffm-out/release/*; do gh release upload ffm-data "$f" --clobber; done
+            rm -rf ffm-out/release
+          fi
       # results go to a side branch (artifact storage is not reachable from the dev sandbox)
       - name: publish results branch
         run: |

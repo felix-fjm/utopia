@@ -1,0 +1,28 @@
+{
+  "_comment": "Feature schema per facade photo (Frankfurt 2). Filled by a vision model per building; 'pattern' fields cluster into ~200 facade kits, 'param' fields are applied per building at render time.",
+  "usable": { "type": "enum", "values": ["yes", "partly", "no"], "help": "Is the requested building's facade clearly visible (not trees/cars/scaffold/other building)?" },
+  "pattern": {
+    "era": { "type": "enum", "values": ["pre1800", "1800-1870", "1870-1918", "1919-1945", "1946-1959", "1960-1979", "1980-1999", "2000+"] },
+    "style": { "type": "enum", "values": ["medieval_halftimber", "baroque", "classicism", "historicism", "jugendstil", "new_objectivity", "postwar_modest", "postwar_modern", "brutalist", "postmodern", "contemporary", "highrise_glass", "highrise_stone"] },
+    "wall_material": { "type": "enum", "values": ["plaster", "sandstone_red", "sandstone_yellow", "natural_stone_panels", "concrete", "metal_panels", "glass", "brick", "timber_frame", "slate"] },
+    "ornament": { "type": "score", "range": [1, 10], "help": "1 = completely plain, 10 = rich stucco/sculpture" },
+    "window_shape": { "type": "enum", "values": ["tall_narrow", "tall_wide", "square", "horizontal", "ribbon", "curtain_wall", "arched"] },
+    "window_surround": { "type": "enum", "values": ["none", "thin_frame", "sandstone_frame", "pediment", "ornate"] },
+    "window_wall_ratio": { "type": "score", "range": [1, 10], "help": "1 = mostly wall, 10 = all glass" },
+    "frame_color": { "type": "enum", "values": ["white", "dark", "wood", "metal", "colored"] },
+    "balconies_bays": { "type": "score", "range": [1, 10], "help": "1 = none, 10 = every axis" },
+    "cornice_band": { "type": "score", "range": [1, 10], "help": "horizontal cornices, string courses, friezes" },
+    "vertical_emphasis": { "type": "score", "range": [1, 10], "help": "1 = horizontal bands dominate, 10 = pilasters/lisenes dominate" },
+    "ground_floor": { "type": "enum", "values": ["shopfront_glass", "shopfront_framed", "arcade", "entrance_residential", "rusticated_base", "same_as_upper", "lobby_glass"] },
+    "roof_visible": { "type": "enum", "values": ["flat_parapet", "mansard", "steep_gable", "hipped_dormers", "setback_penthouse", "not_visible"] }
+  },
+  "param": {
+    "wall_color_rgb": { "type": "rgb" },
+    "accent_color_rgb": { "type": "rgb", "help": "window surrounds / bands / stone details" },
+    "window_axes": { "type": "int", "help": "number of window columns on the visible facade" },
+    "storeys_visible": { "type": "int" },
+    "ground_floor_height_ratio": { "type": "score", "range": [1, 10], "help": "ground floor height relative to an upper storey, 5 = same" }
+  },
+  "landmark": { "type": "bool", "help": "unique / famous building that should get its own portrait facade" },
+  "confidence": { "type": "score", "range": [1, 10] }
+}
