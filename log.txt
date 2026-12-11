@@ -1,0 +1,13 @@
+shard 6/8: facade faces 3847 on 1506 buildings (0.0 min)
+mapillary photos with pose: 208403 (27.6 min)
+panoramax photos: 1442 (27.9 min)
+dropped tilted/upside-down poses: 8203
+buildings with candidates: 770/1506, crops planned: 3636 (27.9 min)
+photos 500/3447, crops 350, 29.0 min
+photos 1000/3447, crops 677, 30.0 min
+photos 1500/3447, crops 1046, 30.9 min
+photos 2000/3447, crops 1420, 31.7 min
+photos 2500/3447, crops 1821, 32.7 min
+photos 3000/3447, crops 2184, 33.7 min
+crops kept: 2248, rejected as slanted: 1084, failed: 0 (34.5 min)
+done (34.5 min)
