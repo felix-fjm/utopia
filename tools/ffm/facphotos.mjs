@@ -167,6 +167,8 @@ function project(im, X, Y, Z) {
   const ar = im.ar; // OpenSfM normalises by max(w, h)
   return ar >= 1 ? [xn + 0.5, yn * ar + 0.5] : [xn / ar + 0.5, yn + 0.5];
 }
+// SfM poses can be wrong (upside-down or tilted cameras): keep cameras whose image 'down' points down in the world
+{ const n0 = imgs.length; for (let k = imgs.length - 1; k >= 0; k--) { const im = imgs[k]; if (im.src !== 'mly') continue; im.R = rod(im.rot); if (im.R[1][2] > -0.85) imgs.splice(k, 1); } log(`dropped tilted/upside-down poses: ${n0 - imgs.length}`); }
 const IG = new Map(), IC = 30;
 for (const im of imgs) { const k = Math.floor(im.x / IC) * 100003 + Math.floor(im.y / IC); let l = IG.get(k); if (!l) IG.set(k, (l = [])); l.push(im); }
 
@@ -181,8 +183,8 @@ for (const fc of faces) {
   const g = Math.ceil(MAXD / IC);
   for (let gx = -g; gx <= g; gx++) for (let gy = -g; gy <= g; gy++) for (const im of IG.get((Math.floor(mx / IC) + gx) * 100003 + Math.floor(my / IC) + gy) ?? []) {
     const dx = im.x - mx, dy = im.y - my, d = Math.hypot(dx, dy);
-    if (d < 4 || d > MAXD) continue;
-    const front = (dx * fc.nx + dy * fc.ny) / d; if (front < 0.3) continue;
+    if (d < 7 || d > MAXD) continue;
+    const front = (dx * fc.nx + dy * fc.ny) / d; if (front < 0.55) continue;
     const NP = TS.length * HS.length, inFrame = [];
     for (const t of TS) for (const hh of HS) {
       const X = fc.ax + (fc.bx - fc.ax) * t + fc.nx * 0.1, Y = fc.ay + (fc.by - fc.ay) * t + fc.ny * 0.1, Z = hh * H;
@@ -207,7 +209,7 @@ for (const fc of faces) {
   cands.sort((a, b) => b.score - a.score);
   // diversity: other sequences / positions first
   const pick = [];
-  for (const c of cands) { if (pick.length >= 4) break; if (pick.some((p) => p.im.seq === c.im.seq && Math.hypot(p.im.x - c.im.x, p.im.y - c.im.y) < 10)) continue; pick.push(c); }
+  for (const c of cands) { if (pick.length >= 6) break; if (pick.some((p) => p.im.seq === c.im.seq && Math.hypot(p.im.x - c.im.x, p.im.y - c.im.y) < 10)) continue; pick.push(c); }
   fc.best = pick[0]?.score ?? 0;
   fc.cands = pick;
 }
@@ -215,7 +217,7 @@ for (const fc of faces) {
 const byB = new Map(); for (const fc of faces) { let l = byB.get(fc.ai); if (!l) byB.set(fc.ai, (l = [])); l.push(fc); }
 for (const [, list] of byB) {
   const ranked = list.filter((f) => f.cands.length).sort((a, b) => b.best * Math.sqrt(b.L) - a.best * Math.sqrt(a.L));
-  ranked.slice(0, 3).forEach((fc, r) => { fc.cands.slice(0, r === 0 ? 4 : 2).forEach((c, k) => jobs.push({ fc, ...c, k })); fc.used = true; });
+  ranked.slice(0, 3).forEach((fc, r) => { fc.cands.slice(0, r === 0 ? 6 : 3).forEach((c, k) => jobs.push({ fc, ...c, k })); fc.used = true; });
 }
 log(`buildings with candidates: ${[...byB.values()].filter((l) => l.some((f) => f.used)).length}/${byB.size}, crops planned: ${jobs.length} (${mins()} min)`);
 
@@ -262,15 +264,37 @@ async function worker() {
       }
       const valid = got / (tw * th);
       if (valid < 0.35) continue;
+      // a correctly rectified facade has its edges horizontal/vertical; a wrong pose gives slanted, receding lines
+      let strong = 0, axis = 0, sky = 0, topN = 0;
+      const lum = (x, y) => { const o = (y * tw + x) * 3; return outb[o] * 0.3 + outb[o + 1] * 0.59 + outb[o + 2] * 0.11; };
+      const fill = (x, y) => { const o = (y * tw + x) * 3; return outb[o] === 128 && outb[o + 1] === 128 && outb[o + 2] === 128; };
+      for (let y = 1; y < th - 1; y += 2) for (let x = 1; x < tw - 1; x += 2) {
+        if (fill(x, y) || fill(x - 1, y) || fill(x + 1, y) || fill(x, y - 1) || fill(x, y + 1)) continue;
+        const gx = lum(x + 1, y) - lum(x - 1, y), gy = lum(x, y + 1) - lum(x, y - 1), m = Math.hypot(gx, gy);
+        if (m < 40) continue;
+        strong++; const a = Math.abs(Math.atan2(gy, gx)) % (Math.PI / 2); if (a < 0.14 || a > Math.PI / 2 - 0.14) axis++;
+      }
+      for (let y = 0; y < Math.max(2, th * 0.15); y++) for (let x = 0; x < tw; x += 2) { if (fill(x, y)) continue; topN++; const o = (y * tw + x) * 3; if (outb[o + 2] > 150 && outb[o + 2] >= outb[o] + 12 && outb[o + 2] >= outb[o + 1]) sky++; }
+      const straight = strong > 30 ? axis / strong : 0, skyFrac = topN ? sky / topN : 0;
+      if (straight < 0.32) { j.rej = 'slanted'; continue; }
+      j.final = j.score * (0.4 + straight) * (1 - 0.7 * skyFrac) * (0.5 + valid);
+      j.straight = straight; j.sky = skyFrac;
       const name = `${fc.ai}_${fc.f}_${j.k}.jpg`;
       await sharp(outb, { raw: { width: tw, height: th, channels: 3 } }).jpeg({ quality: 84, mozjpeg: true }).toFile(`${OUT}/crops/${name}`);
-      crops.push({ name, ai: fc.ai, face: fc.f, k: j.k, src: im.src, id: im.id, date: im.t ? new Date(im.t).toISOString().slice(0, 10) : '', by: im.by, lic: im.lic, d: Math.round(j.d), front: +j.front.toFixed(2), ppm: Math.round(j.ppm), cov: +j.cov.toFixed(2), valid: +valid.toFixed(2), score: +j.score.toFixed(3), w: tw, h: th, mpp: +(1 / sc).toFixed(3) });
+      crops.push({ straight: +j.straight.toFixed(2), sky: +j.sky.toFixed(2), final: +j.final.toFixed(3), name, ai: fc.ai, face: fc.f, k: j.k, src: im.src, id: im.id, date: im.t ? new Date(im.t).toISOString().slice(0, 10) : '', by: im.by, lic: im.lic, d: Math.round(j.d), front: +j.front.toFixed(2), ppm: Math.round(j.ppm), cov: +j.cov.toFixed(2), valid: +valid.toFixed(2), score: +j.score.toFixed(3), w: tw, h: th, mpp: +(1 / sc).toFixed(3) });
     }
     if (++done % 500 === 0) log(`photos ${done}/${ids.length}, crops ${crops.length}, ${mins()} min`);
   }
 }
 await Promise.all(Array.from({ length: 6 }, worker));
-log(`crops written: ${crops.length}, failed: ${failed} (${mins()} min)`);
+const rej = jobs.filter((j) => j.rej).length;
+{
+  const byFace = new Map(); for (const c of crops) { const k = `${c.ai}_${c.face}`; let l = byFace.get(k); if (!l) byFace.set(k, (l = [])); l.push(c); }
+  const keepSet = new Set();
+  for (const [, l] of byFace) { l.sort((a, b) => b.final - a.final); const main = l[0].k !== undefined && faces.find((f) => f.ai === l[0].ai && f.f === l[0].face); l.slice(0, 4).forEach((c) => keepSet.add(c.name)); }
+  for (let k = crops.length - 1; k >= 0; k--) if (!keepSet.has(crops[k].name)) { fs.rmSync(`${OUT}/crops/${crops[k].name}`); crops.splice(k, 1); }
+}
+log(`crops kept: ${crops.length}, rejected as slanted: ${rej}, failed: ${failed} (${mins()} min)`);
 
 // ---------------------------------------------------------------- outputs
 fs.writeFileSync(`${OUT}/faces.json`, JSON.stringify({ v: 1, fields: ['alkis', 'face', 'ax', 'ay', 'bx', 'by', 'top', 'nx', 'ny', 'used'], faces: faces.map((f) => [f.ai, f.f, +f.ax.toFixed(2), +f.ay.toFixed(2), +f.bx.toFixed(2), +f.by.toFixed(2), +f.top.toFixed(1), +f.nx.toFixed(3), +f.ny.toFixed(3), f.used ? 1 : 0]) }));
