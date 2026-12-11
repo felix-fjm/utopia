@@ -55,7 +55,7 @@ const roofs = []; // {ai, r, zs, top, bb}
 }
 const RG = new Map(), RC = 10;
 for (const [pi, p] of roofs.entries()) for (let gx = Math.floor(p.bb[0] / RC); gx <= Math.floor(p.bb[2] / RC); gx++) for (let gy = Math.floor(p.bb[1] / RC); gy <= Math.floor(p.bb[3] / RC); gy++) { const k = gx * 100003 + gy; let l = RG.get(k); if (!l) RG.set(k, (l = [])); l.push(pi); }
-const roofsOf = new Map(); for (const p of roofs) { if (p.ai < 0) continue; let l = roofsOf.get(p.ai); if (!l) roofsOf.set(p.ai, (l = [])); l.push(p); }
+const roofsOf = new Map(); roofs.forEach((p, pi) => { if (p.ai < 0) return; let l = roofsOf.get(p.ai); if (!l) roofsOf.set(p.ai, (l = [])); l.push(pi); });
 /** sight line camera → wall point passes through another building below its roof? */
 function blocked(cx, cy, cz, X, Y, Z, own) {
   const dx = X - cx, dy = Y - cy, L = Math.hypot(dx, dy), steps = Math.floor(L / 1.5);
@@ -101,8 +101,11 @@ for (const f of foot) {
     let party = 0; for (const t of [0.2, 0.5, 0.8]) if (insideOther(ax + (bx - ax) * t + nx * 0.7, ay + (by - ay) * t + ny * 0.7, f.i)) party++;
     if (party >= 2) continue;
     // wall top = eave: lowest roof vertex near this run (gables: the lower ends); fallback full height
-    let eave = Infinity;
-    for (const p of roofsOf.get(f.i) ?? []) p.r.forEach(([x, y], v) => { if (segDist(x, y, ax, ay, bx, by) < 1.5) eave = Math.min(eave, p.zs[v]); });
+    // roofs right behind this wall (any LoD2 part, the ALKIS link is not always there) → lowest vertex near the wall
+    let eave = Infinity; const near = new Set();
+    for (const t of [0.2, 0.5, 0.8]) { const x = ax + (bx - ax) * t - nx * 1.5, y = ay + (by - ay) * t - ny * 1.5; for (const pi of RG.get(Math.floor(x / RC) * 100003 + Math.floor(y / RC)) ?? []) if (inR(x, y, roofs[pi].r)) near.add(pi); }
+    for (const pi of roofsOf.get(f.i) ?? []) near.add(pi);
+    for (const pi of near) { const p = roofs[pi]; if (!p) continue; p.r.forEach(([x, y], v) => { if (segDist(x, y, ax, ay, bx, by) < 3) eave = Math.min(eave, p.zs[v]); }); }
     const top = Math.max(3, Math.min(f.h, Number.isFinite(eave) && eave > 2.5 ? eave : f.h));
     faces.push({ ai: f.i, f: fi++, ax, ay, bx, by, L, nx, ny, top, h: f.h });
   }
