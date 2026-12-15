@@ -80,3 +80,8 @@ Format je Eintrag (neueste unten):
 - Prompt: Rückfrage, ob das Protokoll ab jetzt bei jeder Prompt automatisch erweitert wird, auch ohne Hinweis.
 - Antwort/Ergebnis: Ja, verbindlich für jeden Chat (Pflichthinweis steht oben in dieser Datei). Neue Chats müssen diese Datei zuerst lesen.
 - Offen: wie zuvor (Referenzgebiet, API-Key, Phase 1 im neuen Chat).
+
+### 2026-12-15 23:14 – Start eines neuen Chats
+- Prompt: Reicht im neuen Chat „Lies zuerst docs/PROJEKTPROTOKOLL.md und führe es fort“?
+- Antwort/Ergebnis: Ja, wenn der neue Chat im Projekt „Geospatial“ läuft und Zugriff auf `felix-fjm/utopia` hat. Startsatz empfohlen: „Lies zuerst docs/PROJEKTPROTOKOLL.md im Repo felix-fjm/utopia (Kopie im Projekt) und führe es fort.“ Maßgeblich ist die Repo-Version; die Projekt-Kopie ist Ersatz, falls das Repo nicht erreichbar ist (dann nachziehen).
+- Offen: wie zuvor.
