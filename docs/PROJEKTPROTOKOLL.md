@@ -75,3 +75,8 @@ Format je Eintrag (neueste unten):
 - Prompt: Kein eigenes Repo nötig, alles ins bestehende Utopia-Repo; Phase-1-Status, Review-Bewertung/Roadmap und externen Review dort ablegen.
 - Antwort/Ergebnis: Alle Projektdokumente liegen in `felix-fjm/utopia` unter `docs/` (`PROJEKTPROTOKOLL.md`, `fassaden-projekt/PHASE1-STATUS.md`, `fassaden-projekt/review-bewertung-und-roadmap.md`, `fassaden-projekt/externer-review-2026-12-11.md`); Kopien im claude.ai-Projekt „Geospatial“.
 - Offen: Nutzer wählt Referenzgebiet und legt `ANTHROPIC_API_KEY` an; Phase 1 nur in einem neuen Chat fortsetzen.
+
+### 2026-12-15 23:09 – Protokollpflicht bestätigt
+- Prompt: Rückfrage, ob das Protokoll ab jetzt bei jeder Prompt automatisch erweitert wird, auch ohne Hinweis.
+- Antwort/Ergebnis: Ja, verbindlich für jeden Chat (Pflichthinweis steht oben in dieser Datei). Neue Chats müssen diese Datei zuerst lesen.
+- Offen: wie zuvor (Referenzgebiet, API-Key, Phase 1 im neuen Chat).
