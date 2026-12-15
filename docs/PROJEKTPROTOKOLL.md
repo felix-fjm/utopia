@@ -1,0 +1,72 @@
+# GeospatialAI / UTOPIA Frankfurt – Projektprotokoll und Übergabe
+
+> **Für jeden neuen Chat:** Diese Datei zuerst vollständig lesen. Sie ersetzt den Verlauf voller Vorgänger-Chats.
+> Danach `docs/fassaden-projekt/review-bewertung-und-roadmap.md` und `docs/fassaden-projekt/PHASE1-STATUS.md` lesen (auch im claude.ai-Projekt „Geospatial“).
+> **Pflicht:** Nach jeder beantworteten Nutzer-Prompt einen Eintrag unten im Abschnitt „Protokoll“ ergänzen (kurz, siehe Format) und committen.
+
+## 1. Worum es geht
+
+- **Produkt heute:** UTOPIA, ein frei befliegbares Web-3D-Spiel (Vite + TypeScript + three.js r187), live auf https://felix-fjm.github.io/utopia/ (Spielseite unter `/play/`). Zugang nur mit Access-Key.
+- **Kernstück:** Frankfurt aus amtlichen Geodaten („Kataster-Stadt“). Version 1 ist eingefroren (`?city=frankfurt&source=kataster`), alle Weiterentwicklung passiert in **Frankfurt 2 · Werkstatt** (`?source=kataster2`, Datei `src/kataster/katasterWorld2.ts`).
+- **Ziel kurzfristig:** Frankfurt soll „fast wie in echt“ aussehen, vor allem markante Innenstadtgebäude, weil Nutzern Fehler dort sofort auffallen.
+- **Ziel langfristig (GeospatialAI):** Eine automatisierbare Pipeline „reale Stadt aus Geodaten + Fotos → realistisch renderbares 3D-Modell“, übertragbar auf andere Städte und B2B-Anwendungen (Architektur, Immobilien, Stadtplanung, Simulation, Tourismus, historische Visualisierung).
+- **Leitprinzip:** Beobachtete Realität vor statistischer Schätzung; Herkunft und Unsicherheit jedes Merkmals festhalten; KI-Arbeit offline, das Spiel rendert persistente Assets.
+- **Zielhardware:** MacBook Pro 16" (M5 Pro, 48 GB). iPhone ist nicht mehr primär.
+
+## 2. Arbeitsweise und Richtlinien (verbindlich)
+
+- **Sprache mit dem Nutzer:** Deutsch, knapp, mobilfreundlich. Der Nutzer arbeitet oft vom iPhone.
+- **Freigaben:** Keine großen/kostenpflichtigen Läufe (stadtweite Batch-Jobs, API-Kosten) und keine großen Umbauten ohne ausdrückliche Freigabe. Der Nutzer will mitentscheiden: Referenzgebiet, Modellwahl, Bausatz-Qualität, Skalierung.
+- **Phase 1 fortsetzen nur in einem neuen Chat**, nicht im Chat, in dem sie pausiert wurde.
+- **Secrets:** Niemals committen (.env.local, Tokens, Access-Keys im Klartext). `MAPILLARY_TOKEN` liegt nur als GitHub-Actions-Secret vor; `ANTHROPIC_API_KEY` soll der Nutzer als Secret anlegen (Stand unbekannt, prüfen). Keys nie in den Chat schreiben lassen.
+- **Google komplett ausgeschlossen:** keine Street-View-/Maps-/3D-Tiles-Daten, auch nicht nur zur Analyse (Google-Nutzungsbedingungen verbieten Bildanalyse/Ableitung). Keine Umgehung der EEA-Beschränkung, keine Google-abgeleiteten Bilder veröffentlichen.
+- **Lizenzierte KitBash3D-Assets** nie committen oder veröffentlichen.
+- **Lizenzen mitführen:** HVBG-Geodaten dl-de/zero-2-0, OSM ODbL, Mapillary CC BY-SA 4.0, Panoramax je Foto, Zensus 2022 dl-de/by-2-0. Quelle/Urheber/Lizenz je Foto-Ausschnitt speichern.
+- **Commits** enden mit:
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` und der jeweiligen `Claude-Session:`-Zeile des aktuellen Chats.
+- **Datenpipeline:** Die Entwicklungsumgebung erreicht nur GitHub und npm. Alles mit Internetzugriff läuft im Workflow `.github/workflows/ffm-data.yml` (`workflow_dispatch`, Input `task` = Skriptname in `tools/ffm/`). Große Ergebnisse → Release `ffm-data` (Assets), kleine → Branch `ffm-<task>`. Höchstens 2–3 Läufe parallel (Mapillary-Drosselung).
+- **Testen:** `npx vite build`, dann `npx vite preview --port 4173 --strictPort` und `tests/katshots.mjs` (env `SRC=kataster2`, `VIEWS`) für Screenshots.
+- **Access-Gate:** `public/gate.js` (SHA-256-Hashes; 1 dauerhafter Key, 4 Wochenkeys). Der Nutzer weiß, dass das nicht sicher ist.
+
+## 3. Anweisung für Claude Code: `CLAUDE.md` im Code-Repo
+
+Sobald Claude Code mit der Umsetzung beginnt, legt es im Code-Repo (`felix-fjm/utopia`, Wurzel) eine Datei **`CLAUDE.md`** an und pflegt sie fortlaufend. Sie dient Claude Code als Arbeitsgrundlage und als Software-Dokumentation und enthält:
+
+1. **Projektüberblick und Richtlinien** (Kurzfassung von Abschnitt 1–2 dieser Datei, Build/Test/Deploy-Befehle, Datenpipeline, Secrets-Regeln).
+2. **Architektur:** Module, Datenformate (z. B. `kataster.json`, `lod2r.bin.gz` LR02, `facade.json`, Fassaden-Kacheln), Koordinatensystem (lokal x = E − 477300, y = N − 5550950; Szene X = x, Z = −y).
+3. **Features und Spezifikationen:** jedes Feature mit Zweck, Verhalten, Parametern/URL-Schaltern, Datenquellen und Grenzen.
+4. **Implementierungsschritte:** chronologisches Änderungsprotokoll (Datum, was, warum, betroffene Dateien, Tests, Commit).
+
+`CLAUDE.md` wird bei jeder Implementierung aktualisiert, im selben Commit wie der Code.
+
+## 4. Aktueller Stand (Kurz)
+
+- **Frankfurt 2 live:** LoD2-Dächer, gemessene Höhen, DOP20-Orthofotos, ~85 000 Bäume aus Orthofoto-Erkennung, OSM-Gebäudeteile, Hochhaus-Stile, App-Icon (UFO).
+- **Fassaden heute:** 7 KI-Familien (ChatGPT-Bögen, 42 Kacheln: F Stein-Büro, X historische Sonderbauten, D 50er, C Altstadt/Fachwerk, B Gründerzeit-Sandstein, A Gründerzeit-Putz, G Glas). Je Gebäude eine Familie aus `public/data/ffm2/facade.json` (Zensus-Baujahr + CLIP auf Mapillary-Fotos + ~320 Handlabels + LoD2-Dachform + Landmarken-Regeln). Familien E (60er/70er), H (modernes Wohnen), K (Backstein) fehlen noch als Kacheln.
+- **Fassaden-Projekt (neuer Plan):** Fotos je Fassade → Merkmale per Bildmodell → hierarchische Typologie → modulare Bausätze aus ChatGPT → parametrischer Fassadengenerator; Landmarken individuell. Externer Review eingearbeitet; konsolidierte Roadmap in `docs/fassaden-projekt/review-bewertung-und-roadmap.md`.
+- **Phase 1 (Fotos):** pausiert seit 11.12.2026. Teile smoke, s0 und s6 gesichert; s1–s5/s7 bei Pause noch laufend (Ergebnis prüfen). Details: `docs/fassaden-projekt/PHASE1-STATUS.md`.
+- **Nächste Entscheidungen des Nutzers:** Referenzgebiet (Vorschlag Hauptwache–Zeil–Paulskirche–Römer–Neue Altstadt–Dom–Mainkai + klein Taunusanlage oder Kaiserstraße), API-Key anlegen, danach Merkmale-Pilot mit 200 Gebäuden.
+
+## 5. Protokoll
+
+Format je Eintrag (neueste unten):
+
+```
+### JJJJ-MM-TT HH:MM – <Kurztitel>
+- Prompt: <Kern der Nutzeranfrage, 1–3 Zeilen>
+- Antwort/Ergebnis: <was getan/entschieden wurde, Dateien, Commits>
+- Offen: <was als Nächstes ansteht oder auf den Nutzer wartet>
+```
+
+### Bis 2026-12-11 – Vorgeschichte (zusammengefasst)
+- Frankfurt-Kataster-Stadt aufgebaut (ALKIS, LoD2, DOP20, OSM), viele Bugs behoben, Version 1 eingefroren, Frankfurt 2 als Werkstatt angelegt, Access-Gate mit 5 Keys, App-Icon.
+- Fassadenfotos aus Mapillary per Projektion: vom Nutzer verworfen (verkehrt herum, Autos auf Wänden). Stattdessen KI-Kacheln aus ChatGPT (7 Bögen) → Platzierung „sehr gut“.
+- Zuordnung je Gebäude nach Baujahr/Stil statt Stadtteil (Zensus + CLIP + Handlabels) umgesetzt und deployt.
+- Export der Karte als 2 ZIPs mit Prompt (Koordinaten: The Place To Be, Tequila Cantina, MoMo Roll City, SuperKato).
+- Gesamtkonzept Fassaden-Projekt (10 Phasen) erarbeitet; Street View geprüft und aus Lizenzgründen ausgeschlossen; Budget für Bildmodell-Analyse 20–30 € freigegeben.
+- Phase 1 gestartet, auf Nutzerwunsch pausiert und gesichert; externer Review bewertet, Roadmap konsolidiert.
+
+### 2026-12-15 23:04 – Projektprotokoll und CLAUDE.md-Regel
+- Prompt: Zugriff auf ein eigenes GitHub-Repo für das Thema; dort ein MD-Protokoll aller Prompts als Übergabe für Nachfolge-Chats; Claude Code soll später eine `CLAUDE.md` im Code-Repo mit Implementierungsschritten und Features/Spezifikationen führen.
+- Antwort/Ergebnis: Diese Datei angelegt (vorerst `felix-fjm/utopia/docs/PROJEKTPROTOKOLL.md` und im claude.ai-Projekt „Geospatial“), CLAUDE.md-Regel in Abschnitt 3 festgehalten. Eigenes Repo konnte nicht angelegt werden (diese Sitzung darf keine Repos erstellen).
+- Offen: Nutzer legt das neue Repo an (Vorschlag `felix-fjm/geospatial-ai`, privat); danach Datei dorthin verschieben und künftig dort protokollieren.
