@@ -68,5 +68,10 @@ Format je Eintrag (neueste unten):
 
 ### 2026-12-15 23:04 – Projektprotokoll und CLAUDE.md-Regel
 - Prompt: Zugriff auf ein eigenes GitHub-Repo für das Thema; dort ein MD-Protokoll aller Prompts als Übergabe für Nachfolge-Chats; Claude Code soll später eine `CLAUDE.md` im Code-Repo mit Implementierungsschritten und Features/Spezifikationen führen.
-- Antwort/Ergebnis: Diese Datei angelegt (vorerst `felix-fjm/utopia/docs/PROJEKTPROTOKOLL.md` und im claude.ai-Projekt „Geospatial“), CLAUDE.md-Regel in Abschnitt 3 festgehalten. Eigenes Repo konnte nicht angelegt werden (diese Sitzung darf keine Repos erstellen).
-- Offen: Nutzer legt das neue Repo an (Vorschlag `felix-fjm/geospatial-ai`, privat); danach Datei dorthin verschieben und künftig dort protokollieren.
+- Antwort/Ergebnis: Diese Datei angelegt (`felix-fjm/utopia/docs/PROJEKTPROTOKOLL.md`, Kopie im claude.ai-Projekt „Geospatial“), CLAUDE.md-Regel in Abschnitt 3 festgehalten.
+- Offen: –
+
+### 2026-12-15 23:07 – Ablage im Utopia-Repo bestätigt
+- Prompt: Kein eigenes Repo nötig, alles ins bestehende Utopia-Repo; Phase-1-Status, Review-Bewertung/Roadmap und externen Review dort ablegen.
+- Antwort/Ergebnis: Alle Projektdokumente liegen in `felix-fjm/utopia` unter `docs/` (`PROJEKTPROTOKOLL.md`, `fassaden-projekt/PHASE1-STATUS.md`, `fassaden-projekt/review-bewertung-und-roadmap.md`, `fassaden-projekt/externer-review-2026-12-11.md`); Kopien im claude.ai-Projekt „Geospatial“.
+- Offen: Nutzer wählt Referenzgebiet und legt `ANTHROPIC_API_KEY` an; Phase 1 nur in einem neuen Chat fortsetzen.
