@@ -45,7 +45,7 @@ Sobald Claude Code mit der Umsetzung beginnt, legt es im Code-Repo (`felix-fjm/u
 - **Frankfurt 2 live:** LoD2-Dächer, gemessene Höhen, DOP20-Orthofotos, ~85 000 Bäume aus Orthofoto-Erkennung, OSM-Gebäudeteile, Hochhaus-Stile, App-Icon (UFO).
 - **Fassaden heute:** 7 KI-Familien (ChatGPT-Bögen, 42 Kacheln: F Stein-Büro, X historische Sonderbauten, D 50er, C Altstadt/Fachwerk, B Gründerzeit-Sandstein, A Gründerzeit-Putz, G Glas). Je Gebäude eine Familie aus `public/data/ffm2/facade.json` (Zensus-Baujahr + CLIP auf Mapillary-Fotos + ~320 Handlabels + LoD2-Dachform + Landmarken-Regeln). Familien E (60er/70er), H (modernes Wohnen), K (Backstein) fehlen noch als Kacheln.
 - **Fassaden-Projekt (neuer Plan):** Fotos je Fassade → Merkmale per Bildmodell → hierarchische Typologie → modulare Bausätze aus ChatGPT → parametrischer Fassadengenerator; Landmarken individuell. Externer Review eingearbeitet; konsolidierte Roadmap in `docs/fassaden-projekt/review-bewertung-und-roadmap.md`.
-- **Phase 1 (Fotos):** pausiert seit 11.12.2026. Teile smoke, s0 und s6 gesichert; s1–s5/s7 bei Pause noch laufend (Ergebnis prüfen). Details: `docs/fassaden-projekt/PHASE1-STATUS.md`.
+- **Phase 1 (Fotos):** Grundlauf Innenstadt komplett (alle 8 Teile fertig, 11 970 Gebäude, 6 088 mit Fotokandidaten, 17 729 entzerrte Ausschnitte, Release `ffm-data`). Weiterarbeit nur im neuen Chat. Details: `docs/fassaden-projekt/PHASE1-STATUS.md`.
 - **Nächste Entscheidungen des Nutzers:** Referenzgebiet (Vorschlag Hauptwache–Zeil–Paulskirche–Römer–Neue Altstadt–Dom–Mainkai + klein Taunusanlage oder Kaiserstraße), API-Key anlegen, danach Merkmale-Pilot mit 200 Gebäuden.
 
 ## 5. Protokoll
@@ -91,3 +91,8 @@ Format je Eintrag (neueste unten):
 - Prompt: Der andere Agent soll Zugriff auf das Repo bekommen und verstehen, was Claude dort laufend aktualisiert; Anleitung schreiben.
 - Antwort/Ergebnis: `docs/AGENTEN-ANLEITUNG.md` angelegt (Zugriff lesend/schreibend, Dateiübersicht mit Lesereihenfolge, was Claude wann aktualisiert, Regeln für andere Agenten inkl. Protokollformat mit Agentennamen, nur PRs für Code, GitHub `main` ist maßgeblich). Hinweis darauf oben im Protokoll ergänzt.
 - Offen: Nutzer gibt dem anderen Agenten den Startsatz; falls er schreiben soll, braucht er einen vom Nutzer eingerichteten GitHub-Zugang.
+
+### 2026-12-16 03:00 – Wie geht es weiter?
+- Prompt: Womit wollten wir weitermachen?
+- Antwort/Ergebnis: Geprüft: Alle 8 Phase-1-Teile sind fertig (17 729 Ausschnitte, 6 088 von 11 970 Gebäuden mit Fotokandidaten); Status-Datei aktualisiert. Nächste Schritte laut Roadmap: (1) Nutzer bestätigt Referenzgebiet, (2) Nutzer legt `ANTHROPIC_API_KEY` an, (3) im neuen Chat: Pilotdaten fürs Referenzgebiet + Manifest, Merkmale-Pilot mit 200 Gebäuden (Haiku vs. Sonnet), parallel Renderer-Basis (Tageslicht, Bäume, Wasser).
+- Offen: Entscheidungen (1) und (2) des Nutzers.

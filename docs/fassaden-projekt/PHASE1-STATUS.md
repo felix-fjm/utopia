@@ -1,6 +1,6 @@
 # Fassaden-Projekt – Phase 1 Status (pausiert)
 
-Stand: 2026-12-11, ca. 03:10 MEZ. Phase 1 ist auf Wunsch des Nutzers **pausiert**. Nichts wurde gelöscht oder zurückgesetzt.
+Stand: 2026-12-11, ca. 03:10 MEZ; aktualisiert 2026-12-16 (alle Teile fertig). Phase 1 ist auf Wunsch des Nutzers **pausiert**. Nichts wurde gelöscht oder zurückgesetzt.
 
 ## Was Phase 1 macht
 
@@ -31,13 +31,19 @@ Vorarbeiten (abgeschlossen, Grundlage): `tools/ffm/era.mjs`, `eraclass.py`, `era
 | smoke | fertig | 471 | 302 | 1 003 | Release `ffm-data` → `facphotos-smoke.tar`; Branch `ffm-fac-smoke` (alle Ausschnitte) |
 | s0 | **fertig** | 1 479 | 741 | 2 173 | Release `ffm-data` → `facphotos-0.tar` (27 MB); Branch `ffm-fac-s0` |
 | s6 | **fertig** | 1 506 | 770 | 2 248 | Release `ffm-data` → `facphotos-6.tar` (29 MB); Branch `ffm-fac-s6` |
-| s1–s5, s7 | lief noch bei Pause | je ~1 500 | – | – | erscheinen automatisch an denselben Orten, falls der Lauf fertig wird |
+| s1 | fertig | 1 469 | 724 | 2 115 | `facphotos-1.tar`; Branch `ffm-fac-s1` |
+| s2 | fertig | 1 524 | 809 | 2 481 | `facphotos-2.tar`; Branch `ffm-fac-s2` |
+| s3 | fertig | 1 512 | 769 | 2 279 | `facphotos-3.tar`; Branch `ffm-fac-s3` |
+| s4 | fertig | 1 482 | 757 | 2 177 | `facphotos-4.tar`; Branch `ffm-fac-s4` |
+| s5 | fertig | 1 500 | 775 | 2 128 | `facphotos-5.tar`; Branch `ffm-fac-s5` |
+| s7 | fertig | 1 498 | 743 | 2 128 | `facphotos-7.tar`; Branch `ffm-fac-s7` |
+| **Summe s0–s7** | **komplett** | **11 970** | **6 088 (51 %)** | **17 729** | Release `ffm-data`, ~226 MB |
 
 Inhalt jedes Tars: `crops/<alkis>_<fassade>_<k>.jpg`, `crops.json` (je Ausschnitt: Quelle mly/pnx, Bild-ID, Aufnahmedatum, Urheber, Lizenz, Abstand, Frontalität, px/m, Abdeckung, gültiger Anteil, Geradheit, Himmel, Score, Größe, m/px), `faces.json` (Geometrie aller Fassadenflächen des Teils, `used`-Flag). Die Branches enthalten zusätzlich `log.txt` und jede 40. Ausschnitt-Datei als Stichprobe.
 
 Hinweis: Die Smoke-Daten stammen aus einer Version **vor** der Traufhöhen-Korrektur; s0/s6 nutzen die finale Version.
 
-## Laufende Prozesse bei Pause
+## Laufende Prozesse bei Pause (Nachtrag 16.12.: alle 8 Teile erfolgreich beendet, Phase-1-Grundlauf für die Innenstadt vollständig)
 
 - Lokal: keine Prozesse.
 - GitHub Actions: Teile s1, s2, s3, s4, s5, s7 (gestartet 02:25 MEZ) liefen noch. Sie speichern **nur am Ende**; ein Abbruch hätte ihre Zwischenergebnisse verworfen. Sie wurden deshalb nicht abgebrochen. Zeitlimit 340 min (spätestens ca. 08:05 MEZ). Teile s0/s6 brauchten 35 min; die übrigen sind auffällig langsamer (Ursache unbekannt, Logs erst nach Ende sichtbar; Verdacht: Drosselung der Mapillary-API bei 8 parallelen Läufen).
