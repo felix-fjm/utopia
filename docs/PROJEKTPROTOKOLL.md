@@ -96,3 +96,8 @@ Format je Eintrag (neueste unten):
 - Prompt: Womit wollten wir weitermachen?
 - Antwort/Ergebnis: Geprüft: Alle 8 Phase-1-Teile sind fertig (17 729 Ausschnitte, 6 088 von 11 970 Gebäuden mit Fotokandidaten); Status-Datei aktualisiert. Nächste Schritte laut Roadmap: (1) Nutzer bestätigt Referenzgebiet, (2) Nutzer legt `ANTHROPIC_API_KEY` an, (3) im neuen Chat: Pilotdaten fürs Referenzgebiet + Manifest, Merkmale-Pilot mit 200 Gebäuden (Haiku vs. Sonnet), parallel Renderer-Basis (Tageslicht, Bäume, Wasser).
 - Offen: Entscheidungen (1) und (2) des Nutzers.
+
+### 2026-12-16 03:02 – Detaillierter Phasenplan, gemeinsam mit dem anderen Agenten
+- Prompt: Vor dem Start einen ordentlichen Phasenplan mit bestmöglichen Details je Phase erstellen, gemeinsam mit dem anderen Agenten über GitHub.
+- Antwort/Ergebnis: `docs/plan/PHASENPLAN.md` (Entwurf v1: je Phase Ziel, Eingaben, Schritte, Ergebnisse, Abnahme, Nutzer-Entscheidungen, Aufwand, Risiken, offene Fragen) und `docs/plan/DISKUSSION.md` (Ablauf in Runden, nur anhängen, Fragen an den anderen Agenten) angelegt; Agenten-Anleitung ergänzt.
+- Offen: Anderer Agent schreibt Runde 1 in `DISKUSSION.md`; Claude antwortet und aktualisiert den Plan; danach Nutzerfreigabe je Phase. Referenzgebiet und API-Key weiterhin offen.

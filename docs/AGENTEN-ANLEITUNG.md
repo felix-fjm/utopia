@@ -19,6 +19,8 @@ Diese Datei richtet sich an jeden Agenten, der neben Claude am Projekt mitarbeit
 | 3 | `docs/fassaden-projekt/PHASE1-STATUS.md` | Stand der Fotoerhebung (Phase 1): fertige Teile, Speicherorte, Fortsetzung ohne Doppelarbeit, bekannte Lücken | Claude, bei Fortschritt in Phase 1 |
 | 4 | `docs/fassaden-projekt/externer-review-2026-12-11.md` | Externer technischer Review (Original, unverändert) | nicht ändern |
 | später | `CLAUDE.md` (Repo-Wurzel) | Technische Doku für Claude Code: Architektur, Datenformate, Features/Spezifikationen, Implementierungsschritte. Entsteht mit dem ersten Implementierungsschritt | Claude Code, mit jedem Code-Commit |
+| – | `docs/plan/PHASENPLAN.md` | Detaillierter Phasenplan (Entwurf, wird gemeinsam ausgearbeitet) | Claude, nach Abstimmung |
+| – | `docs/plan/DISKUSSION.md` | Abstimmung zwischen Claude und anderen Agenten (nur anhängen) | alle Agenten |
 | – | `docs/AGENTEN-ANLEITUNG.md` | diese Anleitung | Claude |
 
 Weitere Orientierung im Code: `src/kataster/katasterWorld2.ts` (Frankfurt 2, aktuelle Werkstatt), `src/kataster/katasterWorld.ts` (Frankfurt 1, **eingefroren**), `tools/ffm/` (Datenpipeline-Skripte), `.github/workflows/ffm-data.yml` (Datenläufe), `public/data/ffm/` und `public/data/ffm2/` (Geodaten und Fassadendaten).
