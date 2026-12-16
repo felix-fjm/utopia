@@ -1,6 +1,7 @@
 # GeospatialAI / UTOPIA Frankfurt – Projektprotokoll und Übergabe
 
 > **Für jeden neuen Chat:** Diese Datei zuerst vollständig lesen. Sie ersetzt den Verlauf voller Vorgänger-Chats.
+> Weitere Agenten: `docs/AGENTEN-ANLEITUNG.md`.
 > Danach `docs/fassaden-projekt/review-bewertung-und-roadmap.md` und `docs/fassaden-projekt/PHASE1-STATUS.md` lesen (auch im claude.ai-Projekt „Geospatial“).
 > **Pflicht:** Nach jeder beantworteten Nutzer-Prompt einen Eintrag unten im Abschnitt „Protokoll“ ergänzen (kurz, siehe Format) und committen.
 
@@ -85,3 +86,8 @@ Format je Eintrag (neueste unten):
 - Prompt: Reicht im neuen Chat „Lies zuerst docs/PROJEKTPROTOKOLL.md und führe es fort“?
 - Antwort/Ergebnis: Ja, wenn der neue Chat im Projekt „Geospatial“ läuft und Zugriff auf `felix-fjm/utopia` hat. Startsatz empfohlen: „Lies zuerst docs/PROJEKTPROTOKOLL.md im Repo felix-fjm/utopia (Kopie im Projekt) und führe es fort.“ Maßgeblich ist die Repo-Version; die Projekt-Kopie ist Ersatz, falls das Repo nicht erreichbar ist (dann nachziehen).
 - Offen: wie zuvor.
+
+### 2026-12-16 02:12 – Anleitung für weitere Agenten
+- Prompt: Der andere Agent soll Zugriff auf das Repo bekommen und verstehen, was Claude dort laufend aktualisiert; Anleitung schreiben.
+- Antwort/Ergebnis: `docs/AGENTEN-ANLEITUNG.md` angelegt (Zugriff lesend/schreibend, Dateiübersicht mit Lesereihenfolge, was Claude wann aktualisiert, Regeln für andere Agenten inkl. Protokollformat mit Agentennamen, nur PRs für Code, GitHub `main` ist maßgeblich). Hinweis darauf oben im Protokoll ergänzt.
+- Offen: Nutzer gibt dem anderen Agenten den Startsatz; falls er schreiben soll, braucht er einen vom Nutzer eingerichteten GitHub-Zugang.
