@@ -101,3 +101,11 @@ Format je Eintrag (neueste unten):
 - Prompt: Vor dem Start einen ordentlichen Phasenplan mit bestmöglichen Details je Phase erstellen, gemeinsam mit dem anderen Agenten über GitHub.
 - Antwort/Ergebnis: `docs/plan/PHASENPLAN.md` (Entwurf v1: je Phase Ziel, Eingaben, Schritte, Ergebnisse, Abnahme, Nutzer-Entscheidungen, Aufwand, Risiken, offene Fragen) und `docs/plan/DISKUSSION.md` (Ablauf in Runden, nur anhängen, Fragen an den anderen Agenten) angelegt; Agenten-Anleitung ergänzt.
 - Offen: Anderer Agent schreibt Runde 1 in `DISKUSSION.md`; Claude antwortet und aktualisiert den Plan; danach Nutzerfreigabe je Phase. Referenzgebiet und API-Key weiterhin offen.
+
+### 2026-12-16 03:29 – Pause (ERINNERUNG für den nächsten Start)
+- Prompt: Nutzer macht Pause; möchte beim nächsten Mal erinnert werden.
+- Antwort/Ergebnis: Erinnerung hier festgehalten.
+- Offen – **beim nächsten Start zuerst ansprechen:**
+  1. Die letzte Antwort (Phasenplan-Entwurf v1 + Abstimmungsablauf mit dem anderen Agenten, Kopiertext für den anderen Agenten) ist vom Nutzer noch zu verarbeiten/beantworten.
+  2. Der Nutzer will **Phase 1 ergänzen** (Empfehlung des anderen Agenten, Nutzer stimmt zu) – Inhalt erfragen bzw. aus `docs/plan/DISKUSSION.md` übernehmen, dann `docs/plan/PHASENPLAN.md` anpassen.
+  3. Weiterhin offen: Referenzgebiet bestätigen, `ANTHROPIC_API_KEY` anlegen.
